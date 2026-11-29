@@ -1,0 +1,187 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allComics = await getCollection('comics');
+
+const comicsextra = allComics
+  .filter(c => c.id.includes('extra/')) 
+  .map(c => {
+    const coverImage = c.data.image || (c.data.images && c.data.images.length > 0 ? c.data.images[0] : '');
+    return {
+      ...c.data,
+      coverImage
+    };
+  })
+  // 按时间正序（从老到新）
+  .sort((a, b) => {
+    const timeA = a.date ? new Date(a.date).getTime() : 0;
+    const timeB = b.date ? new Date(b.date).getTime() : 0;
+    return timeA - timeB; 
+  });
+---
+
+<Layout title="四格特别篇 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>四格特别篇</h1>
+      <p>共 {comicsextra.length} 话</p>
+    </header>
+    
+    <div class="comic-grid">
+      {comicsextra.map(comic => (
+        <a href={`/comics/${comic.episode}`} class="comic-card">
+          
+          <!-- 顶部文字区 -->
+          <div class="comic-header-info">
+            <h2 class="comic-title">{comic.episode}</h2>
+            {comic.note && <p class="comic-note">{comic.note}</p>}
+          </div>
+
+          <!-- 中间大图区 -->
+          <div class="comic-image-wrap">
+            {comic.coverImage ? (
+              <img src={comic.coverImage} alt={comic.episode} loading="lazy" />
+            ) : (
+              <div class="no-image">暂无图片</div>
+            )}
+          </div>
+          
+          <!-- 底部日期区 -->
+          <div class="comic-footer-info">
+            <span class="comic-date">{comic.date || '未知日期'}</span>
+          </div>
+          
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    max-width: 1200px; 
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+  }
+  
+  .page-header { 
+    margin-bottom: 24px; 
+    border-bottom: 2px solid var(--grid-line); 
+    padding-bottom: 16px; 
+  }
+
+  .page-header h1 {
+    font-size: 24px;
+    color: var(--text-date);
+    margin: 0 0 8px 0;
+  }
+
+  .page-header p {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin: 0;
+  }
+
+  /* 响应式网格布局 */
+  .comic-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+    gap: 32px; 
+  }
+
+  /* 卡片容器 */
+  .comic-card { 
+    display: flex;
+    flex-direction: column;
+    text-decoration: none; 
+    color: inherit; 
+    border-radius: 12px; 
+    overflow: hidden; 
+    background: #fff; 
+    border: 1px solid var(--grid-line); 
+    transition: transform 0.2s, box-shadow 0.2s; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  
+  .comic-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1); 
+  }
+
+  /* ★ 顶部信息区 */
+  .comic-header-info {
+    padding: 20px 20px 16px 20px;
+    text-align: center;
+    border-bottom: 1px dashed var(--grid-line);
+  }
+
+  .comic-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 8px 0;
+  }
+
+  .comic-note {
+    font-size: 13px;
+    color: #9ca3af;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ★ 中间图片区：宽度100%，高度自适应，展示完整长图 */
+  .comic-image-wrap { 
+    width: 100%; 
+    background: #f9fafb; 
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+  
+  .comic-image-wrap img { 
+    width: 100%; 
+    height: auto; 
+    display: block; 
+  }
+
+  .no-image {
+    padding: 40px;
+    color: #9ca3af;
+    font-size: 14px;
+  }
+
+  /* ★ 底部日期区 */
+  .comic-footer-info { 
+    padding: 16px; 
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    background: #fdfcf7; 
+    border-top: 1px solid var(--grid-line);
+  }
+  
+  .comic-date { 
+    font-size: 14px; 
+    color: #ff8fab; 
+    font-weight: 600;
+    letter-spacing: 1px; 
+    font-family: 'Kaisei Decol', monospace; 
+  }
+
+  /* 手机端适配 */
+  @media (max-width: 640px) {
+    .comic-grid { 
+      grid-template-columns: 1fr; 
+      gap: 24px;
+    }
+    .page-container { 
+      padding: 16px; 
+      margin: 16px; 
+    }
+  }
+</style>

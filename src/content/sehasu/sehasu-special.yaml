@@ -1,0 +1,15 @@
+program_name: "せーので！はすのそら！ - 特别篇"
+short_name: "准备莲 (特别篇)"
+start_date: "2026-04-06"
+end_date: ""
+status: "放送中"
+image: "/medias/sehasu-special.webp"
+description: |
+  2026年4月6日起在官方YouTube频道播出，为宣传 Bloom Garden Party 电影制作的一二莲特别节目。
+episodes:
+  - title: "新コーナースタート！"
+    date: "2023-05-02"
+    link: "https://www.bilibili.com/video/BV1Fz4y1e7DU"
+  - title: "ユニットごとに掘り下げよう！ スリーズブーケ編"
+    date: "2023-05-03"
+    link: "https://www.bilibili.com/video/BV1EM4y1b7XF"

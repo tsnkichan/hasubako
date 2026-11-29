@@ -1,0 +1,215 @@
+歌名	slug
+Dream Believers	dream-believers
+Dream Believers (104期 Ver.)	dream-believers@104期
+Dream Believers (105期Ver.)	dream-believers@105期
+Dream Believers (SAKURA Ver.)	dream-believers@SAKURA
+Dream Believers (B.G.P. Ver.)	dream-believers@BGP
+On your mark	on-your-mark
+On your mark (104期 Ver.)	on-your-mark@104期
+On your mark (105期Ver.)	on-your-mark@105期
+水彩世界	suisai-sekai
+水彩世界 (104期Ver.)	suisai-sekai@104期
+Reflection in the mirror	reflection-in-the-mirror
+Reflection in the mirror (104期NEW Ver.)	reflection-in-the-mirror@104期
+AWOKE	awoke
+AWOKE (104期Ver.)	awoke@104期
+AWOKE (105期Ver.)	awoke@105期
+Sparkly Spot	sparkly-spot
+Sparkly Spot (104期NEW Ver.)	sparkly-spot@104期
+Sparkly Spot (105期Ver.)	sparkly-spot@105期
+謳歌爛漫	ouka-ranman
+Holiday∞Holiday	holiday-holiday
+Holiday∞Holiday (104期Ver.)	holiday-holiday@104期
+スケイプゴート	scapegoat
+Tragic Drops	tragic-drops
+Tragic Drops (104期Ver.)	tragic-drops@104期
+Tragic Drops (LLLL Ver.)	tragic-drops@LLLL
+DEEPNESS	deepness
+Mirage Voyage	mirage-voyage
+Mirage Voyage (104期Ver.)	mirage-voyage@104期
+Mirage Voyage (LLLL Ver.)	mirage-voyage@LLLL
+眩耀夜行	genyou-yakou
+眩耀夜行 (104期Ver.)	genyou-yakou@104期
+青春の輪郭	seishun-no-rinkaku
+青春の輪郭 (104期Ver.)	seishun-no-rinkaku@104期
+残陽	zanyou
+ド！ド！ド！	dododo
+ド！ド！ド！ (104期Ver.)	dododo@104期
+ハクチューアラモード	hakuchuu-a-la-mode
+ハクチューアラモード (104期Ver.)	hakuchuu-a-la-mode@104期
+ハクチューアラモード (LLLL Ver.)	hakuchuu-a-la-mode@LLLL
+夏めきペイン	natsu-pain
+夏めきペイン (105期Ver.)	natsu-pain@105期
+Take It Over	take-it-over
+アイデンティティ	identity
+アイデンティティ (104期NEW Ver.)	identity@104期
+アイデンティティ (LLLL Ver.)	identity@LLLL
+ココン東西	koko-touzai
+ココン東西 (104期Ver.)	koko-touzai@104期
+素顔のピクセル	sugao-pixel
+素顔のピクセル (104期Ver.)	sugao-pixel@104期
+素顔のピクセル (LLLL Ver.)	sugao-pixel@LLLL
+明日の空の僕たちへ	asu-no-sora
+明日の空の僕たちへ (104期Ver.)	asu-no-sora@104期
+Legato	legato
+永遠のEuphoria	eien-euphoria
+永遠のEuphoria (104期 Ver.)	eien-euphoria@104期
+永遠のEuphoria (105期Ver.)	eien-euphoria@105期
+永遠のEuphoria (104期スリーズブーケ & みらくらぱーく！Ver.)	eien-euphoria@104期CB&MCP
+永遠のEuphoria (104期DOLLCHESTRA & みらくらぱーく！Ver.)	eien-euphoria@104期DC&MCP
+ジブンダイアリー	jibun-diary
+ジブンダイアリー (104期Ver.)	jibun-diary@104期
+Kawaii no susume	kawaii-no-susume
+Kawaii no susume (104期Ver.)	kawaii-no-susume@104期
+ノンフィクションヒーローショー	non-fiction-hero-show
+ノンフィクションヒーローショー (104期Ver.)	non-fiction-hero-show@104期
+KNOT	knot
+KNOT (104期Ver.)	knot@104期
+千変万華	senpen-banka
+千変万華 (104期Ver.)	senpen-banka@104期
+Trick & Cute	trick-and-cute
+Yup! Yup! Yup!	yup-yup-yup
+Yup! Yup! Yup! (104期Ver.)	yup-yup-yup@104期
+ツバサ・ラ・リベルテ	tsubasa-la-liberte
+ツバサ・ラ・リベルテ (104期Ver.)	tsubasa-la-liberte@104期
+Link to the FUTURE	link-to-the-future
+Link to the FUTURE (104期Ver.)	link-to-the-future@104期
+青とシャボン	aoi-shabon
+ミルク	milk
+Colorfulness	colorfulness
+Pleasure Feather	pleasure-feather
+ハッピー至上主義！	happy-shugi
+以心☆電信	ishin-denshin
+以心☆電信 (104期Ver.)	ishin-denshin@104期
+以心☆電信 (LLLL Ver.)	ishin-denshin@LLLL
+BANG YOU グラビティ	bang-you-gravity
+マハラジャンボリー	maharaja-jamboree
+マハラジャンボリー (104期Ver.)	maharaja-jamboree@104期
+マハラジャンボリーⅡ	maharaja-jamboree-2
+マハラジャンボリーⅡ (LLLL Ver.)	maharaja-jamboree-2@LLLL
+希望的プリズム	kibou-prism
+抱きしめる花びら	dakishimeru-hanabira
+STEP UP !	step-up
+Runway	runway
+フォーチュンムービー	fortune-movie
+ツキマカセ	tsukimakase
+ツキマカセ (104期Ver.)	tsukimakase@104期
+ツキマカセ (LLLL Ver.)	tsukimakase@LLLL
+天才なのかもしれない	tensainokamo
+天才なのかもしれない (104期Ver.)	tensainokamo@104期
+天才なのかもしれない (105期Ver.)	tensainokamo@105期
+アオクハルカ	aoku-haruka
+レディバグ	ladybug
+レディバグ (LLLL Ver.)	ladybug@LLLL
+みらくりえーしょん	mira-creation
+Bloom the smile, Bloom the dream!	bsbd
+365 Days	365-days
+月夜見海月	tsukuyomi-kurage
+Proof	proof
+ファンファーレ！！！	fanfare
+ハナムスビ	hanamusubi
+バアドケージ	badcage
+ジョーショーキリュー	joshokiryu
+KEY of Like！	key-of-like
+Now or Never	now-or-never
+AURORA FLOWER	aurora-flower
+ゲッカビジン	gekkabijin
+ユメワズライ	yume-wazurai
+Chu! Chocolate	chu-chocolate
+COMPASS	compass
+レム	rem
+全方位キュン♡	zenhoui-kyun
+かくれんぼしよう	kakurenbo
+おいでよ！石川大観光	oideyo-ishikawa
+恋景色昭和ロマン	koi-geshiki-showa-roman
+ベジ・ラブ・ルー	veg-love-rou
+恥は人生のかきすて	haji-wa-jinsei
+Love it! Wonderful Trip!	love-it-wonderful-trip
+アステリズム	asterism
+いつでも、いつまでも	itsudemo-itsumademo
+いったん	ittan
+Celebration!	celebration
+アンペア	unpair
+WAWO!	wawo
+Edelied	edelied
+Hello, new dream!	hello-new-dream
+Retrofuture	retrofuture
+天地黎明	tenchi-reimei
+チリコンカン	chili-con-carne
+be proud	be-proud
+幸せのリボン	shiawase-ribbon
+やっぱ天使！	yappa-tenshi
+37.5℃のファンタジー	375-fantasy
+アイマイメーデー	i-my-mayday
+BLAST!!	blast
+十六夜セレーネ	izayoi
+アイドゥーミー！	i-do-me
+とーひょー☆スター！	tohyo-star
+フルーツパンチ	fruit-punch
+My Lucky Clover	my-lucky-clover
+太陽であれ！	taiyou-de-are
+diamondz	diamondz
+ニャオシグニャル	nyau-signal
+ハートにＱ	heart-q
+片翼のトリバガ	katatsubasa
+ドライブ・スペード・クレイジー	drive-spade-crazy
+可惜夜花火	atarayo-hanabi
+ブルウモーメント	blue-moment
+Very! Very! COCO夏っ	very-very-coco
+フュージョンクラスト	fusion-crust
+ちょ、尊いLOVE	cho-toutoi-love
+平成ギャルズ!!!!	heisei-girls
+Nεw Black	new-black
+IcHiGo milK love	ichigo-milk-love
+乙女詞華集	otome-anthology
+ガランドFlash	garando-flashi
+バイタルサイン	vital-sign
+シアター生き様	theater-ikizama
+はじまりの羽音	hajimari-no-haoto
+チャーミングな花束を！	charming-hanataba
+一生に夢が咲くように	isshou-ni-yume
+雪舞う空と二秒の永遠	yuki-mau-sora
+Berry Merry Go Round	berry-merry-go-round
+フリジア	furījia
+PANAI☆	panai
+咲かnow!	sakanow
+Echoes Beyond	echoes-beyond
+JOKER.	joker
+Sayo-Shigure	sayo-shigure
+リブート	reboot
+Hip, hip, hooray!	hip-hip-hooray
+令嬢モブ！	ojou-mob
+アイシイ	aishii
+アイシイ (B.G.P. Ver.)	aishii@BGP
+アンブレラ	umbrella
+不思議と君とライブラリー	fushigi-kimi-library
+不思議と君とライブラリー (B.G.P. Ver.)	fushigi-kimi-library@BGP
+金沢片恋慕	kanazawa-katakoi
+トモダチになれる場所	tomodachi-nareru-basho
+トモダチになれる場所 (B.G.P. Ver.)	tomodachi-nareru-basho@BGP
+センパイ	senpai
+EdelinieN	edelinien
+ミアモーレ・ミーアキャット	mia-amore-mia-cat
+A出るノート	endel-note
+今、過去、未来の三原色	san-genshoku
+ハナ咲けばユメ駆ける	hana-sakeba-yume-kakeru
+光の中で花咲いて	hikari-no-naka-de
+プレイリスト/「あの日」	playlist-anohi
+blessyou！	bless-you
+ミジンコトランスフォーメーション	minjinko-transformation
+ペレニアル	perennial
+Bring the LOVE！	bring-the-love
+ビバハピ	viva-happy
+深愛	shinai
+Welcome!	welcome
+そばかす	sobakasu
+ロストワンの号哭	lost-one-gou-koku
+狙いうち	nerai-uchi
+♡桃色片想い♡	momoiro-kataomoi
+ルージュの伝言	rouge-dengon
+ビビデバ	bibi-deba
+This game	this-game
+ロミオとシンデレラ	romeo-to-cinderella
+月光	gekkou
+ダイヤモンドハッピー	diamond-happy
+lucky train!	lucky-train

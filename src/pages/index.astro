@@ -1,0 +1,767 @@
+---
+import Layout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const livesData = (await getCollection('lives')).map(e => ({ id: e.id, ...e.data }));
+// ★ 新增：获取 feslives 集合
+const feslivesData = (await getCollection('feslives')).map(e => ({ id: e.id, ...e.data }));
+const cardsData = (await getCollection('cards')).map(e => ({ id: e.id, ...e.data }));
+const songsData = (await getCollection('songs')).map(e => ({ id: e.id, ...e.data }));
+const comicsData = (await getCollection('comics')).map(e => ({ id: e.id, ...e.data }));
+const withmeetsData = (await getCollection('withmeets')).map(e => ({ id: e.id, ...e.data }));
+
+const realEvents = {};
+
+// 1. 处理演唱会 (★ 修改：lives 全部归类为 offline)
+livesData.forEach(live => {
+  if (!live.date) return;
+  const dateStr = live.date instanceof Date ? live.date.toISOString().slice(0, 10) : String(live.date).split('T')[0];
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  
+  // ★ 修改：lives 文件夹现在只剩线下演出，全部归为 offline
+  realEvents[dateStr].push({ 
+    type: 'offline', 
+    title: live.name, 
+    id: live.id,
+    tag: '演出',
+    tagClass: 'tag-offline'
+  });
+});
+
+// ★ 新增：2. 处理 Fes×Live
+feslivesData.forEach(fes => {
+  if (!fes.date) return;
+  const dateStr = fes.date instanceof Date ? fes.date.toISOString().slice(0, 10) : String(fes.date).split('T')[0];
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  
+  realEvents[dateStr].push({ 
+    type: 'game_fes', 
+    title: fes.name, 
+    id: fes.id,
+    tag: 'Fes×Live',
+    tagClass: 'tag-game_fes'
+  });
+});
+
+// 3. 处理卡池
+cardsData.forEach(card => {
+  if (!card.date) return;
+  const dateStr = String(card.date).replace(/\//g, '-').slice(0, 10); 
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  realEvents[dateStr].push({ type: 'card', title: card.name, id: card.id, rarity: card.tags || '' ,
+    tag: '卡面',
+    tagClass: 'tag-card'
+  });
+});
+
+// 4. 处理歌曲
+function tagClass(cat) {
+  if (!cat) return 'tg-mix';
+  if (cat === '团曲') return 'tg-team';
+  if (cat.includes('スリーズ')) return 'tg-cb';
+  if (cat.includes('DOLL')) return 'tg-dc';
+  if (cat.includes('みらくら')) return 'tg-mcp';
+  if (cat.includes('Edel')) return 'tg-en';
+  if (cat.includes('solo')) return 'tg-solo';
+  if (cat.includes('期生')) return 'tg-gen';
+  if (cat === 'cover' || cat.includes('lovelive')) return 'tg-cover';
+  return 'tg-mix';
+}
+
+songsData.forEach(song => {
+  const dateSource = song.date || song.first_live_date;
+  if (!dateSource) return;
+  
+  const dateStr = dateSource instanceof Date 
+    ? dateSource.toISOString().slice(0, 10) 
+    : String(dateSource).split('T')[0];
+    
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  realEvents[dateStr].push({
+    type: 'song',
+    title: song.name,
+    id: song.id,
+    tag: song.category || '',
+    tagClass: tagClass(song.category),
+  });
+});
+
+// 5. 处理四格漫画数据
+comicsData.forEach(comic => {
+  const rawDate = comic.date || (comic.data && comic.data.date);
+  const episode = comic.episode || (comic.data && comic.data.episode);
+  const comicId = comic.id; 
+
+  if (!rawDate || !episode) return;
+  
+  const parts = String(rawDate).split('-');
+  if (parts.length < 3) return;
+  
+  const dateStr = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+  
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  realEvents[dateStr].push({
+    type: 'comic',
+    title: episode, 
+    id: episode,
+    tag: '四格',
+    tagClass: 'tag-comic',
+  });
+});
+
+// 6. 处理 WXM 数据
+withmeetsData.forEach(wxm => {
+  if (!wxm.date) return;
+  const dateStr = wxm.date instanceof Date ? wxm.date.toISOString().slice(0, 10) : String(wxm.date).split('T')[0];
+  
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  realEvents[dateStr].push({
+    type: 'withmeet',
+    title: wxm.title, 
+    id: wxm.id, 
+    tag: 'WXM',
+    tagClass: 'tag-withmeet',
+  });
+});
+
+const eventsJson = JSON.stringify(realEvents).replace(/</g, '\\u003c');
+---
+
+<Layout title="莲之空笔记" month={4}>
+  <div id="app">
+    <script type="application/json" id="data-bank" set:html={eventsJson}></script>
+    
+    <div class="page">
+      <article class="calendar-sheet">
+        <header class="calendar-banner">
+          <div class="banner-overlay"></div>
+          <h1 class="month-title" id="month-title">
+            <span class="year" id="current-year">2023</span>
+            <span class="month" id="current-month">4月</span>
+          </h1>
+          <button class="nav prev" id="btn-prev">‹</button>
+          <button class="nav next" id="btn-next">›</button>
+        </header>
+
+        <section class="calendar-week-header">
+          <div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div>
+          <div class="weekday">木</div><div class="weekday">金</div><div class="weekday">土</div><div class="weekday">日</div>
+        </section>
+
+        <section class="calendar-days" id="calendar-days"></section>
+
+        <div class="legend" id="legend-container">
+          <span class="legend-item" id="legend-story" style="display: none;"><span class="dot dot-story"></span>主线剧情</span>
+          <span class="legend-item" id="legend-novel" style="display: none;"><span class="dot dot-novel"></span>小说</span>
+          <span class="legend-item" id="legend-withmeet" style="display: none;"><span class="dot dot-withmeet"></span>with×meet</span>
+          <span class="legend-item" id="legend-card" style="display: none;"><span class="dot dot-card"></span>卡面</span>
+          <span class="legend-item" id="legend-song" style="display: none;"><span class="dot dot-song"></span>歌曲</span>
+          <span class="legend-item" id="legend-offline" style="display: none;"><span class="dot dot-offline"></span>演出</span>
+          <span class="legend-item" id="legend-game_fes" style="display: none;"><span class="dot dot-game_fes"></span>Fes×Live</span>
+          <span class="legend-item" id="legend-comic" style="display: none;"><span class="dot dot-comic"></span>四格</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="day-popup" hidden id="day-popup">
+      <div class="day-popup-backdrop" id="popup-backdrop"></div>
+      <div class="day-popup-panel">
+        <header class="day-popup-header">
+          <h3 class="day-popup-title" id="popup-title">日期</h3>
+          <button class="day-popup-close" id="popup-close" aria-label="关闭">×</button>
+        </header>
+        <ul class="day-popup-list" id="popup-list"></ul>
+      </div>
+    </div>
+
+    <div class="jump-list jump-years" id="jump-years" hidden></div>
+    <div class="jump-list jump-months" id="jump-months" hidden></div>
+
+    <div class="daily-holiday">
+      <span class="jp-text">毎日が</span><span class="en-text">Holiday</span>
+    </div>
+    <div class="dot-tooltip" id="dot-tooltip" hidden></div>
+  </div>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+  <style is:global>
+    /* 基础容器 */
+    #app { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .page { position: relative; z-index: 2; width: 100%; max-width: 1100px; margin: 0 auto; padding: 16px 24px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    
+    /* ★ 核心：日历纸张接受随机背景图 */
+    .calendar-sheet { 
+      background-color: var(--paper-bg); 
+      border: 1px solid var(--paper-border); 
+      border-radius: var(--paper-radius); 
+      box-shadow: var(--paper-shadow); 
+      overflow: hidden; 
+      display: flex; 
+      flex-direction: column; 
+      flex: 1; 
+      position: relative;
+      background-image: var(--calendar-bg, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* ★ 核心：背景图上盖一层 85% 透明度的白纸，保证文字清晰 */
+    .calendar-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: rgba(255, 254, 249, 0.65);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ★ 核心：让日历里面的所有内容都在白纸遮罩上面 */
+    .calendar-banner, 
+    .calendar-week-header, 
+    .calendar-days, 
+    .legend {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 日历头部 */
+    .calendar-banner { 
+      position: relative;
+      height: 100px; 
+      flex-shrink: 0; 
+      overflow: hidden; 
+      background: transparent; 
+    }
+    
+    .banner-overlay { 
+      position: absolute; 
+      inset: 0; 
+      background: linear-gradient(to bottom, rgba(0,0,0,0.02) 0%, transparent 40%, transparent 100%); 
+      pointer-events: none; 
+    }
+    .banner-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.02) 0%, transparent 40%, var(--paper-bg) 100%); pointer-events: none; }
+    .month-title { position: absolute; left: 56px; bottom: 12px; margin: 0; color: #374151; font-weight: 500; display: flex; align-items: baseline; gap: 8px; z-index: 10; }
+    .month-title .year, .month-title .month { cursor: pointer; transition: opacity 0.2s; }
+    .month-title .year:hover, .month-title .month:hover { opacity: 0.6; }
+    .month-title .year { font-size: 16px; opacity: 0.8; }
+    .month-title .month { font-size: 32px; font-weight: 600; }
+    
+    .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.8); color: #374151; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; transition: background 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .nav:hover { background: #fff; }
+    .nav.prev { left: 16px; } .nav.next { right: 16px; }
+    
+    /* 日历格子 */
+    .calendar-week-header { display: grid; grid-template-columns: repeat(7, 1fr); padding: 12px 16px 0 16px; flex-shrink: 0; }
+    .weekday { text-align: center; font-size: 16px; font-weight: 500; letter-spacing: 2px; color: var(--text-date); padding: 10px 0; border-bottom: 1px solid var(--grid-line); font-family: 'Kaisei Decol', sans-serif; }
+    .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 16px 12px 16px; flex: 1; grid-auto-rows: 1fr; }
+    .day { padding: 6px; border-right: 1px solid var(--grid-line); border-bottom: 1px solid var(--grid-line); position: relative; cursor: default; transition: background 0.2s; min-height: 0; }
+    .day:has(.dots) { cursor: pointer; }
+    .day:has(.dots):hover { background: rgba(249, 250, 251, 0.6); }
+    .day:nth-child(7n) { border-right: none; }
+    .day .date { font-size: 13px; color: var(--text-date); text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
+    .day.other-month .date { color: var(--text-other); }
+    .calendar-days .day:not(.other-month):nth-child(7n-1) .date { color: var(--text-weekend-sat); }
+    .calendar-days .day:not(.other-month):nth-child(7n) .date { color: var(--text-weekend-sun); }
+    
+    /* 圆点 */
+    .dots { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .dot-story { background: #60a5fa; } 
+    .dot-novel { background: #c084fc; }
+    .dot-withmeet { background: #fbbf24; } 
+    .dot-card { background: #f9a8d4; } 
+    .dot-song { background: #34d399; }
+    .dot-offline { background: #f87171; }   
+    .dot-game_fes { background: #60a5fa; }  
+    .dot-comic { background: #fbbf24; } 
+    
+    /* 图例 */
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 24px; border-top: 1px solid var(--grid-line); font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+    .legend-item { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; transition: opacity 0.2s, filter 0.2s; }
+    .legend-item:hover { opacity: 0.8; }
+    /* ★ 新增：图例被禁用时的样式 */
+    .legend-item.disabled { opacity: 0.4; filter: grayscale(100%); text-decoration: line-through; }
+    .legend .dot { width: 8px; height: 8px; }
+
+    /* 弹窗与跳转 */
+    .day-popup { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+    .day-popup[hidden] { display: none; }
+    .day-popup-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.3); }
+    .day-popup-panel { position: relative; width: 90%; max-width: 400px; max-height: 70vh; overflow-y: auto; background: var(--paper-bg); border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    .day-popup-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--grid-line); position: sticky; top: 0; background: var(--paper-bg); }
+    .day-popup-title { margin: 0; font-size: 16px; font-weight: 500; }
+    .day-popup-close { border: none; background: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+    .day-popup-list { list-style: none; margin: 0; padding: 8px 0; }
+    .day-popup-list li { padding: 0; border-bottom: 1px solid var(--grid-line); }
+    .day-popup-list li:last-child { border-bottom: none; }
+    .day-popup-list .dot { width: 8px; height: 8px; flex-shrink: 0; }
+    .day-popup-list a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; text-decoration: none; color: var(--text-date); font-size: 14px; transition: background 0.2s; }
+    .day-popup-list a:hover { background: #f5f3f0; }
+    .jump-list { position: fixed; z-index: 150; background: var(--paper-bg); border: 1px solid var(--grid-line); border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); padding: 5px; }
+    .jump-list[hidden] { display: none; }
+    .jump-years, .jump-months { display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; }
+    .jump-item { border: none; background: none; cursor: pointer; font-family: inherit; color: var(--text-date); border-radius: 6px; transition: background 0.15s; white-space: nowrap; }
+    .jump-years .jump-item { padding: 6px 20px; font-size: 16px; text-align: center; } 
+    .jump-months .jump-item { padding: 6px 20px; font-size: 13px; text-align: center; }
+    .jump-item:hover { background: var(--desk-bg); }
+    .jump-item.current { color: var(--text-muted); cursor: default; }
+    .jump-item.current:hover { background: none; }
+    .dot-tooltip { 
+      position: fixed; 
+      z-index: 200; 
+      max-width: 260px; 
+      padding: 6px 12px; 
+      background: rgba(55, 65, 81, 0.95); 
+      color: #fff; 
+      font-size: 12px; 
+      border-radius: 4px; 
+      pointer-events: none; 
+      white-space: pre-wrap; 
+      line-height: 1.6;      
+    }    
+    .dot-tooltip[hidden] { display: none; }
+
+    /* 每日Holiday */
+    .daily-holiday { position: fixed; right: 0; bottom: 0; z-index: 999; color: #1a1a1a; opacity: 0.85; padding-right: 15px; padding-bottom: 30px; pointer-events: none; user-select: none; transform: rotate(-6deg); transform-origin: bottom right; display: flex; align-items: baseline; gap: 4px; }
+    .jp-text { font-family: 'Kaisei Decol', sans-serif; font-size: 24px; letter-spacing: 6px; -webkit-text-stroke: 0.5px #111; text-shadow: 1px 1px 0px rgba(255,255,255,0.6), 2px 2px 2px rgba(0,0,0,0.15); }
+    .en-text { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; letter-spacing: 1px; -webkit-text-stroke: 0.8px #111; text-shadow: 1px 1px 0px rgba(255,255,255,0.7), 1.5px 1.5px 2px rgba(0,0,0,0.2); }
+
+    @media (max-width: 640px) {
+      .page { padding: 8px; }
+      .calendar-banner { height: 80px; }
+      .month-title .month { font-size: 24px; }
+      .daily-holiday { padding-right: 10px; padding-bottom: 20px; }
+      .jp-text { font-size: 18px; letter-spacing: 4px; }
+      .en-text { font-size: 26px; }
+    }
+    
+    /* ===== 弹窗内的小标签样式 ===== */
+    .day-popup-list .popup-text { flex: 1; min-width: 0; }
+    
+    /* ★ 统一风格的标签基础类 */
+    .mini-tag { 
+      flex-shrink: 0; 
+      font-size: 11px; 
+      line-height: 1.6; 
+      padding: 2px 8px;
+      border-radius: 10px; 
+      border: 1px solid transparent;
+      white-space: nowrap; 
+    }
+
+    /* 演唱会 / 巡演 (红色) */
+    .mini-tag.tag-offline { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    /* Fes×Live (蓝色) */
+    .mini-tag.tag-game_fes { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    /* 卡面 (粉色) */
+    .mini-tag.tag-card { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+    /* 四格 (黄橙色) */
+    .mini-tag.tag-comic { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    /* ★ WXM (黄色) */
+    .mini-tag.tag-withmeet { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    /* ★ 歌曲标签：强制统一为绿色，覆盖掉原本的分类颜色 */
+    .mini-tag.tag-song,
+    .mini-tag.tag-song.tg-team,
+    .mini-tag.tag-song.tg-cb,
+    .mini-tag.tag-song.tg-dc,
+    .mini-tag.tag-song.tg-mcp,
+    .mini-tag.tag-song.tg-en,
+    .mini-tag.tag-song.tg-solo,
+    .mini-tag.tag-song.tg-gen,
+    .mini-tag.tag-song.tg-cover { 
+      background: #d1fae5; 
+      color: #047857;      
+      border-color: #a7f3d0; 
+    }
+  </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      
+      // ★ 每个月的图片数量配置（从2023-03到2026-07）
+      var monthImageCounts = {
+        '2023-03': 2,'2023-04': 5, '2023-05': 3, '2023-06': 3, '2023-07': 3, '2023-08': 3, '2023-09': 4, '2023-10': 3, '2023-11': 3, '2023-12': 3,
+        '2024-01': 3, '2024-02': 4, '2024-03': 1, '2024-04': 3, '2024-05': 3, '2024-06': 3, '2024-07': 4, '2024-08': 3, '2024-09': 3, '2024-10': 3, '2024-11': 1, '2024-12': 3,
+        '2025-01': 6, '2025-02': 1, '2025-03': 5, '2025-04': 2, '2025-05': 2, '2025-06': 6, '2025-07': 3, '2025-08': 2, '2025-09': 3, '2025-10': 4, '2025-11': 3, '2025-12': 2,
+        '2026-01': 3, '2026-02': 2, '2026-03': 5, '2026-04': 3, '2026-05': 3, '2026-06': 3, '2026-07': 3
+      };
+
+      var eventsData = {};
+      try { eventsData = JSON.parse(document.querySelector('#data-bank').textContent); } catch (err) { console.error('日历数据解析失败：', err); }
+      
+      var currentYear = 2023;
+      var currentMonth = 4;
+      var MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+      var daysContainer = document.getElementById('calendar-days');
+
+      // ★ 新增：用于存储被禁用的类型
+      var disabledTypes = new Set();
+        var currentBgUrl = null;
+      function render(year, month) {
+        daysContainer.innerHTML = '';
+        
+        var firstDay = new Date(year, month - 1, 1);
+        var startWeekday = (firstDay.getDay() + 6) % 7;
+        var daysInMonth = new Date(year, month, 0).getDate();
+        var daysInPrevMonth = new Date(year, month - 1, 0).getDate();
+
+        var cells = [];
+        var prevM = month - 1, prevY = year;
+        if (prevM < 1) { prevM = 12; prevY--; }
+        for (var i = startWeekday - 1; i >= 0; i--) { cells.push({ day: daysInPrevMonth - i, otherMonth: true, y: prevY, m: prevM }); }
+        
+        for (var d = 1; d <= daysInMonth; d++) { cells.push({ day: d, otherMonth: false, y: year, m: month }); }
+        
+        var nextM = month + 1, nextY = year;
+        if (nextM > 12) { nextM = 1; nextY++; }
+        var nd = 1;
+        while (cells.length < 42) { cells.push({ day: nd++, otherMonth: true, y: nextY, m: nextM }); }
+
+        var activeTypes = new Set();
+
+        cells.forEach(function(c) {
+          var div = document.createElement('div');
+          div.className = 'day' + (c.otherMonth ? ' other-month' : '');
+          var dateStr = c.y + '-' + String(c.m).padStart(2, '0') + '-' + String(c.day).padStart(2, '0');
+          div.dataset.date = dateStr;
+
+          var dateSpan = document.createElement('span');
+          dateSpan.className = 'date';
+          dateSpan.textContent = c.day;
+          div.appendChild(dateSpan);
+
+          var events = (!c.otherMonth && eventsData[dateStr]) ? eventsData[dateStr] : [];
+          if (events.length > 0) {
+            var dotsDiv = document.createElement('div');
+            dotsDiv.className = 'dots';
+            
+            var dayHighNames = new Set(), dayLowNames = new Set(), hasCardEvent = false, nonCardEvents = [], songNames = [], comicNames = [], withmeetNames = [];
+
+            events.forEach(function(e) {
+              var dotType = e.type || 'live';
+              // ★ 白名单加入 'withmeet'
+              if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet')
+                 dotType = 'offline';
+                 
+              if (dotType === 'card') {
+                hasCardEvent = true;
+                var start = e.title.indexOf('［'); var end = e.title.indexOf('］');
+                if (start === -1) start = e.title.indexOf('['); if (end === -1) end = e.title.indexOf(']');
+                var name = e.title;
+                if (start !== -1 && end !== -1 && end > start) { name = e.title.substring(start + 1, end); } 
+                else { name = e.title.replace(/^[a-zA-Z]*(UR|SR|R|DR|BR|mUR|LR)\s*/, '').replace(/\s*\(.*?\)/, '').trim(); }
+                if (/UR|MUR|LR|BR/i.test(e.rarity || '')) dayHighNames.add(name); else dayLowNames.add(name);
+              } else if (dotType === 'song') {
+                songNames.push(e.title);
+              } else if (dotType === 'comic') {    
+                comicNames.push(e.title);          
+              } else if (dotType === 'withmeet') { // ★ 收集 WXM
+                withmeetNames.push(e.title);          
+              } else { 
+                nonCardEvents.push({ type: dotType, title: e.title, id: e.id }); 
+              }
+            });
+
+            // 渲染其他类型的圆点（如演出、剧情）
+            nonCardEvents.forEach(function(ev) {
+              activeTypes.add(ev.type); // 记录当月存在的类型
+              if (disabledTypes.has(ev.type)) return; // ★ 跳过被禁用的类型
+              var dotSpan = document.createElement('span');
+              dotSpan.className = 'dot dot-' + ev.type;
+              dotSpan.dataset.title = ev.title;
+              dotsDiv.appendChild(dotSpan);
+            });
+
+            // 渲染卡池粉点
+            if (hasCardEvent) {
+              activeTypes.add('card');
+              if (!disabledTypes.has('card')) {
+                var dotSpan = document.createElement('span');
+                dotSpan.className = 'dot dot-card';
+                var displayNames = dayHighNames.size > 0 ? Array.from(dayHighNames) : Array.from(dayLowNames);
+                dotSpan.dataset.title = displayNames.join('、');
+                dotsDiv.appendChild(dotSpan);
+              }
+            }
+
+            // 渲染歌曲绿点
+            if (songNames.length > 0) {
+              activeTypes.add('song'); 
+              if (!disabledTypes.has('song')) {
+                var songDot = document.createElement('span');
+                songDot.className = 'dot dot-song';
+                songDot.dataset.title = songNames.join('\n');
+                dotsDiv.appendChild(songDot);
+              }
+            }
+            
+            // 渲染漫画橙点
+            if (comicNames.length > 0) {
+              activeTypes.add('comic'); 
+              if (!disabledTypes.has('comic')) {
+                var comicDot = document.createElement('span');
+                comicDot.className = 'dot dot-comic';
+                comicDot.dataset.title = comicNames.join('\n');
+                dotsDiv.appendChild(comicDot);
+              }
+            }
+
+            // ★ 渲染 WXM 黄点
+            if (withmeetNames.length > 0) {
+              activeTypes.add('withmeet'); 
+              if (!disabledTypes.has('withmeet')) {
+                var withmeetDot = document.createElement('span');
+                withmeetDot.className = 'dot dot-withmeet';
+                withmeetDot.dataset.title = withmeetNames.join('\n');
+                dotsDiv.appendChild(withmeetDot);
+              }
+            }
+            
+            // ★ 如果所有点都被禁用了，就不要加上 dotsDiv 容器了（避免出现可以点击但没内容的空白块）
+            if (dotsDiv.children.length > 0) {
+              div.appendChild(dotsDiv);
+            }
+          }
+          daysContainer.appendChild(div);
+        });
+
+        // 控制图例显示
+        document.querySelectorAll('.legend-item').forEach(el => el.style.display = 'none');
+        activeTypes.forEach(type => {
+          var legendEl = document.getElementById('legend-' + type);
+          if (legendEl) {
+            legendEl.style.display = 'flex';
+            // ★ 恢复或应用禁用样式
+            if (disabledTypes.has(type)) {
+              legendEl.classList.add('disabled');
+            } else {
+              legendEl.classList.remove('disabled');
+            }
+          }
+        });
+
+        document.getElementById('current-year').textContent = year;
+        document.getElementById('current-month').textContent = MONTH_NAMES[month - 1];
+        document.body.className = 'month-' + month;
+
+                // ★ 核心：智能随机背景图
+        var calendarSheet = document.querySelector('.calendar-sheet');
+        if (calendarSheet) {
+          var monthStr = String(month).padStart(2, '0');
+          var bgKey = year + '-' + monthStr; 
+          
+          // 只有当月份变了（或者说还没有生成过当前月的背景），才去重新随机
+          if (currentBgUrl === null || currentBgUrl.indexOf(bgKey) === -1) {
+            var count = monthImageCounts[bgKey] || 0;
+            if (count > 0) {
+              var randomIndex = Math.floor(Math.random() * count) + 1;
+              currentBgUrl = `/images/calendar-bg/${bgKey}-${randomIndex}.webp`;
+            } else {
+              currentBgUrl = 'none';
+            }
+          }
+          
+          // 应用背景（不管是新生成的还是缓存的）
+          calendarSheet.style.setProperty('--calendar-bg', currentBgUrl === 'none' ? 'none' : `url('${currentBgUrl}')`);
+        }
+      }
+
+      document.getElementById('btn-prev').addEventListener('click', function() {
+        currentMonth--; if (currentMonth < 1) { currentMonth = 12; currentYear--; }
+        render(currentYear, currentMonth);
+      });
+      document.getElementById('btn-next').addEventListener('click', function() {
+        currentMonth++; if (currentMonth > 12) { currentMonth = 1; currentYear++; }
+        render(currentYear, currentMonth);
+      });
+
+      // ★ 新增：图例点击筛选事件
+      document.querySelectorAll('.legend-item').forEach(item => {
+        item.addEventListener('click', function() {
+          var type = this.id.replace('legend-', '');
+          if (disabledTypes.has(type)) {
+            disabledTypes.delete(type); // 开启
+            this.classList.remove('disabled');
+          } else {
+            disabledTypes.add(type); // 关闭
+            this.classList.add('disabled');
+          }
+          // 重新渲染当前月以应用过滤
+          render(currentYear, currentMonth);
+        });
+      });
+
+      var popup = document.getElementById('day-popup');
+      daysContainer.addEventListener('click', function(e) {
+        var dayDiv = e.target.closest('.day');
+        if (!dayDiv || dayDiv.classList.contains('other-month')) return;
+        var dateStr = dayDiv.dataset.date;
+        var events = eventsData[dateStr] || [];
+        if (events.length === 0) return;
+
+        // ★ 过滤：如果该类型的点被禁用了，弹窗里也不显示它
+        var filteredEvents = events.filter(function(ev) {
+          var dotType = ev.type || 'live';
+          if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet') dotType = 'offline';
+          return !disabledTypes.has(dotType);
+        });
+
+        if (filteredEvents.length === 0) return;
+
+        var parts = dateStr.split('-');
+        document.getElementById('popup-title').textContent = parts[0] + '年' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日';
+        var list = document.getElementById('popup-list');
+        list.innerHTML = '';
+        
+        filteredEvents.forEach(function(ev) {
+          var li = document.createElement('li');
+          var dotSpan = document.createElement('span');
+          var dotType = ev.type || 'live';
+          
+          // ★ 白名单加入 withmeet
+          if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet') dotType = 'offline';
+          
+          // 创建文字节点
+          var textSpan = document.createElement('span');
+          textSpan.className = 'popup-text'; 
+          textSpan.textContent = ev.title; 
+          
+          var link = document.createElement('a');
+          link.href = '#'; 
+          
+          // ★ 分流跳转加入 withmeet
+          if (dotType === 'game_fes') {
+            link.href = ev.id ? '/lives/feslive/' + ev.id : '#';
+          } else if (dotType === 'withmeet') { 
+            link.href = ev.id ? '/withmeets/' + ev.id : '#'; // 跳转 WXM
+          } else if (dotType === 'comic') {
+            link.href = ev.id ? '/comics/' + ev.id : '#'; 
+          } else if (dotType === 'song') {
+            link.href = ev.id ? '/songs/' + ev.id : '#';
+          } else if (dotType === 'card') {
+            link.href = ev.id ? '/cards/' + ev.id : '#';
+          } else if (dotType === 'offline') {
+            link.href = ev.id ? '/lives/events/' + ev.id : '#';
+          } else {
+            link.href = '#';
+          }
+          link.appendChild(dotSpan); 
+          link.appendChild(textSpan); 
+          
+          // ★ 渲染统一风格的标签
+          if (ev.tag) {
+            var tagSpan = document.createElement('span');
+            
+            // 如果是歌曲，加绿底；如果是其他，使用自带的类
+            var extraClass = ev.type === 'song' ? 'tag-song' : (ev.type === 'comic' ? 'tag-comic' : '');
+            
+            // 拼接类名
+            tagSpan.className = 'mini-tag ' + (ev.tagClass || '') + ' ' + extraClass;
+            tagSpan.textContent = ev.tag;
+            link.appendChild(tagSpan);
+          }
+          
+          li.appendChild(link); 
+          list.appendChild(li);
+        });
+        popup.hidden = false;
+      });
+
+      document.getElementById('popup-close').addEventListener('click', function() { popup.hidden = true; });
+      document.getElementById('popup-backdrop').addEventListener('click', function() { popup.hidden = true; });
+
+      var tooltip = document.getElementById('dot-tooltip');
+      function moveTooltip(e) {
+        var x = e.clientX + 14, y = e.clientY + 16;
+        if (x + tooltip.offsetWidth > window.innerWidth - 8) x = e.clientX - tooltip.offsetWidth - 14;
+        if (y + tooltip.offsetHeight > window.innerHeight - 8) y = e.clientY - tooltip.offsetHeight - 16;
+        tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px';
+      }
+      daysContainer.addEventListener('mouseover', function(e) {
+        var dot = e.target.closest('.dot');
+        if (!dot || !dot.dataset.title) { tooltip.hidden = true; return; }
+        tooltip.textContent = dot.dataset.title; tooltip.hidden = false; moveTooltip(e);
+      });
+      daysContainer.addEventListener('mousemove', function(e) { if (!tooltip.hidden) moveTooltip(e); });
+      daysContainer.addEventListener('mouseleave', function() { tooltip.hidden = true; });
+
+      /* ===== 年月跳转 ===== */
+      var yearsBox = document.getElementById('jump-years');
+      var monthsBox = document.getElementById('jump-months');
+      var yearList = (function() {
+        var ys = Object.keys(eventsData).map(function(k) { return +k.slice(0, 4); });
+        var min = ys.length ? Math.min.apply(null, ys) : 2023;
+        var max = ys.length ? Math.max.apply(null, ys) : new Date().getFullYear();
+        var arr = []; for (var y = min; y <= max; y++) arr.push(y); return arr;
+      })();
+
+      function closeJump() { yearsBox.hidden = true; monthsBox.hidden = true; }
+      function placeBox(box, anchor) {
+        var r = anchor.getBoundingClientRect();
+        var offset = (box.id === 'jump-years') ? 24 : 8;
+        var left = r.left - offset;
+        if (left + box.offsetWidth > window.innerWidth - 8) left = window.innerWidth - 8 - box.offsetWidth;
+        box.style.left = left + 'px'; box.style.top = (r.bottom + 8) + 'px';
+      }
+      function openYears() {
+        closeJump(); yearsBox.innerHTML = '';
+        yearList.forEach(function(y) {
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jump-item'; btn.textContent = y;
+          if (y === currentYear) { btn.className += ' current'; btn.disabled = true; } 
+          else { btn.addEventListener('click', function() { currentYear = y; render(currentYear, currentMonth); closeJump(); }); }
+          yearsBox.appendChild(btn);
+        });
+        yearsBox.hidden = false; placeBox(yearsBox, document.getElementById('current-year'));
+      }
+      function openMonths() {
+        closeJump(); monthsBox.innerHTML = '';
+        MONTH_NAMES.forEach(function(name, i) {
+          var m = i + 1; var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jump-item'; btn.textContent = name;
+          if (m === currentMonth) { btn.className += ' current'; btn.disabled = true; } 
+          else { btn.addEventListener('click', function() { currentMonth = m; render(currentYear, currentMonth); closeJump(); }); }
+          monthsBox.appendChild(btn);
+        });
+        monthsBox.hidden = false; placeBox(monthsBox, document.getElementById('current-month'));
+      }
+      document.getElementById('current-year').addEventListener('click', function(e) { e.stopPropagation(); if (yearsBox.hidden) openYears(); else closeJump(); });
+      document.getElementById('current-month').addEventListener('click', function(e) { e.stopPropagation(); if (monthsBox.hidden) openMonths(); else closeJump(); });
+      yearsBox.addEventListener('click', function(e) { e.stopPropagation(); });
+      monthsBox.addEventListener('click', function(e) { e.stopPropagation(); });
+      document.addEventListener('click', function() { closeJump(); });
+      window.addEventListener('resize', function() {
+        if (!yearsBox.hidden) placeBox(yearsBox, document.getElementById('current-year'));
+        if (!monthsBox.hidden) placeBox(monthsBox, document.getElementById('current-month'));
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { if (!popup.hidden) popup.hidden = true; closeJump(); }
+      });
+
+      /* ===== 时光机跳转 ===== */
+      function checkHashAndRender() {
+        var hash = window.location.hash;
+        if (hash && hash.startsWith('#date=')) {
+          var dateParts = hash.replace('#date=', '').split('-');
+          if (dateParts.length === 2) {
+            var targetY = parseInt(dateParts[0]); var targetM = parseInt(dateParts[1]);
+            if (!isNaN(targetY) && !isNaN(targetM) && targetM >= 1 && targetM <= 12) {
+              currentYear = targetY; currentMonth = targetM;
+            }
+          }
+        } else {
+          currentYear = 2023; currentMonth = 4; // 默认值
+        }
+        render(currentYear, currentMonth);
+      }
+      checkHashAndRender();
+      window.addEventListener('hashchange', function() { checkHashAndRender(); });
+
+    });
+  </script>
+</Layout>

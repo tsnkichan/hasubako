@@ -1,0 +1,177 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const stories = await getCollection('stories');
+  return stories.map(story => ({
+    params: { id: story.id },
+    props: { storyData: story.data },
+  }));
+}
+
+const { storyData } = Astro.props;
+---
+
+<Layout title={`${storyData.chapter_title} - 主线剧情`}>
+  <div class="page-container">
+    <div class="story-header" style={storyData.image ? `background-image: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(255,255,255,0.95)), url('${storyData.image}');` : ''}>
+      <span class="badge chapter">第 {storyData.chapter} 章</span>
+      <h1>{storyData.chapter_title}</h1>
+      {storyData.date && <p class="story-date">📅 {storyData.date}</p>}
+    </div>
+
+    <div class="content-wrapper">
+      {storyData.description && (
+        <div class="synopsis-box">
+          <h3>📖 章节简介</h3>
+          <p>{storyData.description}</p>
+        </div>
+      )}
+
+      {storyData.episodes && storyData.episodes.length > 0 && (
+        <div class="episodes-area">
+          <h3>🎬 剧情列表</h3>
+          <div class="episode-list">
+            {storyData.episodes.map(ep => (
+              <a href={ep.link} class="episode-card">
+                <div class="ep-info">
+                  <span class="ep-title">{ep.title}</span>
+                  {ep.date && <span class="ep-date">{ep.date}</span>}
+                </div>
+                {ep.comic_link && (
+                  <span class="comic-link-tag" title="包含漫画">🎨 漫画</span>
+                )}
+                <span class="arrow">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- ★ 修改：返回列表按钮使用 history.back() 保留筛选状态 -->
+      <div class="action-area">
+        <a href="#" onclick="if(history.length > 1) { history.back(); } else { window.location.href='/stories'; }" class="back-btn">← 返回剧情目录</a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    width: fit-content;   
+    min-width: 800px;     
+    margin: 40px auto;    
+    padding: 0; 
+    background: var(--paper-bg); 
+    border-radius: 16px; 
+    box-shadow: var(--paper-shadow); 
+    overflow: hidden; 
+  }
+
+  .story-header {
+    padding: 48px 32px 32px;
+    text-align: center;
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid var(--grid-line);
+    position: relative;
+  }
+
+  .badge.chapter {
+    display: inline-block;
+    background: #ff8fab;
+    color: white;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(255, 143, 171, 0.3);
+  }
+
+  .story-header h1 { margin: 0 0 12px 0; font-size: 28px; color: #1e293b; }
+
+  .story-date {
+    margin: 0;
+    font-size: 14px;
+    color: #64748b;
+    background: rgba(255, 255, 255, 0.8);
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 8px;
+    backdrop-filter: blur(4px);
+  }
+
+  .content-wrapper { padding: 32px; }
+
+  .synopsis-box {
+    background: #f8fafc;
+    border-left: 4px solid #ff8fab;
+    padding: 20px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 32px;
+  }
+  .synopsis-box h3 { margin: 0 0 12px 0; font-size: 16px; color: #be123c; }
+  .synopsis-box p { margin: 0; font-size: 14px; color: #475569; line-height: 1.7; white-space: pre-wrap; }
+
+  .episodes-area {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    margin-bottom: 32px;
+  }
+  .episodes-area h3 { margin: 0 0 20px 0; font-size: 18px; color: #1e293b; }
+
+  .episode-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .episode-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .episode-card:hover {
+    background: #fff0f5;
+    border-color: #fecdd3;
+    transform: translateX(4px);
+  }
+
+  .ep-info { display: flex; align-items: center; gap: 16px; }
+  .ep-title { font-size: 15px; font-weight: 500; color: #334155; }
+  .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Decol', sans-serif; }
+
+  .comic-link-tag {
+    font-size: 12px;
+    background: #e0f2fe;
+    color: #0284c7;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-left: auto;
+    margin-right: 16px;
+  }
+
+  .arrow { color: #cbd5e1; font-weight: bold; transition: color 0.2s; }
+  .episode-card:hover .arrow { color: #ff8fab; }
+
+  .action-area { display: flex; justify-content: center; padding-top: 16px; }
+  .back-btn { display: inline-block; padding: 12px 24px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; transition: background 0.2s; font-weight: 500; }
+  .back-btn:hover { background: #e2e8f0; color: #1e293b; }
+
+  @media (max-width: 640px) {
+    .page-container { margin: 16px; min-width: auto; width: 100%; }
+    .story-header { padding: 32px 20px 24px; }
+    .story-header h1 { font-size: 24px; }
+    .content-wrapper { padding: 20px; }
+    .ep-info { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .episode-card { padding: 12px 16px; }
+  }
+</style>

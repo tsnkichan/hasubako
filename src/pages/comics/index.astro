@@ -1,0 +1,20 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+---
+<Layout title="四格漫画 - 莲之空笔记">
+  <div class="page-container">
+    <h1>四格漫画</h1>
+    <div class="links">
+      <a href="/comics/103" class="link-card">103期</a>
+      <a href="/comics/104" class="link-card">104期</a>
+      <a href="/comics/105" class="link-card">105期</a>
+      <a href="/comics/extra" class="link-card">特别篇</a>
+    </div>
+  </div>
+</Layout>
+<style is:global>
+  .page-container { max-width: 800px; margin: 40px auto; padding: 32px; background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); }
+  .links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .link-card { padding: 20px 40px; background: #ff8fab; color: white; text-decoration: none; border-radius: 8px; font-size: 18px; transition: background 0.2s; }
+  .link-card:hover { background: #f43f5e; }
+</style>

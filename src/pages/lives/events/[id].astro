@@ -1,0 +1,197 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allLives = await getCollection('lives');
+  // ★ 只要不是 game_fes，全部生成静态详情页
+  const events = allLives.filter(live => live.data.type !== 'game_fes');
+  
+  return events.map(event => ({
+    params: { id: event.id },
+    props: { eventData: event.data },
+  }));
+}
+
+const { eventData } = Astro.props;
+
+// 处理日期格式
+let displayDate = eventData.date;
+if (displayDate) {
+  if (displayDate instanceof Date) {
+    displayDate = displayDate.toISOString().slice(0, 10);
+  } else {
+    displayDate = String(displayDate).replace('T', ' ').slice(0, 10);
+  }
+} else {
+  displayDate = '待定';
+}
+
+// 生成时光机链接
+let targetMonthLink = "/"; 
+let displayMonth = ""; 
+if (eventData.date) {
+  const dateStr = eventData.date instanceof Date 
+    ? eventData.date.toISOString().slice(0, 10) 
+    : String(eventData.date).trim();
+  const parts = dateStr.split('-');
+  if (parts.length >= 2) {
+    targetMonthLink = `/#date=${parts[0]}-${parts[1]}`;
+    displayMonth = `${parts[0]}年${parseInt(parts[1])}月`; 
+  }
+}
+
+// 获取封面
+const coverImage = eventData.images || null;
+---
+
+<Layout title={`${eventData.name} - 莲之空笔记`}>
+  <div class="page-container">
+    
+    <!-- 头部（如果有图片，就把图片做成背景） -->
+    <div class="event-header" style={coverImage ? `background-image: linear-gradient(rgba(255,255,255,0.8), rgba(255,240,245,0.9)), url('${coverImage}'); background-size: cover; background-position: center;` : ''}>
+      <span class="badge event-badge">{eventData.type || 'EVENT'}</span>
+      <h1>{eventData.full_name || eventData.name}</h1>
+    </div>
+
+    <div class="content-wrapper">
+      <div class="info-grid">
+        <div class="info-item">
+          <strong>📅 日期</strong>
+          <span>{displayDate}</span>
+        </div>
+        <div class="info-item">
+          <strong>📍 场地</strong>
+          <span>{eventData.venue || '未知'}</span>
+        </div>
+      </div>
+
+      <!-- ★ 新增：备注/MC/趣事展示区 -->
+      {eventData.comment && (
+        <div class="comment-box">
+          <h3>📝 趣事与 MC 记录</h3>
+          <p>{eventData.comment}</p>
+        </div>
+      )}
+
+      {eventData.note && (
+        <div class="note-box">
+          <p>{eventData.note}</p>
+        </div>
+      )}
+
+      <!-- 歌单展示区 -->
+      {eventData.songs && eventData.songs.length > 0 && (
+        <div class="setlist-area">
+          <h3><span class="music-icon">🎵</span> 演出歌单</h3>
+          <ul class="song-list">
+            {eventData.songs.map((song, index) => (
+              <li>
+                <span class="track-num">{String(index + 1).padStart(2, '0')}</span>
+                <span class="track-name">{song}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- 底部操作区 -->
+      <div class="action-area">
+        <a href="/lives/events" class="back-btn">← 返回演唱会列表</a>
+        <a href={targetMonthLink} class="back-btn time-machine-btn">
+          ← 回到 {displayMonth ? displayMonth : '首页'}
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    max-width: 900px; margin: 40px auto; padding: 0; 
+    background: var(--paper-bg); border-radius: 16px; 
+    box-shadow: var(--paper-shadow); overflow: hidden; 
+  }
+
+  .event-header {
+    background: linear-gradient(135deg, #fff0f5 0%, #ffe4e6 100%);
+    padding: 56px 32px 40px 32px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid #fecdd3;
+  }
+  
+  .badge.event-badge { 
+    display: inline-block; background: linear-gradient(135deg, #f472b6 0%, #fb7185 100%); 
+    color: white; padding: 6px 16px; border-radius: 20px; font-size: 13px; 
+    font-weight: bold; margin-bottom: 16px; letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.3);
+  }
+
+  .event-header h1 { margin: 0 0 12px 0; font-size: 32px; color: #881337; text-shadow: 1px 1px 0 #fff; }
+
+  .content-wrapper { padding: 32px; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  
+  .info-item { 
+    background: #fffafb; padding: 20px; border-radius: 12px; 
+    border: 1px solid #fce7f3; display: flex; flex-direction: column; gap: 8px; 
+  }
+  
+  .info-item strong { font-size: 13px; color: #f472b6; }
+  .info-item span { font-size: 16px; color: #374151; font-weight: 500; }
+
+  /* ★ 新增评论块样式 */
+  .comment-box {
+    background: #fdfcf7; 
+    border: 1px dashed #f472b6; 
+    padding: 24px; 
+    border-radius: 12px; 
+    margin-bottom: 32px;
+  }
+  .comment-box h3 { margin: 0 0 16px 0; font-size: 16px; color: #be185d; }
+  .comment-box p { 
+    margin: 0; 
+    font-size: 14px; 
+    color: #4c0519; 
+    line-height: 1.8; 
+    white-space: pre-wrap; /* 完美保留 |- 的换行 */
+  }
+
+  .note-box { 
+    background: #fff0f5; border-left: 4px solid #f472b6; color: #881337; 
+    padding: 20px; border-radius: 0 8px 8px 0; font-size: 14px; 
+    margin-bottom: 32px; line-height: 1.7; 
+  }
+
+  .setlist-area { 
+    background: #ffffff; border-radius: 12px; padding: 24px; 
+    border: 1px solid #fce7f3; margin-bottom: 32px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  
+  .setlist-area h3 { margin: 0 0 20px 0; font-size: 18px; color: #be185d; display: flex; align-items: center; gap: 8px; }
+  
+  .song-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .song-list li { display: flex; align-items: center; padding: 14px 16px; background: #fffafb; border-radius: 8px; transition: all 0.2s; border: 1px solid transparent; }
+  .song-list li:hover { background: #fff0f5; border-color: #fbcfe8; transform: translateX(4px); }
+
+  .track-num { font-family: 'Dancing Script', cursive; font-size: 20px; color: #f472b6; margin-right: 16px; font-weight: bold; width: 30px; }
+  .track-name { color: #4c0519; font-size: 15px; font-weight: 500; }
+
+  .action-area { display: flex; gap: 12px; justify-content: center; padding-top: 16px; }
+  .back-btn { display: inline-block; padding: 12px 24px; background: #fdf2f8; color: #be185d; text-decoration: none; border-radius: 8px; transition: background 0.2s, color 0.2s; font-weight: 500; }
+  .back-btn:hover { background: #fce7f3; color: #9d174d; }
+  .time-machine-btn { background: #fff0f5; color: #ff8fab; border: 1px solid #fce7f3; }
+  .time-machine-btn:hover { background: #ffe4e6; color: #f43f5e; }
+
+  @media (max-width: 640px) {
+    .page-container { margin: 16px; }
+    .event-header { padding: 32px 20px 24px 20px; }
+    .event-header h1 { font-size: 24px; }
+    .content-wrapper { padding: 20px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .action-area { flex-direction: column; }
+    .back-btn { text-align: center; width: 100%; }
+  }
+</style>

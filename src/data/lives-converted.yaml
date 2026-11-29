@@ -1,0 +1,1987 @@
+- slug: 1st-fukuoka-day1
+  name: 一巡 福冈 day1
+  series: 一巡
+  type: tour
+  date: 2023-10-21
+  venue: 西日本総合展示場 新館
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - suisai-sekai
+  - reflection-in-the-mirror
+  - awoke
+  - sparkly-spot
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - mirage-voyage
+  - genyou-yakou
+  - seishun-no-rinkaku
+  - zanyou
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - take-it-over
+  - identity
+  - koko-touzai
+  - sugao-pixel
+  - asu-no-sora
+  - on-your-mark
+  - legato
+  - eien-euphoria
+- slug: 1st-fukuoka-day2
+  name: 一巡 福冈 day2
+  series: 一巡
+  type: tour
+  date: 2023-10-22
+  venue: 西日本総合展示場 新館
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - suisai-sekai
+  - reflection-in-the-mirror
+  - awoke
+  - sparkly-spot
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - mirage-voyage
+  - genyou-yakou
+  - parallel-dancer
+  - dear-my-future
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - take-it-over
+  - identity
+  - koko-touzai
+  - sugao-pixel
+  - asu-no-sora
+  - on-your-mark
+  - legato
+  - eien-euphoria
+- slug: 1st-tokyo-day1
+  name: 一巡 东京 day1
+  series: 一巡
+  type: tour
+  date: 2023-11-18
+  venue: 武蔵野の森総合スポーツプラザ メインアリーナ
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - suisai-sekai
+  - zanyou
+  - sparkly-spot
+  - seishun-no-rinkaku
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - jibun-diary
+  - mirage-voyage
+  - genyou-yakou
+  - kawaii-no-susume
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - sugao-pixel
+  - identity
+  - koko-touzai
+  - take-it-over
+  - asu-no-sora
+  - on-your-mark
+  - non-fiction-hero-show
+  - knot
+  - senpen-banka
+  - trick-and-cute
+  - legato
+  - eien-euphoria
+- slug: 1st-tokyo-day2
+  name: 一巡 东京 day2
+  series: 一巡
+  type: tour
+  date: 2023-11-19
+  venue: 武蔵野の森総合スポーツプラザ メインアリーナ
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - reflection-in-the-mirror
+  - zanyou
+  - awoke
+  - seishun-no-rinkaku
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - jibun-diary
+  - mirage-voyage
+  - genyou-yakou
+  - kawaii-no-susume
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - sugao-pixel
+  - identity
+  - koko-touzai
+  - take-it-over
+  - asu-no-sora
+  - on-your-mark
+  - non-fiction-hero-show
+  - knot
+  - senpen-banka
+  - trick-and-cute
+  - legato
+  - eien-euphoria
+- slug: 1st-aichi-day1
+  name: 一巡 爱知 day1
+  series: 一巡
+  type: tour
+  date: 2023-11-25
+  venue: Aichi Sky Expo ホールA
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - suisai-sekai
+  - zanyou
+  - sparkly-spot
+  - seishun-no-rinkaku
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - jibun-diary
+  - mirage-voyage
+  - genyou-yakou
+  - kawaii-no-susume
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - sugao-pixel
+  - identity
+  - koko-touzai
+  - take-it-over
+  - asu-no-sora
+  - on-your-mark
+  - non-fiction-hero-show
+  - knot
+  - senpen-banka
+  - trick-and-cute
+  - legato
+  - eien-euphoria
+- slug: 1st-aichi-day2
+  name: 一巡 爱知 day2
+  series: 一巡
+  type: tour
+  date: 2023-11-26
+  venue: Aichi Sky Expo ホールA
+  songs:
+  - dream-believers
+  - yup-yup-yup
+  - reflection-in-the-mirror
+  - zanyou
+  - awoke
+  - seishun-no-rinkaku
+  - ouka-ranman
+  - holiday-holiday
+  - scapegoat
+  - tragic-drops
+  - deepness
+  - jibun-diary
+  - mirage-voyage
+  - genyou-yakou
+  - kawaii-no-susume
+  - dododo
+  - hakuchuu-a-la-mode
+  - natsu-pain
+  - sugao-pixel
+  - identity
+  - koko-touzai
+  - take-it-over
+  - asu-no-sora
+  - on-your-mark
+  - non-fiction-hero-show
+  - knot
+  - senpen-banka
+  - trick-and-cute
+  - legato
+  - eien-euphoria
+- slug: 2nd-chiba-day1
+  name: 二巡 千叶 day1
+  series: 二巡
+  type: tour
+  date: 2024-04-20
+  venue: 幕張メッセ 国際展示場 1～3ホール
+  songs:
+  - dream-believers
+  - trick-and-cute
+  - non-fiction-hero-show
+  - dododo
+  - knot
+  - awoke
+  - senpen-banka
+  - suisai-sekai
+  - tsubasa-la-liberte
+  - holiday-holiday
+  - ishin-denshin
+  - take-it-over
+  - link-to-the-future
+  - aoi-shabon
+  - parallel-dancer
+  - runway
+  - milk
+  - identity
+  - special-thanks
+  - sugar-melt
+  - dakishimeru-hanabira
+  - legato
+  - deepness
+  - on-your-mark
+  - colorfulness
+  - pleasure-feather
+  - happy-shugi
+  - dream-believers@104期
+  - step-up
+  - eien-euphoria
+- slug: 2nd-chiba-day2
+  name: 二巡 千叶 day2
+  series: 二巡
+  type: tour
+  date: 2024-04-21
+  venue: 幕張メッセ 国際展示場 1～3ホール
+  songs:
+  - dream-believers
+  - trick-and-cute
+  - non-fiction-hero-show
+  - dododo
+  - knot
+  - awoke
+  - senpen-banka
+  - suisai-sekai
+  - tsubasa-la-liberte
+  - mix-shake
+  - koko-touzai
+  - tsukimakase
+  - link-to-the-future
+  - aoi-shabon
+  - ameiro
+  - runway
+  - milk
+  - tensai-kamo
+  - special-thanks
+  - dear-my-future
+  - dakishimeru-hanabira
+  - legato
+  - deepness
+  - on-your-mark
+  - colorfulness
+  - pleasure-feather
+  - happy-shugi
+  - dream-believers@104期
+  - step-up
+  - eien-euphoria
+- slug: 2nd-hyogo-day1
+  name: 二巡 兵库 day1
+  series: 二巡
+  type: tour
+  date: 2024-05-18
+  venue: 神戸ワールド記念ホール
+  songs:
+  - on-your-mark
+  - natsu-pain
+  - non-fiction-hero-show
+  - dododo
+  - knot
+  - awoke
+  - senpen-banka
+  - suisai-sekai
+  - tsubasa-la-liberte
+  - holiday-holiday
+  - bang-you-gravity
+  - kibou-prism
+  - link-to-the-future
+  - aoi-shabon
+  - seishun-no-rinkaku
+  - runway
+  - milk
+  - hakuchuu-a-la-mode
+  - special-thanks
+  - sugar-melt
+  - dakishimeru-hanabira
+  - legato
+  - deepness
+  - asu-no-sora
+  - dream-believers@104期
+  - reflection-in-the-mirror@104期
+  - sparkly-spot@104期
+  - identity@104期
+  - 365-days
+  - eien-euphoria@104期
+- slug: 2nd-hyogo-day2
+  name: 二巡 兵库 day2
+  series: 二巡
+  type: tour
+  date: 2024-05-19
+  venue: 神戸ワールド記念ホール
+  songs:
+  - on-your-mark
+  - natsu-pain
+  - tsubasa-la-liberte
+  - fortune-movie
+  - koko-touzai
+  - parallel-dancer
+  - link-to-the-future
+  - aoi-shabon
+  - ameiro
+  - milk
+  - tensai-kamo
+  - special-thanks
+  - sugao-pixel
+  - dakishimeru-hanabira
+  - legato
+  - asu-no-sora
+  - reflection-in-the-mirror@104期
+  - sparkly-spot@104期
+  - identity@104期
+  - 365-days
+  - eien-euphoria@104期
+- slug: 3rd-mcp-day
+  name: 三巡 mcp场 昼
+  series: 三巡
+  type: tour
+  date: 2024-11-16
+  venue: 東京・立川ステージガーデン
+  songs:
+  - identity@104期
+  - dododo
+  - bang-you-gravity
+  - maharaja-jamboree
+  - mira-creation
+  - non-fiction-hero-show@104期
+  - fanfare
+  - koko-touzai@104期
+  - dododo@104期
+  - tensai-kamo@104期
+  - joshokiryu
+  - step-up
+- slug: 3rd-mcp-night
+  name: 三巡 mcp场 夜
+  series: 三巡
+  type: tour
+  date: 2024-11-16
+  venue: 東京・立川ステージガーデン
+  songs:
+  - identity@104期
+  - dododo
+  - hakuchuu-a-la-mode
+  - maharaja-jamboree
+  - mira-creation
+  - non-fiction-hero-show@104期
+  - fanfare
+  - koko-touzai@104期
+  - dododo@104期
+  - ishin-denshin@104期
+  - joshokiryu
+  - step-up
+- slug: 3rd-dc-day
+  name: 三巡 dc场 昼
+  series: 三巡
+  type: tour
+  date: 2024-11-24
+  venue: 大阪・オリックス劇場
+  songs:
+  - sparkly-spot@104期
+  - awoke
+  - kibou-prism
+  - take-it-over
+  - ladybug
+  - mirage-voyage@104期
+  - proof
+  - tragic-drops@104期
+  - awoke@104期
+  - seishun-no-rinkaku@104期
+  - bad-cage
+  - 365-days
+- slug: 3rd-dc-night
+  name: 三巡 dc场 夜
+  series: 三巡
+  type: tour
+  date: 2024-11-24
+  venue: 大阪・オリックス劇場
+  songs:
+  - sparkly-spot@104期
+  - awoke
+  - scapegoat
+  - take-it-over
+  - ladybug
+  - mirage-voyage@104期
+  - proof
+  - tragic-drops@104期
+  - awoke@104期
+  - knot@104期
+  - bad-cage
+  - 365-days
+- slug: 3rd-cb-day
+  name: 三巡 cb场 昼
+  series: 三巡
+  type: tour
+  date: 2024-12-01
+  venue: 愛知・名古屋国際会議場センチュリーホール
+  songs:
+  - reflection-in-the-mirror@104期
+  - suisai-sekai
+  - ouka-ranman
+  - special-thanks
+  - aoku-haruka
+  - senpen-banka@104期
+  - tsukiyomi-kaigetsu
+  - genyou-yakou@104期
+  - suisai-sekai@104期
+  - mix-shake@104期
+  - hanamusubi
+  - eien-euphoria
+- slug: 3rd-cb-night
+  name: 三巡 cb场 夜
+  series: 三巡
+  type: tour
+  date: 2024-12-01
+  venue: 愛知・名古屋国際会議場センチュリーホール
+  songs:
+  - reflection-in-the-mirror@104期
+  - suisai-sekai
+  - zanyou
+  - special-thanks
+  - aoku-haruka
+  - senpen-banka@104期
+  - tsukiyomi-kaigetsu
+  - genyou-yakou@104期
+  - suisai-sekai@104期
+  - holiday-holiday@104期
+  - hanamusubi
+  - eien-euphoria
+- slug: 3rd-yokohama-day1
+  name: 三巡 横滨场 day1
+  series: 三巡
+  type: tour
+  date: 2025-01-10
+  venue: 横浜アリーナ
+  songs:
+  - bsbd
+  - on-your-mark@104期
+  - koko-touzai@104期
+  - holiday-holiday@104期
+  - knot@104期
+  - mira-creation
+  - identity@104期
+  - ladybug
+  - sparkly-spot@104期
+  - aoku-haruka
+  - reflection-in-the-mirror@104期
+  - dododo
+  - tensai-kamo@104期
+  - suisai-sekai@104期
+  - mix-shake
+  - awoke@104期
+  - parallel-dancer@104期
+  - tsukiyomi-kaigetsu
+  - genyou-yakou@104期
+  - proof
+  - tragic-drops@104期
+  - fanfare
+  - non-fiction-hero-show@104期
+  - now-or-never
+  - step-up
+  - 365-days
+  - link-to-the-future@104期
+  - key-of-like
+  - edelied
+  - aurora-flower
+- slug: 3rd-yokohama-day2
+  name: 三巡 横滨场 day2
+  series: 三巡
+  type: tour
+  date: 2025-01-11
+  venue: 横浜アリーナ
+  songs:
+  - bsbd
+  - on-your-mark@104期
+  - koko-touzai@104期
+  - holiday-holiday@104期
+  - knot@104期
+  - mira-creation
+  - identity@104期
+  - ladybug
+  - sparkly-spot@104期
+  - aoku-haruka
+  - reflection-in-the-mirror@104期
+  - dododo
+  - hakuchuu-a-la-mode@104期
+  - suisai-sekai@104期
+  - kawaii-no-susume@104期
+  - awoke@104期
+  - seishun-no-rinkaku@104期
+  - tsukiyomi-kaigetsu
+  - senpen-banka@104期
+  - proof
+  - mirage-voyage@104期
+  - fanfare
+  - ishin-denshin@104期
+  - now-or-never
+  - step-up
+  - 365-days
+  - link-to-the-future@104期
+  - key-of-like
+  - edelied
+  - aurora-flower
+- slug: opening-live-event-day
+  name: OPENING LIVE EVENT～Bloom the Dream～ 昼公演
+  series: OPENING
+  type: event
+  date: 2023-06-04
+  venue: パシフィコ横浜 国立大ホール
+  songs:
+  - dream-believers
+  - suisai-sekai
+  - fortune-movie
+  - awoke
+  - tsukimakase
+  - dododo
+  - hakuchuu-a-la-mode
+  - kibou-prism
+  - scapegoat
+  - sparkly-spot
+  - holiday-holiday
+  - reflection-in-the-mirror
+  - mix-shake
+  - eien-euphoria
+  - on-your-mark
+- slug: opening-live-event-night
+  name: OPENING LIVE EVENT～Bloom the Dream～ 夜公演
+  series: OPENING
+  type: event
+  date: 2023-06-04
+  venue: パシフィコ横浜 国立大ホール
+  songs:
+  - dream-believers
+  - suisai-sekai
+  - fortune-movie
+  - awoke
+  - tsukimakase
+  - dododo
+  - hakuchuu-a-la-mode
+  - kibou-prism
+  - tragic-drops
+  - sparkly-spot
+  - ouka-ranman
+  - reflection-in-the-mirror
+  - mix-shake
+  - eien-euphoria
+  - on-your-mark
+  note: M13 Mix shake!! 最后副歌起莲之空成员作为伴舞参加。
+- slug: 4th-ishikawa-day1
+  name: 四巡 石川 day1
+  series: 四巡
+  type: tour
+  date: 2025-04-26
+  venue: 石川県産業展示館 4号館
+  songs:
+  - edelied
+  - aurora-flower
+  - key-of-like
+  - hanamusubi
+  - bad-cage
+  - joshokiryu
+  - gekkabijin
+  - compass
+  - rem
+  - tsukimakase@104期
+  - zenhoui-kyun
+  - kakurenbo
+  - maharaja-jamboree@104期
+  - yume-wazurai
+  - chu-chocolate
+  - sugar-melt@104期
+  - itsudemo-itsumademo
+  - ittan
+  - 365-days
+  - oideyo-ishikawa
+  - maharaja-jamboree-2
+  - koi-geshiki-showa-roman
+  - veg-love-rou
+  - haji-wa-jinsei
+  - love-it-wonderful-trip
+  - asterism
+  - eien-euphoria@104期
+  - dream-believers@SAKURA
+- slug: 4th-ishikawa-day2
+  name: 四巡 石川 day2
+  series: 四巡
+  type: tour
+  date: 2025-04-27
+  venue: 石川県産業展示館 4号館
+  songs:
+  - edelied
+  - aurora-flower
+  - key-of-like
+  - hanamusubi
+  - bad-cage
+  - joshokiryu
+  - gekkabijin
+  - compass
+  - rem
+  - parallel-dancer@104期
+  - zenhoui-kyun
+  - kakurenbo
+  - hakuchuu-a-la-mode@104期
+  - yume-wazurai
+  - chu-chocolate
+  - sugao-pixel@104期
+  - itsudemo-itsumademo
+  - ittan
+  - 365-days
+  - oideyo-ishikawa
+  - maharaja-jamboree-2
+  - koi-geshiki-showa-roman
+  - veg-love-rou
+  - haji-wa-jinsei
+  - love-it-wonderful-trip
+  - asterism
+  - eien-euphoria@104期
+  - dream-believers@SAKURA
+- slug: 4th-hyogo-day1
+  name: 四巡 兵库 day1
+  series: 四巡
+  type: tour
+  date: 2025-05-31
+  venue: GLION ARENA KOBE
+  songs:
+  - aurora-flower
+  - key-of-like
+  - now-or-never
+  - hanamusubi
+  - bad-cage
+  - joshokiryu
+  - gekkabijin
+  - compass
+  - rem
+  - jibun-diary@104期
+  - zenhoui-kyun
+  - kakurenbo
+  - ishin-denshin@104期
+  - yume-wazurai
+  - chu-chocolate
+  - holiday-holiday@104期
+  - edelied
+  - retrofuture
+  - itsudemo-itsumademo
+  - ittan
+  - 365-days
+  - yup-yup-yup@104期
+  - maharaja-jamboree-2
+  - koi-geshiki-showa-roman
+  - veg-love-rou
+  - haji-wa-jinsei
+  - love-it-wonderful-trip
+  - asterism
+  - eien-euphoria@104期
+  - dream-believers@SAKURA
+- slug: 4th-hyogo-day2
+  name: 四巡 兵库 day2
+  series: 四巡
+  type: tour
+  date: 2025-06-01
+  venue: GLION ARENA KOBE
+  songs:
+  - aurora-flower
+  - key-of-like
+  - now-or-never
+  - hanamusubi
+  - bad-cage
+  - joshokiryu
+  - gekkabijin
+  - compass
+  - rem
+  - knot@104期
+  - zenhoui-kyun
+  - kakurenbo
+  - koko-touzai@104期
+  - yume-wazurai
+  - chu-chocolate
+  - genyou-yakou@104期
+  - edelied
+  - retrofuture
+  - itsudemo-itsumademo
+  - ittan
+  - 365-days
+  - yup-yup-yup@104期
+  - maharaja-jamboree-2
+  - koi-geshiki-showa-roman
+  - veg-love-rou
+  - haji-wa-jinsei
+  - love-it-wonderful-trip
+  - asterism
+  - eien-euphoria@104期
+  - dream-believers@SAKURA
+- slug: 4th-sotsugyo-day1
+  name: 四巡 卒业公演 day1
+  series: 四巡
+  type: tour
+  date: 2025-06-07
+  venue: K Arena 横浜
+  songs:
+  - bsbd
+  - gekkabijin
+  - ameiro
+  - knot@104期
+  - awoke@104期
+  - bad-cage
+  - bang-you-gravity
+  - ishin-denshin@104期
+  - dododo@104期
+  - joshokiryu
+  - fortune-movie
+  - genyou-yakou@104期
+  - suisai-sekai@104期
+  - hanamusubi
+  - edelied
+  - retrofuture
+  - compass
+  - zenhoui-kyun
+  - yume-wazurai
+  - shiawase-ribbon
+  - yappa-tenshi
+  - be-proud
+  - itsudemo-itsumademo
+  - 365-days
+  - dakishimeru-hanabira
+  - asterism
+  - tsubasa-la-liberte@104期
+  - key-of-like
+  - aurora-flower
+  - asu-no-sora@104期
+  - dream-believers@SAKURA
+- slug: 4th-sotsugyo-day2
+  name: 四巡 卒业公演 day2
+  series: 四巡
+  type: tour
+  date: 2025-06-08
+  venue: K Arena 横浜
+  songs:
+  - bsbd
+  - gekkabijin
+  - ameiro
+  - knot@104期
+  - awoke@104期
+  - bad-cage
+  - bang-you-gravity
+  - koko-touzai@104期
+  - dododo
+  - joshokiryu
+  - fortune-movie
+  - genyou-yakou@104期
+  - suisai-sekai@104期
+  - hanamusubi
+  - edelied
+  - retrofuture
+  - compass
+  - zenhoui-kyun
+  - yume-wazurai
+  - shiawase-ribbon
+  - yappa-tenshi
+  - be-proud
+  - itsudemo-itsumademo
+  - 365-days
+  - dakishimeru-hanabira
+  - asterism
+  - tsubasa-la-liberte@104期
+  - key-of-like
+  - aurora-flower
+  - asu-no-sora@104期
+  - dream-believers@SAKURA
+- slug: 5th-mcp-day1
+  name: 五巡 mcp场 day1
+  series: 五巡
+  type: tour
+  date: 2025-10-04
+  venue: 国立代々木競技場 第一体育館
+  songs:
+  - fruit-punch
+  - taiyou-de-are
+  - nyau-signal
+  - katahaba-toribaga
+  - isshou-ni-yume
+  - dream-believers@105期
+  - non-fiction-hero-show
+  - wawo
+  - blast
+  - dododo
+  - celebration
+  - 375-fantasy
+  - ampere
+  - aimai-mayday
+  - retrofuture
+  - izayoi
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - ishin-denshin@LLLL
+  - hakuchuu-a-la-mode@LLLL
+  - maharaja-jamboree-2@LLLL
+  - nyau-signal
+  - tensai-kamo@105期
+  - heart-q
+  - eien-euphoria@105期
+  - on-your-mark@105期
+  - step-up
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-mcp-day2
+  name: 五巡 mcp场 day2
+  series: 五巡
+  type: tour
+  date: 2025-10-05
+  venue: 国立代々木競技場 第一体育館
+  songs:
+  - fruit-punch
+  - taiyou-de-are
+  - nyau-signal
+  - katahaba-toribaga
+  - isshou-ni-yume
+  - dream-believers@105期
+  - non-fiction-hero-show
+  - wawo
+  - blast
+  - mira-creation
+  - celebration
+  - 375-fantasy
+  - ampere
+  - aimai-mayday
+  - retrofuture
+  - izayoi
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - ishin-denshin@LLLL
+  - hakuchuu-a-la-mode@LLLL
+  - maharaja-jamboree-2@LLLL
+  - nyau-signal
+  - fanfare
+  - heart-q
+  - eien-euphoria@105期
+  - on-your-mark@105期
+  - step-up
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-dc-day1
+  name: 五巡 dc场 day1
+  series: 五巡
+  type: tour
+  date: 2025-11-08
+  venue: Aichi Sky Expo ホールA
+  songs:
+  - dream-believers@105期
+  - seishun-no-rinkaku
+  - ampere
+  - aimai-mayday
+  - awoke@105期
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - celebration
+  - 375-fantasy
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - tragic-drops@LLLL
+  - mirage-voyage@LLLL
+  - tsukimakase@LLLL
+  - taiyou-de-are
+  - proof
+  - sparkly-spot@105期
+  - diamondz
+  - eien-euphoria@105期
+  - runway
+  - hajimari-no-haoto
+  - chotto-toutoi-love
+  - heisei-gals
+  - ittan
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-dc-day2
+  name: 五巡 dc场 day2
+  series: 五巡
+  type: tour
+  date: 2025-11-09
+  venue: Aichi Sky Expo ホールA
+  songs:
+  - dream-believers@105期
+  - seishun-no-rinkaku
+  - ampere
+  - aimai-mayday
+  - ladybug
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - celebration
+  - 375-fantasy
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - tragic-drops@LLLL
+  - mirage-voyage@LLLL
+  - tsukimakase@LLLL
+  - taiyou-de-are
+  - take-it-over
+  - sparkly-spot@105期
+  - diamondz
+  - eien-euphoria@105期
+  - runway
+  - hajimari-no-haoto
+  - chotto-toutoi-love
+  - heisei-gals
+  - ittan
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-en-day1
+  name: 五巡 en场 day1
+  series: 五巡
+  type: tour
+  date: 2025-11-19
+  venue: 大阪城ホール
+  songs:
+  - dream-believers@105期
+  - on-your-mark
+  - edelied
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - celebration
+  - 375-fantasy
+  - ampere
+  - aimai-mayday
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - theater-ikizama
+  - katahaba-toribaga
+  - aurora-flower
+  - tenchi-reimei
+  - drive-spade-crazy
+  - identity@LLLL
+  - ladybug@LLLL
+  - holiday-holiday@LLLL
+  - eien-euphoria
+  - trick-and-cute
+  - new-black
+  - ichigo-milk-love
+  - step-up
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-en-day2
+  name: 五巡 en场 day2
+  series: 五巡
+  type: tour
+  date: 2025-11-20
+  venue: 大阪城ホール
+  songs:
+  - dream-believers@105期
+  - on-your-mark
+  - edelied
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - celebration
+  - 375-fantasy
+  - ampere
+  - aimai-mayday
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - theater-ikizama
+  - katahaba-toribaga
+  - gekkabijin
+  - chili-con-carne
+  - drive-spade-crazy
+  - identity@LLLL
+  - ladybug@LLLL
+  - holiday-holiday@LLLL
+  - eien-euphoria
+  - trick-and-cute
+  - new-black
+  - ichigo-milk-love
+  - step-up
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-cb-day1
+  name: 五巡 cb场 day1
+  series: 五巡
+  type: tour
+  date: 2025-12-06
+  venue: K Arena 横浜
+  songs:
+  - dream-believers@105期
+  - holiday-holiday
+  - celebration
+  - 375-fantasy
+  - suisai-sekai
+  - ampere
+  - aimai-mayday
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - mix-shake@LLLL
+  - sugao-pixel@LLLL
+  - sugar-melt@LLLL
+  - otome-shikashu
+  - tsukiyomi-kaigetsu
+  - fruit-punch
+  - my-lucky-clover
+  - isshou-ni-yume
+  - charming-hanataba
+  - heisei-gals
+  - chotto-toutoi-love
+  - new-black
+  - ichigo-milk-love
+  - ittan
+  - tohyo-star
+  - hello-new-dream
+- slug: 5th-cb-day2
+  name: 五巡 cb场 day2
+  series: 五巡
+  type: tour
+  date: 2025-12-07
+  venue: K Arena 横浜
+  songs:
+  - dream-believers@105期
+  - holiday-holiday
+  - celebration
+  - 375-fantasy
+  - aoku-haruka
+  - ampere
+  - aimai-mayday
+  - retrofuture
+  - izayoi
+  - wawo
+  - blast
+  - i-do-me
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+  - mix-shake@LLLL
+  - sugao-pixel@LLLL
+  - sugar-melt@LLLL
+  - otome-shikashu
+  - ouka-ranman
+  - fruit-punch
+  - my-lucky-clover
+  - isshou-ni-yume
+  - charming-hanataba
+  - heisei-gals
+  - chotto-toutoi-love
+  - new-black
+  - ichigo-milk-love
+  - ittan
+  - tohyo-star
+  - hello-new-dream
+- slug: 6th-fukuoka-day1
+  name: 六巡 福冈 day1
+  series: 六巡
+  type: tour
+  date: 2026-05-02
+  venue: 福岡 Marine Messe B館
+  songs:
+  - dream-believers@105期
+  - yup-yup-yup
+  - hajimari-no-haoto
+  - taiyou-de-are
+  - garland-flash
+  - seishun-no-rinkaku
+  - otome-shikashu
+  - saishigure
+  - sugao-pixel
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - ishin-denshin
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - fushigi-kimi-library
+  - kanazawa-katakoi
+  - fruit-punch
+  - aishii
+  - umbrella
+  - reboot
+  - tomodachi-nareru-basho
+  - senpai
+  - hip-hip-hooray
+  - edelinien
+  - mia-amore-mia-cat
+  - a-deru-note
+  - joker
+  - perennial
+  - charming-hanataba
+  - eien-euphoria
+- slug: 6th-fukuoka-day2
+  name: 六巡 福冈 day2
+  series: 六巡
+  type: tour
+  date: 2026-05-03
+  venue: 福岡 Marine Messe B館
+  songs:
+  - dream-believers@105期
+  - yup-yup-yup
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - otome-shikashu
+  - saishigure
+  - sugao-pixel
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - ishin-denshin
+  - taiyou-de-are
+  - garland-flash
+  - seishun-no-rinkaku
+  - hajimari-no-haoto
+  - fushigi-kimi-library
+  - my-lucky-clover
+  - fruit-punch
+  - aishii
+  - diamondz
+  - reboot
+  - tomodachi-nareru-basho
+  - heart-q
+  - hip-hip-hooray
+  - edelinien
+  - drive-spade-crazy
+  - a-deru-note
+  - joker
+  - perennial
+  - charming-hanataba
+  - eien-euphoria
+- slug: 6th-hyogo-day1
+  name: 六巡 兵库 day1
+  series: 六巡
+  type: tour
+  date: 2026-05-23
+  venue: 神戸ワールド記念ホール
+  songs:
+  - bsbd
+  - joker
+  - hajimari-no-haoto
+  - taiyou-de-are
+  - garland-flash
+  - take-it-over
+  - otome-shikashu
+  - saishigure
+  - aoku-haruka
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - non-fiction-hero-show
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - fushigi-kimi-library
+  - kanazawa-katakoi
+  - fruit-punch
+  - aishii
+  - umbrella
+  - reboot
+  - tomodachi-nareru-basho
+  - senpai
+  - hip-hip-hooray
+  - edelinien
+  - mia-amore-mia-cat
+  - a-deru-note
+  - perennial
+  - link-to-the-future
+  - charming-hanataba
+  - 365-days
+- slug: 6th-hyogo-day2
+  name: 六巡 兵库 day2
+  series: 六巡
+  type: tour
+  date: 2026-05-24
+  venue: 神戸ワールド記念ホール
+  songs:
+  - bsbd
+  - joker
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - otome-shikashu
+  - saishigure
+  - aoku-haruka
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - non-fiction-hero-show
+  - taiyou-de-are
+  - garland-flash
+  - take-it-over
+  - hajimari-no-haoto
+  - fushigi-kimi-library
+  - berry-merry-go-round
+  - fruit-punch
+  - aishii
+  - freesia
+  - reboot
+  - tomodachi-nareru-basho
+  - panai
+  - hip-hip-hooray
+  - edelinien
+  - sakanow
+  - a-deru-note
+  - perennial
+  - link-to-the-future
+  - charming-hanataba
+  - 365-days
+- slug: 6th-kanagawa-day1
+  name: 六巡 神奈川 day1
+  series: 六巡
+  type: tour
+  date: 2026-05-30
+  venue: 横浜 Pia Arena MM
+  songs:
+  - bsbd
+  - joker
+  - on-your-mark
+  - hajimari-no-haoto
+  - taiyou-de-are
+  - garland-flash
+  - knot
+  - otome-shikashu
+  - saishigure
+  - genyou-yakou
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - koko-touzai
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - fushigi-kimi-library
+  - kanazawa-katakoi
+  - fruit-punch
+  - aishii
+  - umbrella
+  - reboot
+  - tomodachi-nareru-basho
+  - panai
+  - hip-hip-hooray
+  - edelinien
+  - chili-con-carne
+  - a-deru-note
+  - haji-wa-jinsei
+  - link-to-the-future
+  - charming-hanataba
+  - hello-new-dream
+- slug: 6th-kanagawa-day2
+  name: 六巡 神奈川 day2
+  series: 六巡
+  type: tour
+  date: 2026-05-31
+  venue: 横浜 Pia Arena MM
+  songs:
+  - bsbd
+  - joker
+  - on-your-mark
+  - theater-ikizama
+  - katahaba-toribaga
+  - ojou-mob
+  - otome-shikashu
+  - saishigure
+  - genyou-yakou
+  - echoes-beyond
+  - blast
+  - vital-sign
+  - koko-touzai
+  - taiyou-de-are
+  - garland-flash
+  - knot
+  - hajimari-no-haoto
+  - fushigi-kimi-library
+  - berry-merry-go-round
+  - fruit-punch
+  - aishii
+  - freesia
+  - reboot
+  - tomodachi-nareru-basho
+  - panai
+  - hip-hip-hooray
+  - edelinien
+  - sakanow
+  - a-deru-note
+  - haji-wa-jinsei
+  - link-to-the-future
+  - charming-hanataba
+  - hello-new-dream
+- slug: 6th-saitama-day1
+  name: 六巡 埼玉 day1
+  series: 六巡
+  type: tour
+  date: 2026-07-11
+  venue: 埼玉 Belluna Dome
+  songs:
+  - hana-sakeba-yume-kakeru
+  - retrofuture
+  - theater-ikizama
+  - a-deru-note
+  - suisai-sekai
+  - genyou-yakou
+  - special-thanks
+  - awoke
+  - seishun-no-rinkaku
+  - parallel-dancer
+  - dododo
+  - senpai
+  - joshokiryu
+  - ittan
+  - step-up
+  - i-do-me
+  - hajimari-no-haoto
+  - echoes-beyond
+  - charming-hanataba
+  - bless-you
+  - minjinko-transformation
+  - playlist-ano-hi
+  - perennial
+  - edelinien
+  - tomodachi-nareru-basho@BGP
+  - aishii@BGP
+  - fushigi-kimi-library@BGP
+  - isshou-ni-yume
+  - yuki-mau-sora
+  - san-genshoku
+  - dream-believers@BGP
+  - hikari-no-naka-de
+- slug: 6th-saitama-day2
+  name: 六巡 埼玉 day2
+  series: 六巡
+  type: tour
+  date: 2026-07-12
+  venue: 埼玉 Belluna Dome
+  songs:
+  - hana-sakeba-yume-kakeru
+  - theater-ikizama
+  - fusion-crust
+  - a-deru-note
+  - suisai-sekai
+  - holiday-holiday
+  - special-thanks
+  - awoke
+  - knot
+  - parallel-dancer
+  - dododo
+  - koko-touzai
+  - joshokiryu
+  - ittan
+  - step-up
+  - i-do-me
+  - hajimari-no-haoto
+  - echoes-beyond
+  - charming-hanataba
+  - bless-you
+  - minjinko-transformation
+  - playlist-ano-hi
+  - perennial
+  - edelinien
+  - tomodachi-nareru-basho@BGP
+  - aishii@BGP
+  - fushigi-kimi-library@BGP
+  - isshou-ni-yume
+  - yuki-mau-sora
+  - san-genshoku
+  - dream-believers@BGP
+  - hikari-no-naka-de
+- slug: debut-mini-album-release-event
+  name: 出道迷你专辑发售纪念活动
+  series: 发售纪念
+  type: event
+  date: 2023-04-21
+  venue: 豊洲PIT
+  songs:
+  - dream-believers
+- slug: fmt-ryogoku-day1
+  name: FMT 两国 day1
+  series: FMT
+  type: event
+  date: 2024-12-21
+  venue: 両国国技館
+  songs:
+  - aoku-haruka
+  - tsukiyomi-kaigetsu
+  - holiday-holiday
+  - mira-creation
+  - fanfare
+  - ishin-denshin
+  - ladybug
+  - proof
+  - knot
+  - happy-shugi
+  - pleasure-feather
+  - colorfulness
+  - haji-wa-jinsei
+  - 365-days
+- slug: fmt-ryogoku-day2
+  name: FMT 两国 day2
+  series: FMT
+  type: event
+  date: 2024-12-22
+  venue: 両国国技館
+  songs:
+  - aoku-haruka
+  - tsukiyomi-kaigetsu
+  - mix-shake
+  - mira-creation
+  - fanfare
+  - tensai-kamo
+  - ladybug
+  - proof
+  - seishun-no-rinkaku
+  - happy-shugi
+  - pleasure-feather
+  - colorfulness
+  - haji-wa-jinsei
+  - 365-days
+- slug: mcp-radio-public-recording
+  name: mcp广播公开录音
+  series: 广播
+  type: event
+  date: 2024-08-23
+  venue: ヒューリックホール東京
+  songs:
+  - maharaja-jamboree
+  - ishin-denshin@104期
+  - aoku-haruka
+  - eien-euphoria@104期CB&MCP
+  - bang-you-gravity
+  - ladybug
+  - eien-euphoria@104期DC&MCP
+  - identity@104期
+  - mira-creation
+  note: Day.1（8/23）嘉宾 CB，M01 マハラジャンボリー（初）/ M02 以心☆電信 104期Ver. / M03 アオクハルカ / M04 永遠のEuphoria
+    104期CB&MCP Ver.；Day.2 昼（8/24 14:00）嘉宾 DC，M01 BANG YOU グラビティ / M02 以心☆電信 104期Ver.
+    / M03 レディバグ / M04 永遠のEuphoria 104期DC&MCP Ver.；Day.2 夜（8/24 17:30）无嘉宾，M01 マハラジャンボリー
+    / M02 以心☆電信 104期Ver. / M03 アイデンティティ 104期NEW Ver. / M04 みらくりえーしょん。
+- slug: asia-tour-yokohama-day1
+  name: 亚巡 横滨 day1
+  series: 亚巡
+  type: abroad
+  date: 2025-02-01
+  venue: K Arena 横浜
+  songs:
+  - bsbd
+  - dream-believers
+  - now-or-never
+  - fanfare
+  - proof
+  - tsukiyomi-kaigetsu
+  - key-of-like
+  - bring-the-love
+- slug: asia-tour-yokohama-day2
+  name: 亚巡 横滨 day2
+  series: 亚巡
+  type: abroad
+  date: 2025-02-02
+  venue: K Arena 横浜
+  songs:
+  - bsbd
+  - on-your-mark
+  - now-or-never
+  - suisai-sekai@104期
+  - awoke@104期
+  - dododo@104期
+  - key-of-like
+  - bring-the-love
+- slug: fes-rec-103-first-crossing
+  name: 103期 Fes×ReC：LIVE ～first crossing～
+  series: Fes×ReC
+  type: event
+  date: 2024-09-12
+  venue: Zepp Haneda(TOKYO)
+  songs:
+  - dream-believers
+  - mix-shake
+  - senpen-banka
+  - genyou-yakou
+  - holiday-holiday
+  - knot
+  - mirage-voyage
+  - take-it-over
+  - tragic-drops
+  - identity
+  - koko-touzai
+  - non-fiction-hero-show
+  - dododo
+  - deepness@ReC
+  - eien-euphoria
+  - on-your-mark
+  - hakuchuu-a-la-mode
+  - sparkly-spot
+  - reflection-in-the-mirror
+  note: Day.1（2024-09-12 19:00）：Dream Believers / Mix shake!! / 千変万華 / 眩耀夜行 / Holiday∞Holiday
+    / KNOT / Mirage Voyage / Take It Over / Tragic Drops / アイデンティティ / ココン東西 / ノンフィクションヒーローショー
+    / ド！ド！ド！ / DEEPNESS (ReC Ver.) / 永遠のEuphoria；Day.2 13:00：On your mark / ド！ド！ド！
+    / ノンフィクションヒーローショー / ココン東西 / ハクチューアラモード / Sparkly Spot / Take It Over / Mirage
+    Voyage / KNOT / Reflection in the mirror / 眩耀夜行 / 千変万華 / Mix shake!! / DEEPNESS
+    (ReC Ver.) / 永遠のEuphoria；Day.2 16:00：Dream Believers / KNOT / Mirage Voyage /
+    Take It Over / Tragic Drops / Reflection in the mirror / 眩耀夜行 / 千変万華 / Mix shake!!
+    / アイデンティティ / ココン東西 / ノンフィクションヒーローショー / ド！ド！ド！ / DEEPNESS (ReC Ver.) / 永遠のEuphoria；Day.2
+    19:00：On your mark / Mix shake!! / 千変万華 / 眩耀夜行 / Holiday∞Holiday / Sparkly Spot
+    / Take It Over / Mirage Voyage / KNOT / ド！ド！ド！ / ノンフィクションヒーローショー / ココン東西 / ハクチューアラモード
+    / DEEPNESS (ReC Ver.) / 永遠のEuphoria
+- slug: fes-rec-103-first-crossing-extra
+  name: 103期 Fes×ReC：LIVE ～first crossing～【追加公演】
+  series: Fes×ReC
+  type: event
+  date: 2025-01-23
+  venue: Zepp Osaka Bayside
+  songs:
+  - dream-believers
+  - reflection-in-the-mirror
+  - genyou-yakou
+  - special-thanks
+  - mix-shake
+  - sparkly-spot
+  - take-it-over
+  - aoi-shabon
+  - knot
+  - identity
+  - koko-touzai
+  - milk
+  - dododo
+  - deepness@ReC
+  - eien-euphoria
+  - on-your-mark
+  - mirage-voyage
+  - tragic-drops
+  - senpen-banka
+  - holiday-holiday
+  - non-fiction-hero-show
+  - hakuchuu-a-la-mode
+  note: Day.1（2025-01-23 19:00）：Dream Believers / Reflection in the mirror / 眩耀夜行
+    / Special Thanks / Mix shake!! / Sparkly Spot / Take It Over / 青とシャボン / KNOT /
+    アイデンティティ / ココン東西 / ミルク / ド！ド！ド！ / DEEPNESS / 永遠のEuphoria；Day.2 13:00：On your mark
+    / アイデンティティ / ココン東西 / ミルク / ド！ド！ド！ / KNOT / Mirage Voyage / Take It Over / Tragic
+    Drops / Mix shake!! / 千変万華 / 眩耀夜行 / Holiday∞Holiday / DEEPNESS (ReC Ver.) / 永遠のEuphoria；Day.2
+    16:00：Dream Believers / Sparkly Spot / Take It Over / 青とシャボン / KNOT / Mix shake!!
+    / 千変万華 / 眩耀夜行 / Holiday∞Holiday / ド！ド！ド！ / ノンフィクションヒーローショー / ココン東西 / ハクチューアラモード
+    / DEEPNESS (ReC Ver.) / 永遠のEuphoria；Day.2 19:00：On your mark / Reflection in the
+    mirror / 眩耀夜行 / Special Thanks / Mix shake!! / KNOT / Mirage Voyage / Take It
+    Over / Tragic Drops / ド！ド！ド！ / ノンフィクションヒーローショー / ココン東西 / ハクチューアラモード / DEEPNESS
+    (ReC Ver.) / 永遠のEuphoria
+- slug: fes-rec-103-105
+  name: 103-105th Fes×ReC
+  series: Fes×ReC
+  type: event
+  date: 2026-01-21
+  venue: Zepp Haneda(TOKYO)
+  songs:
+  - i-do-me
+  - non-fiction-hero-show
+  - zenhoui-kyun
+  - wawo
+  - knot
+  - compass
+  - ampere
+  - senpen-banka
+  - yume-wazurai
+  - celebration
+  - izayoi
+  - theater-ikizama
+  - colorfulness
+  - chotto-toutoi-love
+  - echoes-beyond
+  - dream-believers
+  - genyou-yakou
+  - kanashimi-hanabi
+  - mirage-voyage
+  - blue-moment
+  - hakuchuu-a-la-mode
+  - very-very-coco
+  - fusion-crust
+  - happy-shugi
+  - new-black
+  - take-it-over
+  - taiyou-de-are
+  - holiday-holiday
+  - fruit-punch
+  - koko-touzai
+  - nyau-signal
+  - katahaba-toribaga
+  - pleasure-feather
+  - reflection-in-the-mirror
+  - sparkly-spot
+  - identity
+  - retrofuture
+  note: Day.1（2026-01-21 19:00）：アイドゥーミー！/ ノンフィクションヒーローショー (MCP103) / 全方位キュン♡ (MCP104)
+    / WAWO! (MCP105) / KNOT (DC103) / COMPASS (DC104) / アンペア (DC105) / 千変万華 (CB103)
+    / ユメワズライ (CB104) / Celebration! (CB105) / 十六夜セレーネ (EN) / シアター生き様 (EN) / Colorfulness
+    / ちょ、尊いLOVE / MC② 105期8人 / Echoes Beyond (初) / Dream Believers 103-105th Ver.；Day.2
+    11:30：アイドゥーミー！/ 眩耀夜行 (CB103) / ユメワズライ (CB104) / 可惜夜花火 (CB105) / Mirage Voyage
+    (DC103) / COMPASS (DC104) / ブルウモーメント (DC105) / ハクチューアラモード (MCP103) / 全方位キュン♡ (MCP104)
+    / Very! Very! COCO夏っ (MCP105) / フュージョンクラスト (EN) / シアター生き様 (EN) / ハッピー至上主義！ / Nεw
+    Black / MC② 105期8人 / Echoes Beyond / Dream Believers 103-105th Ver.；Day.2 14:30：アイドゥーミー！/
+    Take It Over (DC103) / COMPASS (DC104) / 太陽であれ！ (DC105) / Holiday∞Holiday (CB103)
+    / ユメワズライ (CB104) / フルーツパンチ (CB105) / ココン東西 (MCP103) / 全方位キュン♡ (MCP104) / ニャオシグニャル
+    (MCP105) / 片翼のトリバガ (EN) / シアター生き様 (EN) / Pleasure Feather / ちょ、尊いLOVE / MC② 105期8人
+    / Echoes Beyond / Dream Believers 103-105th Ver.；Day.2 19:00：アイドゥーミー！/ Reflection
+    in the mirror (CB103) / Sparkly Spot (DC103) / アイデンティティ (MCP103) / Colorfulness
+    / ユメワズライ (CB104) / COMPASS (DC104) / 全方位キュン♡ (MCP104) / Celebration! (CB105) /
+    アンペア (DC105) / WAWO! (MCP105) / Retrofuture (EN) / シアター生き様 (EN) / Nεw Black /
+    MC② 105期8人 / Echoes Beyond / Dream Believers 103-105th Ver.
+- slug: 103-04-new-student-fes
+  name: 103期4月新生入部纪念feslive
+  series: 103期fes
+  type: game_fes
+  date: 2023-04-16
+  venue: null
+  songs:
+  - suisai-sekai
+  - awoke
+- slug: 103-04-fes
+  name: 103期4月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-05-01
+  venue: null
+  songs:
+  - awoke
+  - scapegoat
+  - ouka-ranman
+- slug: 103-05-fes
+  name: 103期5月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-05-31
+  venue: null
+  songs:
+  - scapegoat
+  - awoke
+  - ouka-ranman
+  - suisai-sekai
+  - holiday-holiday
+  - tragic-drops
+- slug: 103-06-fes
+  name: 103期6月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-06-29
+  venue: null
+  songs:
+  - deepness
+  - holiday-holiday
+  - suisai-sekai
+  - tragic-drops
+  - awoke
+  - dream-believers
+- slug: 103-07-fes
+  name: 103期7月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-07-31
+  venue: null
+  songs:
+  - reflection-in-the-mirror
+  - sparkly-spot
+  - genyou-yakou
+  - mirage-voyage
+  - eien-euphoria
+- slug: 103-08-fes
+  name: 103期8月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-08-30
+  venue: null
+  songs:
+  - dododo
+  - hakuchuu-a-la-mode
+  - mirage-voyage
+  - genyou-yakou
+  - koko-touzai
+  - natsu-pain
+  - eien-euphoria
+- slug: 103-09-fes
+  name: 103期9月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-09-28
+  venue: null
+  songs:
+  - natsu-pain
+  - take-it-over
+  - sugao-pixel
+  - identity
+  - dododo
+  - tsukimakase
+  - fortune-movie
+  - dream-believers
+- slug: 103-10-fes
+  name: 103期10月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-10-30
+  venue: null
+  songs:
+  - runway
+  - trick-and-cute
+  - identity
+  - take-it-over
+  - sugao-pixel
+  - dream-believers
+  - non-fiction-hero-show
+  - knot
+  - senpen-banka
+  note: 第1部 Happy Halloween Live（Runway / Trick & Cute / アイデンティティ / Take It Over /
+    素顔のピクセル / Dream Believers）；第2部 LoveLive!地区预选Entry Live（ノンフィクションヒーローショー / KNOT
+    / 千変万華）
+- slug: 103-11-fes
+  name: 103期11月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-11-29
+  venue: null
+  songs:
+  - on-your-mark
+  - knot
+  - dododo
+  - holiday-holiday
+  - tsubasa-la-liberte
+- slug: 103-12-fes
+  name: 103期12月fes
+  series: 103期fes
+  type: game_fes
+  date: 2023-12-28
+  venue: null
+  songs:
+  - on-your-mark
+  - identity
+  - sparkly-spot
+  - reflection-in-the-mirror
+  - link-to-the-future
+- slug: 103-01-fes
+  name: 103期1月fes
+  series: 103期fes
+  type: game_fes
+  date: 2024-01-31
+  venue: null
+  songs:
+  - yup-yup-yup
+  - aoi-shabon
+  - milk
+  - special-thanks
+  - eien-euphoria
+- slug: 103-02-fes
+  name: 103期2月fes
+  series: 103期fes
+  type: game_fes
+  date: 2024-02-29
+  venue: null
+  songs:
+  - happy-shugi
+  - pleasure-feather
+  - colorfulness
+  - trick-and-cute
+  - dream-believers
+- slug: 103-03-fes
+  name: 103期3月feslive
+  series: 103期fes
+  type: game_fes
+  date: 2024-03-28
+  venue: null
+  songs:
+  - dream-believers
+  - on-your-mark
+  - tsubasa-la-liberte
+  - dakishimeru-hanabira
+  - legato
+- slug: 104-opening-fes
+  name: 104期 OPENING！Fes×LIVE
+  series: 104期fes
+  type: game_fes
+  date: 2024-04-29
+  venue: null
+  songs:
+  - on-your-mark@104期
+  - identity@104期
+  - sparkly-spot@104期
+  - reflection-in-the-mirror@104期
+  - dream-believers@104期
+- slug: 104-07-fes
+  name: 104期7月fes
+  series: 104期fes
+  type: game_fes
+  date: 2024-07-31
+  venue: null
+  songs:
+  - non-fiction-hero-show@104期
+  - tragic-drops@104期
+  - aoku-haruka
+  - mira-creation
+  - ladybug
+  - tsukiyomi-kaigetsu
+  - eien-euphoria@104期
+- slug: 104-10-fes
+  name: 104期10月fes
+  series: 104期fes
+  type: game_fes
+  date: 2024-10-28
+  venue: null
+  songs:
+  - tsukiyomi-kaigetsu
+  - proof
+  - fanfare
+  - now-or-never
+  - link-to-the-future@104期
+  note: 第1部 AUTUMN LINKED CARNIVAL（20:00，M01 月夜見海月 / M02 Proof / M03 ファンファーレ！！！ /
+    M04 Now or Never / MC② 之后待查）；第2部 LoveLive!地区预选Entry Live（20:45，仅 Link to the FUTURE
+    104期Ver. 一首）
+- slug: 104-01-fes
+  name: 104期1月feslive～lovelive决赛
+  series: 104期fes
+  type: game_fes
+  date: 2025-01-26
+  venue: null
+  songs:
+  - edelied
+  - aurora-flower
+  - key-of-like
+  - joshokiryu
+  - bad-cage
+  - hanamusubi
+  - dream-believers
+  note: 第一部 プレーオフ：Edelied (Edel Note) / AURORA FLOWER (3组)；第二部 エキシビジョン：KEY of Like！/
+    ジョーショーキリュー / バアドケージ / ハナムスビ / Dream Believers。无 Fes×LIVE AFTER。
+- slug: 104-final-fes
+  name: 104期 Final Term Fes×LIVE
+  series: 104期fes
+  type: game_fes
+  date: 2025-03-30
+  venue: null
+  songs:
+  - zenhoui-kyun
+  - compass
+  - yume-wazurai
+  - dream-believers@SAKURA
+  - itsudemo-itsumademo
+  - 365-days
+  note: 102期生卒業ライブ。Fes×LIVE AFTER 为 365 Days。演出者：全方位キュン♡ (MCP) / COMPASS (DC) / ユメワズライ
+    (CB) / 其余全员。
+- slug: 105-opening-fes
+  name: 105期opening!feslive
+  series: 105期fes
+  type: game_fes
+  date: 2025-04-30
+  venue: null
+  songs:
+  - celebration
+  - wawo
+  - ampere
+  - retrofuture
+  - dream-believers@105期
+- slug: 105-06-fes
+  name: 105期6月fes
+  series: 105期fes
+  type: game_fes
+  date: 2025-06-29
+  venue: null
+  songs:
+  - izayoi
+  - 375-fantasy
+  - aimai-mayday
+  - blast
+  - i-do-me
+- slug: 105-08-fes
+  name: 105期8月fes
+  series: 105期fes
+  type: game_fes
+  date: 2025-08-29
+  venue: null
+  songs:
+  - blue-moment
+  - very-very-coco
+  - fusion-crust
+  - kanashimi-hanabi
+  - natsu-pain@105期
+- slug: 105-10-fes
+  name: 105期10月fes
+  series: 105期fes
+  type: game_fes
+  date: 2025-10-31
+  venue: null
+  songs:
+  - dream-believers@105期
+  - blast
+  - retrofuture
+  - 375-fantasy
+  - ampere
+  - hajimari-no-haoto
+- slug: 105-12-fes
+  name: 105期12月fes
+  series: 105期fes
+  type: game_fes
+  date: 2025-12-28
+  venue: null
+  songs:
+  - otome-shikashu
+  - vital-sign
+  - garland-flash
+  - theater-ikizama
+  - yuki-mau-sora
+- slug: 105-final-fes
+  name: Bloom Garden Party 105期 Final Term Fes×LIVE STAGE
+  series: 105期fes
+  type: game_fes
+  date: 2026-03-30
+  venue: null
+  songs:
+  - edelinien
+  - tomodachi-nareru-basho@BGP
+  - aishii@BGP
+  - fushigi-kimi-library@BGP
+  - san-genshoku
+  - dream-believers@BGP
+  note: 102～105期生全员出演。M01 EdelinieN (EN) / M02 トモダチになれる場所 B.G.P. Ver. (MCP) / M03
+    アイシイ B.G.P. Ver. (DC) / M04 不思議と君とライブラリー B.G.P. Ver. (CB) / M05 今、過去、未来の三原色 (全员)
+    / AFTER EN01 Dream Believers B.G.P. Ver.。M01–M05 均为初披露。

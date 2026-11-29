@@ -1,0 +1,138 @@
+---
+// src/layouts/BaseLayout.astro
+const { title = "莲之空资料站" } = Astro.props;
+---
+
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/">莲之空资料站</a>
+      <ul class="topnav-links">
+        <li><a href="/">首页</a></li>
+        <li class="has-dropdown">
+          <a href="/stories">剧情 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/stories/main">主线剧情</a></li>
+            <li><a href="/stories/novel">小说</a></li>
+          </ul>
+        </li>
+        <li><a href="/songs">歌曲</a></li>
+        <li class="has-dropdown">
+          <a href="/characters">角色 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/characters/list">角色图鉴</a></li>
+            <li><a href="/characters/cv">声优</a></li>
+            <li><a href="/cards">卡池</a></li>
+          </ul>
+        </li>
+        <li><a href="/lives">演出</a></li>
+        <li><a href="/comics">四格</a></li>
+        <li><a href="/events">wxm&amp;fes</a></li>
+        <li><a href="/magazine">杂志</a></li>
+        <li class="has-dropdown">
+          <a href="/links">友链 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/links/group1">字幕组A</a></li>
+            <li><a href="/links/group2">字幕组B</a></li>
+            <li><a href="/links/official">官方网站</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <slot />
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-note">本站为非官方粉丝资料站，素材版权归 © Project Love Live! 所有。</p>
+    </div>
+  </footer>
+
+  <style is:global>
+    @font-face {
+      font-family: 'Kaisei Decol';
+      src: url('/fonts/KaiseiDecol-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    
+    :root { 
+      --desk-bg: #f5f3f0; --paper-bg: #fffef9; --paper-border: #f0f0f0; 
+      --text-date: #374151; --text-muted: #9ca3af; --grid-line: #f0f0f0; 
+      --text-weekend-sat: #60a5fa; --text-weekend-sun: #f9a8d4; 
+      --season-tint: transparent; /* 默认透明，由首页 JS 动态挂载 */
+    }
+    
+    * { box-sizing: border-box; }
+    
+    body { 
+      margin: 0; 
+      min-height: 100dvh; 
+      font-family: system-ui, -apple-system, sans-serif; 
+      color: var(--text-date); 
+      display: flex; 
+      flex-direction: column; 
+      position: relative;
+      
+      /* ★ 1. 设置背景图 */
+      background-image: url('/image/bg-main.jpg'); 
+      background-size: cover; 
+      background-position: center center; 
+      background-attachment: fixed; 
+      background-repeat: no-repeat;
+      background-color: var(--desk-bg); 
+    }
+
+    /* ★ 2. 全局季节阴影遮罩层 */
+    body::before {
+      content: '';
+      position: fixed; 
+      inset: 0;
+      background-color: var(--season-tint); 
+      opacity: 0.25; /* ★ 阴影浓度，0.25比较适中，觉得深可以改小 */
+      pointer-events: none; 
+      z-index: -1; 
+      transition: background-color 0.3s ease; 
+    }
+    
+    /* 导航栏 */
+    .topnav { position: relative; z-index: 30; background: rgba(255, 254, 249, 0.92); border-bottom: 1px solid var(--grid-line); flex-shrink: 0; backdrop-filter: blur(4px); }
+    .topnav-inner { max-width: 1100px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .topnav-brand { font-size: 16px; font-weight: 500; color: var(--text-date); text-decoration: none; }
+    .topnav-links { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+    .topnav-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .topnav-links a:hover { color: var(--text-date); }
+    
+    .topnav-links .has-dropdown { position: relative; padding-bottom: 15px; margin-bottom: -15px; }
+    .topnav-links .dropdown { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background: var(--paper-bg); border: 1px solid var(--grid-line); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-radius: 6px; padding: 8px 0; min-width: 130px; list-style: none; margin: 0; display: none; flex-direction: column; z-index: 50; }
+    .topnav-links .dropdown li { width: 100%; }
+    .topnav-links .dropdown a { display: block; padding: 8px 16px; font-size: 14px; white-space: nowrap; color: var(--text-muted); }
+    .topnav-links .dropdown a:hover { background: #f5f3f0; color: var(--text-date); }
+    .topnav-links .has-dropdown:hover .dropdown { display: flex; }
+    
+    /* 页脚：完全透明，层级抬高 */
+    .site-footer { border-top: 1px solid var(--grid-line); padding: 12px 24px; text-align: center; flex-shrink: 0; margin-top: auto; background: transparent; position: relative; z-index: 10; }
+    .footer-note { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+    /* ★ 3. 全局定义月份颜色 */
+    .month-3, .month-4, .month-5 { --season-tint: #fbcfe8; }
+    .month-6, .month-7, .month-8 { --season-tint: #fde68a; }
+    .month-9, .month-10, .month-11 { --season-tint: #fca5a5; }
+    .month-12, .month-1, .month-2 { --season-tint: #bfdbfe; }
+
+    @media (max-width: 640px) {
+      .topnav-links .dropdown { display: none !important; }
+      .topnav-links .has-dropdown { padding-bottom: 0; margin-bottom: 0; }
+      .topnav-inner { flex-direction: column; padding: 10px 12px; gap: 8px; }
+      .topnav-links { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</body>
+</html>

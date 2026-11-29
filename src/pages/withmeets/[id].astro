@@ -1,0 +1,167 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const withmeets = await getCollection('withmeets');
+  return withmeets.map(item => ({
+    params: { id: item.id },
+    props: { meet: item.data },
+  }));
+}
+
+const { meet } = Astro.props;
+
+// 格式化时间，例如把 2023-05-04T20:30 变成 2023/05/04 20:30
+let displayTime = '';
+if (meet.date) {
+  if (meet.date instanceof Date) {
+    displayTime = meet.date.toISOString().replace('T', ' ').slice(0, 16);
+  } else {
+    displayTime = String(meet.date).replace('T', ' ').slice(0, 16);
+  }
+}
+
+// ★ 生成带有年月的跳转链接（时光机功能）
+let targetMonthLink = "/"; 
+let displayDate = ""; 
+if (meet.date) {
+  const dateStr = meet.date instanceof Date 
+    ? meet.date.toISOString().slice(0, 10) 
+    : String(meet.date).trim();
+  const parts = dateStr.split('-');
+  if (parts.length >= 2) {
+    targetMonthLink = `/#date=${parts[0]}-${parts[1]}`;
+    displayDate = `${parts[0]}年${parseInt(parts[1])}月`; 
+  }
+}
+---
+
+<Layout title={`${meet.title} - With×MEET`}>
+  <div class="page">
+    <article class="meet-sheet">
+      <header class="meet-header">
+        <h1 class="meet-title">{meet.title}</h1>
+        {displayTime && <p class="meet-time">🕒 {displayTime}</p>}
+      </header>
+
+      {meet.image && (
+        <div class="hero-image">
+          <img src={meet.image} alt={meet.title} />
+        </div>
+      )}
+
+      <div class="meet-content">
+        {meet.description && (
+          <div class="info-block">
+            <span class="label">简介：</span>
+            <span class="value">{meet.description}</span>
+          </div>
+        )}
+
+        {(meet.link || meet.archive_link) && (
+          <div class="info-block">
+            <span class="label">链接：</span>
+            <span class="value">
+              {meet.link && <a href={meet.link} target="_blank" rel="noopener noreferrer">{meet.link}</a>}
+            </span>
+          </div>
+        )}
+
+        {meet.archive_link && (
+          <div class="info-block">
+            <span class="label">熟肉链接：</span>
+            <span class="value">
+              <a href={meet.archive_link} target="_blank" rel="noopener noreferrer">{meet.archive_link}</a>
+            </span>
+          </div>
+        )}
+
+        <dl class="details-list">
+          {meet.members && meet.members.length > 0 && (
+            <div class="detail-item">
+              <dt>成员：</dt>
+              <dd>{meet.members.join('・')}</dd>
+            </div>
+          )}
+          {meet.location && (
+            <div class="detail-item">
+              <dt>地点：</dt>
+              <dd>{meet.location}</dd>
+            </div>
+          )}
+          {meet.outfit && (
+            <div class="detail-item">
+              <dt>服装：</dt>
+              <dd>{meet.outfit}</dd>
+            </div>
+          )}
+          {meet.content && (
+            <div class="detail-item">
+              <dt>内容：</dt>
+              <dd class="multiline">{meet.content}</dd>
+            </div>
+          )}
+        </dl>
+      </div>
+
+      <!-- ★ 底部操作区（增加时光机按钮） -->
+      <div class="action-buttons">
+        <a class="back-btn" href="/withmeets">← 返回列表</a>
+        <a class="back-btn time-machine-btn" href={targetMonthLink}>
+          ← 回到 {displayDate ? displayDate : '首页'}
+        </a>
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style is:global>
+  .meet-sheet { background: var(--paper-bg); border: 1px solid var(--paper-border); border-radius: var(--paper-radius); box-shadow: var(--paper-shadow); padding: 32px 36px; max-width: 800px; margin: 40px auto; }
+  
+  .meet-header { margin-bottom: 24px; border-bottom: 1px solid var(--grid-line); padding-bottom: 16px; }
+  .meet-title { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .meet-time { margin: 0; font-size: 14px; color: var(--text-muted); }
+
+  .hero-image { margin-bottom: 24px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .hero-image img { width: 100%; display: block; }
+
+  .meet-content { font-size: 15px; line-height: 1.8; color: var(--text-date); }
+  
+  .info-block { margin-bottom: 16px; display: flex; gap: 8px; }
+  .info-block .label { color: var(--text-muted); flex-shrink: 0; }
+  .info-block .value { word-break: break-all; }
+  .info-block a { color: #ff8fab; text-decoration: none; border-bottom: 1px dashed #ff8fab; }
+  .info-block a:hover { color: #f43f5e; }
+
+  .details-list { margin: 24px 0 0 0; display: flex; flex-direction: column; gap: 12px; }
+  .detail-item { display: flex; gap: 8px; }
+  .detail-item dt { width: 60px; flex-shrink: 0; color: var(--text-muted); }
+  .detail-item dd { margin: 0; flex: 1; color: var(--text-date); }
+  .multiline { white-space: pre-wrap; }
+
+  /* ★ 底部按钮样式 */
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .back-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #f0f0f0;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .back-btn:hover { background: #e5e7eb; }
+  .time-machine-btn { background: #fff0f5; color: #ff8fab; }
+  .time-machine-btn:hover { background: #ffe4e6; color: #f43f5e; }
+  
+  @media (max-width: 640px) {
+    .action-buttons { flex-direction: column; }
+    .back-btn { text-align: center; }
+  }
+</style>

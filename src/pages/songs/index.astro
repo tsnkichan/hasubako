@@ -1,0 +1,273 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allSongs = await getCollection('songs');
+const allLives = await getCollection('lives');
+
+// ★ 提取所有 Fes×LIVE 唱过的歌名集合
+const fesSongsSet = new Set();
+allLives.forEach(live => {
+  if (live.data.type === 'game_fes' && live.data.songs) {
+    live.data.songs.forEach(s => {
+      const cleanName = String(s)
+        .replace(/[［［\]\[\]\s]/g, '')
+        .replace(/[\(（].*?[\)）]/g, '')
+        .toLowerCase();
+      fesSongsSet.add(cleanName);
+    });
+  }
+});
+
+// 按发售日期正序排列，日期相同按专辑排，同专辑按小组固定顺序排
+const songs = allSongs.sort((a, b) => {
+  const dateA = String(a.data.release_date || '9999-99-99');
+  const dateB = String(b.data.release_date || '9999-99-99');
+  
+  // 1. 先比较日期
+  if (dateA !== dateB) return dateA.localeCompare(dateB);
+  
+  // 2. 日期相同时，比较专辑名
+  const albumA = String(a.data.album || '');
+  const albumB = String(b.data.album || '');
+  if (albumA !== albumB) return albumA.localeCompare(albumB);
+
+  // 3. 同一天、同一张专辑时，按小组固定顺序：CB -> DC -> MCP -> EN
+  const getGroupWeight = (category) => {
+    const cat = String(category || '');
+    if (cat.includes('スリーズ')) return 1; // CB
+    if (cat.includes('DOLL')) return 2;     // DC
+    if (cat.includes('みらくら')) return 3; // MCP
+    if (cat.includes('Edel')) return 4;     // EN
+    return 5; // 其他
+  };
+
+  const weightA = getGroupWeight(a.data.category);
+  const weightB = getGroupWeight(b.data.category);
+  
+  if (weightA !== weightB) return weightA - weightB;
+
+  // 4. 如果连小组都一样，最后按 ID 排
+  return a.id.localeCompare(b.id);
+});
+
+function tagClass(cat) {
+  if (!cat) return 'tg-mix';
+  if (cat === '团曲') return 'tg-team';
+  if (cat.includes('スリーズ')) return 'tg-cb';
+  if (cat.includes('DOLL')) return 'tg-dc';
+  if (cat.includes('みらくら')) return 'tg-mcp';
+  if (cat.includes('Edel')) return 'tg-en';
+  if (cat.includes('solo')) return 'tg-solo';
+  if (cat.includes('期生')) return 'tg-gen';
+  if (cat === 'cover' || cat.includes('lovelive')) return 'tg-cover';
+  return 'tg-mix';
+}
+---
+
+<Layout title="歌曲列表 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>歌曲列表</h1>
+      <p>共收录 <span id="song-count">{songs.length}</span> 首歌曲</p>
+    </header>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="🔍 搜索歌名..." class="search-box" />
+      <select id="category-select" class="filter-select">
+        <option value="all">全部分类</option>
+        <option value="团曲">团曲</option>
+        <option value="スリーズブーケ">スリーズブーケ (CB)</option>
+        <option value="DOLLCHESTRA">DOLLCHESTRA (DC)</option>
+        <option value="みらくらぱーく！">みらくらぱーく！ (MCP)</option>
+        <option value="Edel Note">Edel Note (EN)</option>
+        <option value="solo">Solo</option>
+        <option value="期生">期生曲</option>
+        <option value="cover">翻唱/联动</option>
+      </select>
+    </div>
+
+    <!-- 表格 -->
+    <div class="table-wrapper">
+      <table class="song-table">
+        <thead>
+          <tr>
+            <th>发售日</th>
+            <th>歌曲名</th>
+            <th>分类</th>
+            <th>所属专辑</th>
+            <th class="status-col"></th>
+            <th class="status-col"></th>
+          </tr>
+        </thead>
+        <tbody id="song-tbody">
+          {songs.map(song => {
+            // 只检查歌词视频（lyrics_video）是否存在且不为空
+            const hasLyricsVideo = Boolean(song.data.lyrics_video && String(song.data.lyrics_video).trim() !== '');
+            
+            // 检查是否在 Fes×LIVE 唱过
+            const cleanSongName = String(song.data.name)
+              .replace(/[［［\]\[\]\s]/g, '')
+              .replace(/[\(（].*?[\)）]/g, '')
+              .toLowerCase();
+            const hasFesLive = fesSongsSet.has(cleanSongName);
+
+            // ★ 处理中文名展示逻辑
+            const zhName = song.data.name_zh ? ` (${song.data.name_zh})` : '';
+
+            return (
+              <tr data-name={`${song.data.name} ${song.data.name_zh || ''}`.toLowerCase()} data-category={song.data.category || ''}>
+                <td class="date-cell">{song.data.release_date || '-'}</td>
+                <td class="name-cell">
+                  <a href={`/songs/${song.id}`}>{song.data.name}{zhName}</a>
+                </td>
+                <td>
+                  {song.data.category && <span class={`mini-tag ${tagClass(song.data.category)}`}>{song.data.category}</span>}
+                </td>
+                <td class="album-cell">{song.data.album || '-'}</td>
+                
+                <td class="status-cell">
+                  {hasLyricsVideo && <span class="dot dot-video" title="有歌词MV"></span>}
+                </td>
+                
+                <td class="status-cell">
+                  {hasFesLive && <span class="dot dot-fes" title="参演过 Fes×LIVE"></span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- 无结果提示 -->
+    <div id="no-results">
+      没有找到符合条件的歌曲。
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  /* ★ 固定尺寸，防止筛选时跳动 */
+  .page-container { 
+    width: fit-content;   
+    min-width: 900px;     
+    min-height: 800px;    
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+    display: flex;
+    flex-direction: column;
+  }
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  /* 筛选栏样式 */
+  .filter-bar { display: flex; gap: 12px; margin-bottom: 24px; }
+  .search-box { flex: 1; padding: 10px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; }
+  .search-box:focus { border-color: #ff8fab; }
+  .filter-select { padding: 10px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; }
+  .filter-select:focus { border-color: #ff8fab; }
+
+  /* 表格样式 */
+  .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--grid-line); flex: 1; }
+  .song-table { width: 100%; border-collapse: collapse; text-align: left; background: #fdfcf7; }
+  .song-table th, .song-table td { padding: 14px 16px; border-bottom: 1px solid var(--grid-line); font-size: 14px; }
+  .song-table th { background: #f5f3f0; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+  .song-table tr:last-child td { border-bottom: none; }
+  .song-table tr:hover { background: #fff0f5; }
+  
+  .name-cell a { color: var(--text-date); text-decoration: none; font-weight: 500; }
+  .name-cell a:hover { color: #ff8fab; }
+  .date-cell { color: var(--text-muted); white-space: nowrap; }
+  .album-cell { color: var(--text-muted); }
+
+  /* ★ 状态列极度压缩 */
+  .status-col { text-align: center; width: 24px; padding: 0 !important; }
+  .status-cell { text-align: center; vertical-align: middle; width: 24px; padding: 0 !important; }
+
+  /* ★ 小圆点样式 */
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .dot-video { background-color: #60a5fa; } /* 蓝色点 */
+  .dot-fes { background-color: #f9a8d4; }   /* 粉色点 */
+
+  /* 标签复用 */
+  .mini-tag { flex-shrink: 0; font-size: 10px; line-height: 1.6; padding: 1px 7px; border-radius: 10px; background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; white-space: nowrap; }
+  .mini-tag.tg-team  { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+  .mini-tag.tg-cb    { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+  .mini-tag.tg-dc    { background: #e0e7ff; color: #4338ca; border-color: #c7d2fe; }
+  .mini-tag.tg-mcp   { background: #fef9c3; color: #a16207; border-color: #fde68a; }
+  .mini-tag.tg-en    { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+  .mini-tag.tg-solo  { background: #ecfccb; color: #4d7c0f; border-color: #d9f99d; }
+  .mini-tag.tg-gen   { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+  .mini-tag.tg-cover { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+  /* 无结果提示居中 */
+  #no-results {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    flex: 1;
+  }
+
+  @media (max-width: 768px) {
+    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .filter-bar { flex-direction: column; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search-input');
+    const categorySelect = document.getElementById('category-select');
+    const tbody = document.getElementById('song-tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const noResults = document.getElementById('no-results');
+    const countDisplay = document.getElementById('song-count');
+
+    function filterTable() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const categoryTerm = categorySelect.value;
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const name = row.dataset.name;
+        const category = row.dataset.category;
+        
+        const matchName = name.includes(searchTerm);
+        const matchCategory = (categoryTerm === 'all') || category.includes(categoryTerm);
+
+        if (matchName && matchCategory) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      countDisplay.textContent = visibleCount;
+      
+      if (visibleCount === 0) {
+        noResults.style.display = 'flex'; 
+      } else {
+        noResults.style.display = 'none';
+      }
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    categorySelect.addEventListener('change', filterTable);
+  });
+</script>

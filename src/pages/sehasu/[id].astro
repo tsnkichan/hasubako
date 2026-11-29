@@ -1,0 +1,109 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allPrograms = await getCollection('sehasu');
+  return allPrograms.map(program => ({
+    params: { id: program.id },
+    props: { program: program.data },
+  }));
+}
+
+const { program } = Astro.props;
+---
+
+<Layout title={`${program.short_name} - 准备莲`} month={4}>
+  <div class="page" style="max-width: 800px;">
+    
+    <div class="back-nav">
+      <a href="/sehasu">← 返回节目列表</a>
+    </div>
+
+    <article class="program-sheet">
+      <header class="program-header">
+        <div class="program-image">
+          <img src={program.image} alt={program.short_name} />
+        </div>
+        <div class="program-info">
+          <h1>{program.program_name}</h1>
+          <div class="meta">
+            <span class="status">{program.status}</span>
+            <span class="date">{program.start_date} ~ {program.end_date || '连载中'}</span>
+          </div>
+          <p class="description">{program.description}</p>
+        </div>
+      </header>
+
+      <div class="episodes-section">
+        <h2>剧集列表 ({program.episodes.length})</h2>
+        <ul class="episode-list">
+          {program.episodes.map(episode => (
+            <li class="episode-item">
+              <div class="episode-date">{episode.date}</div>
+              <div class="episode-title">{episode.title}</div>
+              <a href={episode.link} target="_blank" rel="noopener noreferrer" class="episode-link">
+                观看 →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .page { margin: 0 auto; padding: 40px 24px; }
+  .back-nav { margin-bottom: 20px; }
+  .back-nav a { color: #6b7280; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .back-nav a:hover { color: #374151; }
+
+  .program-sheet {
+    background: var(--paper-bg);
+    border: 1px solid var(--paper-border);
+    border-radius: var(--paper-radius);
+    box-shadow: var(--paper-shadow);
+    padding: 32px;
+  }
+
+  .program-header { display: flex; gap: 24px; margin-bottom: 40px; padding-bottom: 32px; border-bottom: 1px dashed var(--grid-line); }
+  .program-image { flex-shrink: 0; width: 240px; border-radius: 8px; overflow: hidden; background: #f3f4f6; }
+  .program-image img { width: 100%; display: block; }
+  
+  .program-info { flex: 1; }
+  .program-info h1 { font-size: 24px; color: #374151; margin: 0 0 12px 0; font-weight: 600; }
+  .meta { display: flex; gap: 16px; font-size: 13px; margin-bottom: 16px; align-items: center; }
+  .status { background: #e5e7eb; color: #374151; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  .date { color: #6b7280; font-family: monospace; }
+  .description { color: #4b5563; font-size: 14px; line-height: 1.6; white-space: pre-wrap; margin: 0; }
+
+  /* 剧集列表 */
+  .episodes-section h2 { font-size: 18px; color: #374151; margin-bottom: 20px; font-weight: 500; border-left: 4px solid #fbbf24; padding-left: 10px; }
+  
+  .episode-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--grid-line); border-radius: 8px; overflow: hidden; }
+  .episode-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px; border-bottom: 1px solid var(--grid-line);
+    background: rgba(255,255,255,0.4); transition: background 0.2s;
+  }
+  .episode-item:last-child { border-bottom: none; }
+  .episode-item:hover { background: #fff; }
+  
+  .episode-date { font-size: 13px; color: #9ca3af; font-family: monospace; flex-shrink: 0; width: 90px; }
+  .episode-title { font-size: 15px; color: #374151; flex: 1; font-weight: 500; }
+  .episode-link {
+    font-size: 13px; color: #be185d; text-decoration: none; font-weight: 600;
+    padding: 6px 12px; background: #fce7f3; border-radius: 16px; transition: background 0.2s;
+  }
+  .episode-link:hover { background: #fbcfe8; }
+
+  @media (max-width: 640px) {
+    .page { padding: 20px 16px; }
+    .program-sheet { padding: 20px; }
+    .program-header { flex-direction: column; }
+    .program-image { width: 100%; }
+    .episode-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .episode-link { align-self: flex-start; }
+  }
+</style>

@@ -1,0 +1,15 @@
+program_name: "せーので！はすのそら！ - 105期"
+short_name: "准备莲 (105期)"
+start_date: "2025-04-25"
+end_date: ""
+status: "放送中"
+image: "/medias/sehasu-105.webp"
+description: |
+  2025年4月25日起在官方YouTube频道播出105期的「一二莲」。每周播出一期，共播出45期。
+episodes:
+  - title: "新コーナースタート！"
+    date: "2023-05-02"
+    link: "https://www.bilibili.com/video/BV1Fz4y1e7DU"
+  - title: "ユニットごとに掘り下げよう！ スリーズブーケ編"
+    date: "2023-05-03"
+    link: "https://www.bilibili.com/video/BV1EM4y1b7XF"

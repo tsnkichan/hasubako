@@ -1,0 +1,180 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allStories = await getCollection('stories');
+
+// 按 date（日期）升序排序
+const sortedStories = allStories.sort((a, b) => {
+  const dateA = a.data.date || '9999-99-99';
+  const dateB = b.data.date || '9999-99-99';
+  return dateA.localeCompare(dateB);
+});
+---
+
+<Layout title="主线剧情 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <div class="header-top">
+        <div>
+          <h1>主线剧情</h1>
+          <p>共收录 <span id="story-count">{sortedStories.length}</span> 个章节</p>
+        </div>
+        
+        <!-- 筛选下拉框 -->
+        <select id="volume-select" class="filter-select">
+          <option value="all">全部篇章</option>
+          <option value="103">103期</option>
+          <option value="104">104期</option>
+          <option value="105">105期</option>
+          <option value="interlude">间章</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="list-container" id="story-list">
+      {sortedStories.map(story => (
+        <a href={`/stories/${story.id}`} class="list-card live-row" data-volume={story.data.volume || ''}>
+          
+          {/* 左侧封面 */}
+          <div class="card-image-wrapper">
+            {story.data.image ? (
+              <img src={story.data.image} alt={story.data.chapter_title} class="card-image" loading="lazy" />
+            ) : (
+              <div class="card-image-placeholder">暂无封面</div>
+            )}
+          </div>
+          
+          {/* 右侧内容 */}
+          <div class="card-content">
+            {story.data.date && <p class="card-date">{story.data.date}</p>}
+            <h3 class="card-title">{story.data.chapter_title}</h3>
+            {story.data.description && (
+              <p class="card-desc">{story.data.description}</p>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+    
+    <div id="no-results">没有找到符合条件的章节。</div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    width: fit-content;   
+    min-width: 900px;     
+    min-height: 800px;
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  .filter-select { padding: 8px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; max-width: 400px; }
+  .filter-select:focus { border-color: #ff8fab; }
+
+  .list-container { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+  .list-card {
+    display: flex;
+    background: #ffffff;
+    border: 1px solid var(--grid-line);
+    border-radius: 12px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    height: 200px; /* ★ 修改：高度从 160px 调整为 200px */
+  }
+
+  .list-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+    border-color: #ff8fab;
+  }
+
+  .card-image-wrapper {
+    width: 320px; /* ★ 修改：宽度从 280px 调整为 320px */
+    flex-shrink: 0;
+    background: #f1f5f9;
+    border-right: 1px solid var(--grid-line);
+  }
+
+  .card-image { width: 100%; height: 100%; object-fit: cover; }
+  .card-image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 14px; }
+
+  .card-content { padding: 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-date { margin: 0 0 8px 0; font-size: 13px; color: var(--text-muted); }
+  .card-title { margin: 0 0 12px 0; font-size: 18px; color: var(--text-date); line-height: 1.4; }
+  
+  /* ★ 修改：简介限制从 2 行增加到 3 行 */
+  .card-desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  #no-results { display: none; justify-content: center; align-items: center; min-height: 400px; color: var(--text-muted); flex: 1; }
+
+  @media (max-width: 768px) {
+    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .filter-select { max-width: 100%; }
+    .list-card { flex-direction: column; height: auto; }
+    .card-image-wrapper { width: 100%; height: 200px; border-right: none; border-bottom: 1px solid var(--grid-line); }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const volumeSelect = document.getElementById('volume-select');
+    const rows = Array.from(document.querySelectorAll('.live-row'));
+    const noResults = document.getElementById('no-results');
+    const countDisplay = document.getElementById('story-count');
+
+    function filterList(selectedVolume) {
+      let visibleCount = 0;
+      
+      rows.forEach(row => {
+        const rowVolume = row.dataset.volume;
+        
+        if (selectedVolume === 'all' || rowVolume === selectedVolume) {
+          row.style.display = 'flex';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+      
+      countDisplay.textContent = visibleCount;
+      noResults.style.display = visibleCount === 0 ? 'flex' : 'none';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const savedVolume = urlParams.get('volume');
+    
+    if (savedVolume) {
+      volumeSelect.value = savedVolume;
+      filterList(savedVolume);
+    }
+
+    volumeSelect.addEventListener('change', (e) => {
+      const selectedValue = e.target.value;
+      filterList(selectedValue);
+
+      const newUrl = new URL(window.location);
+      if (selectedValue === 'all') {
+        newUrl.searchParams.delete('volume');
+      } else {
+        newUrl.searchParams.set('volume', selectedValue);
+      }
+      window.history.replaceState({}, '', newUrl);
+    });
+  });
+</script>

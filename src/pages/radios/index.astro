@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allRadios = await getCollection('radios');
+
+// 根据开始日期排序，最新的在前
+const sortedRadios = allRadios.sort((a, b) => {
+  const dateA = a.data.start_date || '0000-00-00';
+  const dateB = b.data.start_date || '0000-00-00';
+  return dateB.localeCompare(dateA); 
+});
+---
+
+<Layout title="电台节目 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>网络电台</h1>
+      <p>共收录 {sortedRadios.length} 档节目</p>
+    </header>
+
+    <div class="list-container">
+      {sortedRadios.map(radio => (
+        <a href={`/radios/${radio.id}`} class="list-card">
+          <div class="card-image-wrapper">
+            {radio.data.image ? (
+              <img src={radio.data.image} alt={radio.data.program_name} class="card-image" loading="lazy" />
+            ) : (
+              <div class="card-image-placeholder">暂无封面</div>
+            )}
+          </div>
+          
+          <div class="card-content">
+            <div class="card-meta">
+              {radio.data.start_date && <span class="card-date">📅 {radio.data.start_date}</span>}
+              {radio.data.status && <span class="card-status">{radio.data.status}</span>}
+            </div>
+            <h3 class="card-title">{radio.data.program_name}</h3>
+            {radio.data.description && (
+              <p class="card-desc">{radio.data.description}</p>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  /* 复用了你喜欢的纸张风与单列横排排版 */
+  .page-container { 
+    width: fit-content;   
+    min-width: 900px;     
+    min-height: 800px;
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+    display: flex;
+    flex-direction: column;
+  }
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  .list-container { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .list-card { display: flex; background: #ffffff; border: 1px solid var(--grid-line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: transform 0.2s, box-shadow 0.2s; height: 160px; }
+  .list-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.05); border-color: #ff8fab; }
+
+  .card-image-wrapper { width: 280px; flex-shrink: 0; background: #f1f5f9; border-right: 1px solid var(--grid-line); }
+  .card-image { width: 100%; height: 100%; object-fit: cover; }
+  .card-image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; }
+
+  .card-content { padding: 20px 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-meta { display: flex; gap: 12px; margin-bottom: 8px; align-items: center; }
+  .card-date { font-size: 13px; color: var(--text-muted); }
+  .card-status { font-size: 12px; background: #ecfdf5; color: #059669; padding: 2px 8px; border-radius: 4px; }
+  
+  .card-title { margin: 0 0 12px 0; font-size: 18px; color: var(--text-date); }
+  .card-desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  @media (max-width: 768px) {
+    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .list-card { flex-direction: column; height: auto; }
+    .card-image-wrapper { width: 100%; height: 180px; border-right: none; border-bottom: 1px solid var(--grid-line); }
+  }
+</style>

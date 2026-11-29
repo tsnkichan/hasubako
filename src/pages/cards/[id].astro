@@ -1,0 +1,229 @@
+---
+// src/pages/cards/[id].astro
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const cards = await getCollection('cards');
+  return cards.map(card => ({
+    params: { id: card.id }, 
+    props: { card: card.data },
+  }));
+}
+
+const { card } = Astro.props;
+
+// 获取所有卡牌数据
+const allCards = await getCollection('cards');
+
+// ★ 核心修改：基于 card_keywords 的匹配逻辑
+const currentKeywords = card.card_keywords || [];
+const sameKeywordCards = [];
+
+if (currentKeywords.length > 0) {
+  for (const c of allCards) {
+    // 排除自己
+    if (c.id === Astro.params.id) continue;
+    
+    // 获取对方的关键词
+    const otherKeywords = c.data.card_keywords || [];
+    
+    // 判断是否有交集 (只要有一个关键词相同，就互相关联)
+    const hasCommonKeyword = currentKeywords.some(kw => otherKeywords.includes(kw));
+    if (hasCommonKeyword) {
+      sameKeywordCards.push(c);
+    }
+  }
+}
+
+// 生成带有年月的跳转链接（时光机功能）
+let targetMonthLink = "/"; 
+let displayDate = ""; 
+if (card.date) {
+  const dateStr = card.date.trim();
+  const parts = dateStr.split('-');
+  if (parts.length >= 2) {
+    targetMonthLink = `/#date=${parts[0]}-${parts[1]}`;
+    displayDate = `${parts[0]}年${parseInt(parts[1])}月`; 
+  }
+}
+---
+
+<Layout title={`${card.name} - 莲之空笔记`}>
+  <div id="app">
+    <div class="page">
+      <div class="card-detail">
+        
+        <div class="detail-header">
+          <h1>{card.name}</h1>
+          <div class="meta">
+            <span>{card.character}</span>
+            <span>{card.tags}</span>
+            <span>{card.date}</span>
+          </div>
+        </div>
+
+        <!-- 大图展示区 -->
+        <div class="image-section">
+          <div class="img-box">
+            <h3>未觉醒</h3>
+            <img src={card.image_before} alt="特训前" />
+          </div>
+          {card.image_after && (
+            <div class="img-box">
+              <h3>已觉醒</h3>
+              <img src={card.image_after} alt="特训后" />
+            </div>
+          )}
+        </div>
+
+        <!-- 语音和备注区 -->
+        <div class="info-section">
+          {card.note && (
+            <div class="voice-box">
+              <h4>📝 备注</h4>
+              <p class="multiline-text">{card.note}</p>
+            </div>
+          )}
+
+          {card.voice_1 && (
+            <div class="voice-box">
+              <h4>🎙️ 入手语音</h4>
+              <p class="multiline-text">{card.voice_1}</p>
+            </div>
+          )}
+
+          {card.voice_2 && (
+            <div class="voice-box">
+              <h4>🎙️ 特训语音1</h4>
+              <p class="multiline-text">{card.voice_2}</p>
+            </div>
+          )}
+
+          {card.voice_3 && (
+            <div class="voice-box">
+              <h4>🎙️ 特训语音2</h4>
+              <p class="multiline-text">{card.voice_3}</p>
+            </div>
+          )}
+
+          {card.voice_4 && (
+            <div class="voice-box">
+              <h4>🎙️ 游戏语言</h4>
+              <p class="multiline-text">{card.voice_4}</p>
+            </div>
+          )}
+        </div>
+
+        <!-- ★ 关联卡关联区 (基于关键词) -->
+        {sameKeywordCards.length > 0 && (
+          <div class="related-cards">
+            <h4>📸 关联卡</h4>
+            <div class="related-grid">
+              {sameKeywordCards.map(related => (
+                <a href={`/cards/${related.id}`} class="related-item">
+                  <img src={related.data.image_before} alt={related.data.name} loading="lazy" />
+                  <span class="related-name">{related.data.character}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <!-- 底部操作区 -->
+        <div class="action-buttons">
+          <a href="/cards" class="back-btn">← 返回卡池列表</a>
+          <a href={targetMonthLink} class="back-btn time-machine-btn">
+            ← 回到 {displayDate ? displayDate : '首页'}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style is:global>
+    .page { 
+      width: 100%;
+      max-width: 1000px; 
+      margin: 0 auto; 
+      padding: 32px 24px; 
+      flex: 1; 
+    }
+    .card-detail { background: #fffef9; border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.08); padding: 32px; }
+    
+    .detail-header { border-bottom: 2px solid #f0f0f0; padding-bottom: 16px; margin-bottom: 24px; }
+    .detail-header h1 { margin: 0 0 12px 0; font-size: 24px; }
+    .meta { display: flex; gap: 16px; font-size: 14px; color: #6b7280; }
+    
+    .image-section { display: flex; gap: 20px; justify-content: center; margin-bottom: 32px; }
+    .img-box { flex: 1; max-width: 400px; text-align: center; }
+    .img-box h3 { font-size: 14px; color: #9ca3af; margin-bottom: 8px; }
+    .img-box img { width: 100%; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    
+    .info-section { display: flex; flex-direction: column; gap: 20px; background: #fdfcf7; padding: 24px; border-radius: 8px; }
+    .voice-box h4 { margin: 0 0 10px 0; color: #ff8fab; font-size: 15px; border-bottom: 1px solid #f0ece1; padding-bottom: 6px; }
+    
+    .multiline-text { 
+      margin: 0; 
+      font-size: 14px; 
+      color: #4b5563; 
+      line-height: 1.8; 
+      white-space: pre-wrap; 
+      word-break: break-word;
+    }
+    
+    .related-cards { margin-top: 32px; margin-bottom: 24px; padding-top: 20px; border-top: 1px dashed #e5e7eb; }
+    .related-cards h4 { margin: 0 0 16px 0; font-size: 15px; color: #ff8fab; }
+    
+    /* ★ 修复：给关联卡加上好看的横向滚动条 */
+    .related-grid { 
+      display: flex; 
+      gap: 12px; 
+      overflow-x: auto; 
+      padding-bottom: 12px; 
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    /* 强制显示滚动条 */
+    .related-grid::-webkit-scrollbar { 
+      display: block;
+      height: 6px; 
+    }
+    
+    /* 滚动条的轨道（背景） */
+    .related-grid::-webkit-scrollbar-track { 
+      background: #f5f3f0; 
+      border-radius: 4px; 
+    }
+    
+    /* 滚动条的滑块 */
+    .related-grid::-webkit-scrollbar-thumb { 
+      background: #ff8fab; 
+      border-radius: 4px; 
+    }
+    
+    /* 鼠标悬停时的滑块颜色 */
+    .related-grid::-webkit-scrollbar-thumb:hover { 
+      background: #f43f5e; 
+    }
+
+    .related-item { flex: 0 0 100px; text-decoration: none; color: var(--text-date); transition: transform 0.2s; }
+    .related-item:hover { transform: translateY(-4px); }
+    .related-item img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .related-name { display: block; font-size: 12px; text-align: center; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .action-buttons { display: flex; gap: 12px; margin-top: 24px; }
+    .back-btn { display: inline-block; padding: 10px 20px; background: #f0f0f0; color: #374151; text-decoration: none; border-radius: 6px; transition: background 0.2s, color 0.2s; font-size: 14px; }
+    .back-btn:hover { background: #e5e7eb; }
+    .time-machine-btn { background: #fff0f5; color: #ff8fab; }
+    .time-machine-btn:hover { background: #ffe4e6; color: #f43f5e; }
+
+    @media (max-width: 640px) {
+      .page { padding: 16px; }
+      .card-detail { padding: 16px; }
+      .image-section { flex-direction: column; align-items: center; }
+      .action-buttons { flex-direction: column; }
+      .back-btn { text-align: center; }
+    }
+  </style>
+</Layout>

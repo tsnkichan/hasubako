@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allComics = await getCollection('comics');
+const comics103 = allComics
+  .filter(c => c.data.episode.startsWith('103-'))
+  .sort((a, b) => a.data.episode.localeCompare(b.data.episode, undefined, { numeric: true }));
+---
+
+<Layout title="103期四格 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>103期四格漫画</h1>
+      <p>共 {comics103.length} 话 | 嵌字翻译由 10组 提供</p>
+    </header>
+    
+    <div class="comic-grid">
+      {comics103.map(comic => {
+        const coverImage = comic.data.images ? comic.data.images[0] : comic.data.image;
+        
+        // ★ 核心逻辑：处理合并后的标题
+        // 如果 YAML 里写了 episode: "103-1 ~ 103-20"，就会直接显示。
+        // 如果是单话，比如 "103-21"，就显示单话。
+        let displayTitle = comic.data.episode;
+        
+        return (
+          <a href={`/comics/${comic.data.episode}`} class="comic-card">
+            <div class="comic-image-wrap">
+              <img src={coverImage} alt={comic.data.episode} loading="lazy" />
+            </div>
+            <div class="comic-info">
+              {/* ★ 把刚才删掉的集数标题加回来了，放在日期上面 */}
+              <h3 class="comic-episode">{displayTitle}</h3>
+              <span class="comic-date">{comic.data.date}</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { max-width: 1200px; margin: 40px auto; padding: 32px; background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); }
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  
+  /* 保持一行两页的大图模式 */
+  .comic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 24px; }
+  
+  .comic-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--grid-line); transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  .comic-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  
+  .comic-image-wrap { width: 100%; background: #fff; display: flex; justify-content: center; align-items: center; }
+  .comic-image-wrap img { width: 100%; height: auto; display: block; }
+  
+  /* 修改底部信息区：变成上下两排，上面标题，下面日期 */
+  .comic-info { 
+    padding: 16px; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: #fdfcf7; 
+    border-top: 1px solid var(--grid-line);
+  }
+  
+  /* 集数标题样式 */
+  .comic-episode {
+    margin: 0;
+    font-size: 18px; 
+    font-weight: 600;
+    color: var(--text-date);
+  }
+  
+  /* 日期样式 */
+  .comic-date { 
+    font-size: 15px; 
+    font-weight: 700; 
+    color: #ff8fab; 
+    letter-spacing: 1px; 
+    font-family: 'Kaisei Decol', sans-serif; 
+  }
+
+  @media (max-width: 640px) {
+    .comic-grid { grid-template-columns: 1fr; gap: 20px; }
+    .page-container { padding: 16px; margin: 16px; }
+  }
+</style>

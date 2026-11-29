@@ -1,0 +1,305 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  // 修改：集合名改为 'feslives'，并移除 filter（因为该文件夹内全是 game_fes 类型）
+  const allLives = await getCollection('feslives');
+  
+  return allLives.map(fes => ({
+    params: { id: fes.id },
+    props: { fesData: fes.data },
+  }));
+}
+
+const { fesData } = Astro.props;
+
+// 处理日期格式
+let displayDate = fesData.date;
+if (displayDate) {
+  if (displayDate instanceof Date) {
+    displayDate = displayDate.toISOString().slice(0, 10);
+  } else {
+    displayDate = String(displayDate).replace('T', ' ').slice(0, 10);
+  }
+} else {
+  displayDate = '待定';
+}
+
+// 生成时光机链接
+let targetMonthLink = "/"; 
+let displayMonth = ""; 
+if (fesData.date) {
+  const dateStr = fesData.date instanceof Date 
+    ? fesData.date.toISOString().slice(0, 10) 
+    : String(fesData.date).trim();
+  const parts = dateStr.split('-');
+  if (parts.length >= 2) {
+    targetMonthLink = `/#date=${parts[0]}-${parts[1]}`;
+    displayMonth = `${parts[0]}年${parseInt(parts[1])}月`; 
+  }
+}
+---
+
+<Layout title={`${fesData.name} - 莲之空笔记`}>
+  <div class="page-container">
+    
+    <!-- 头部信息：舞台渐变的背景 -->
+    <div class="fes-header">
+      <span class="badge game-fes">✨ Fes×LIVE</span>
+      <h1>{fesData.name}</h1>
+      
+      <!-- ★ 新增：日期与地点展示 -->
+      <div class="event-meta">
+        <span class="meta-item">📅 {displayDate}</span>
+        {fesData.venue && (
+          <span class="meta-item">📍 {fesData.venue}</span>
+        )}
+      </div>
+    </div>
+
+    <div class="content-wrapper">
+      {fesData.note && (
+        <div class="note-box">
+          <p>{fesData.note}</p>
+        </div>
+      )}
+
+      <!-- ★ 新增：评论/趣事区 -->
+      {fesData.comment && (
+        <div class="comment-box">
+          <h3>📝 趣事与 MC 记录</h3>
+          <p>{fesData.comment}</p>
+        </div>
+      )}
+
+      <!-- 歌单展示区 -->
+      {fesData.songs && fesData.songs.length > 0 && (
+        <div class="setlist-area">
+          <h3><span class="music-icon">🎵</span> 演出歌单</h3>
+          <ul class="song-list">
+            {fesData.songs.map((song, index) => (
+              <li>
+                <span class="track-num">{String(index + 1).padStart(2, '0')}</span>
+                <span class="track-name">{song}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- 底部操作区（时光机按钮） -->
+      <div class="action-area">
+        <a href="/lives/feslive" class="back-btn">← 返回 Fes×LIVE 列表</a>
+        <a href={targetMonthLink} class="back-btn time-machine-btn">
+          ← 回到 {displayMonth ? displayMonth : '首页'}
+        </a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  /* 纸张容器 */
+  .page-container { 
+    width: fit-content;   
+    min-width: 800px;     
+    margin: 40px auto;    
+    padding: 0; 
+    background: var(--paper-bg); 
+    border-radius: 16px; 
+    box-shadow: var(--paper-shadow); 
+    overflow: hidden; 
+  }
+
+  /* 头部美化 */
+  .fes-header {
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+    padding: 48px 32px 32px 32px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--grid-line);
+  }
+  
+  .badge.game-fes { 
+    display: inline-block; 
+    background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%); 
+    color: white; 
+    padding: 6px 16px; 
+    border-radius: 20px; 
+    font-size: 13px; 
+    font-weight: bold; 
+    margin-bottom: 16px; 
+    letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+
+  .fes-header h1 { 
+    margin: 0 0 16px 0; 
+    font-size: 32px; 
+    color: #1e3a8a; 
+  }
+
+  /* ★ 新增：元信息容器 */
+  .event-meta {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.7);
+    padding: 8px 16px;
+    border-radius: 8px;
+    color: #4b5563;
+    font-family: 'Kaisei Decol', sans-serif;
+    font-size: 15px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* 内容区 */
+  .content-wrapper {
+    padding: 32px;
+  }
+
+  /* 备注框美化 */
+  .note-box { 
+    background: #f8fafc; 
+    border-left: 4px solid #60a5fa; 
+    color: #475569; 
+    padding: 20px; 
+    border-radius: 0 8px 8px 0; 
+    font-size: 14px; 
+    margin-bottom: 32px; 
+    line-height: 1.7; 
+  }
+
+  /* 评论块样式 */
+  .comment-box {
+    background: #f8fafc; 
+    border: 1px dashed #60a5fa; 
+    padding: 24px; 
+    border-radius: 12px; 
+    margin-bottom: 32px;
+  }
+  .comment-box h3 { 
+    margin: 0 0 16px 0; 
+    font-size: 16px; 
+    color: #1e40af; 
+  }
+  .comment-box p { 
+    margin: 0; 
+    font-size: 14px; 
+    color: #334155; 
+    line-height: 1.8; 
+    white-space: pre-wrap; 
+  }
+
+  /* 歌单美化 */
+  .setlist-area { 
+    background: #ffffff; 
+    border-radius: 12px; 
+    padding: 24px; 
+    border: 1px solid #e2e8f0; 
+    margin-bottom: 32px; 
+    box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+  }
+  
+  .setlist-area h3 { 
+    margin: 0 0 20px 0; 
+    font-size: 18px; 
+    color: #1e40af; 
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .song-list { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 10px; 
+  }
+
+  .song-list li { 
+    display: flex; 
+    align-items: center; 
+    padding: 14px 16px; 
+    background: #f8fafc; 
+    border-radius: 8px; 
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .song-list li:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    transform: translateX(4px);
+  }
+
+  .track-num { 
+    font-family: 'Dancing Script', cursive; 
+    font-size: 20px; 
+    color: #93c5fd; 
+    margin-right: 16px; 
+    font-weight: bold; 
+    width: 30px;
+  }
+  
+  .track-name { 
+    color: #334155; 
+    font-size: 15px; 
+    font-weight: 500;
+  }
+
+  /* 底部按钮样式 */
+  .action-area { 
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding-top: 16px;
+  }
+  
+  .back-btn { 
+    display: inline-block; 
+    padding: 12px 24px; 
+    background: #f1f5f9; 
+    color: #475569; 
+    text-decoration: none; 
+    border-radius: 8px; 
+    transition: background 0.2s, color 0.2s; 
+    font-weight: 500;
+  }
+  
+  .back-btn:hover { 
+    background: #e2e8f0; 
+    color: #1e293b;
+  }
+  
+  .time-machine-btn { 
+    background: #fff0f5; 
+    color: #ff8fab; 
+    border: 1px solid #fce7f3;
+  }
+  .time-machine-btn:hover { 
+    background: #ffe4e6; 
+    color: #f43f5e; 
+  }
+
+  @media (max-width: 640px) {
+    .page-container { 
+      margin: 16px; 
+      min-width: auto; 
+      width: 100%;
+    }
+    .fes-header { padding: 32px 20px 24px 20px; }
+    .fes-header h1 { font-size: 24px; }
+    .content-wrapper { padding: 20px; }
+    .action-area { flex-direction: column; }
+    .back-btn { text-align: center; width: 100%; }
+  }
+</style>

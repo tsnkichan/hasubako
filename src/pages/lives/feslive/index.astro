@@ -1,0 +1,183 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+// 修改：集合名改为 'feslives'
+const allLives = await getCollection('feslives');
+
+// 获取所有 Fes×LIVE 数据并格式化日期
+const fesLives = allLives
+  .map(live => {
+    let dateStr = '';
+    let displayYear = '未知';
+    
+    if (live.data.date) {
+      if (live.data.date instanceof Date) {
+        dateStr = live.data.date.toISOString().slice(0, 10);
+      } else {
+        dateStr = String(live.data.date).slice(0, 10);
+      }
+      
+      // 计算所属学年 (1, 2, 3月归属上一年)
+      const yearNum = parseInt(dateStr.slice(0, 4));
+      const monthNum = parseInt(dateStr.slice(5, 7));
+      
+      if (monthNum >= 1 && monthNum <= 3) {
+        displayYear = String(yearNum - 1);
+      } else {
+        displayYear = String(yearNum);
+      }
+    }
+    
+    return {
+      ...live,
+      displayDate: dateStr,
+      displayYear: displayYear
+    };
+  })
+  .sort((a, b) => a.displayDate.localeCompare(b.displayDate));
+
+// 提取所有学年用于下拉筛选
+const years = [...new Set(fesLives.map(fes => fes.displayYear))].filter(y => y !== '未知').sort();
+---
+
+<Layout title="Fes×LIVE 记录 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <div class="header-top">
+        <div>
+          <h1>Fes×LIVE 记录</h1>
+          <p>共收录 <span id="live-count">{fesLives.length}</span> 场游戏内演出</p>
+        </div>
+        
+        <!-- 年份筛选下拉框 -->
+        <select id="year-select" class="filter-select">
+          <option value="all">全部学年</option>
+          {years.map(year => (
+            <option value={year}>{year}年度</option>
+          ))}
+        </select>
+      </div>
+    </header>
+
+    <!-- 列表区 -->
+    <div class="table-wrapper">
+      <table class="live-table">
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>演出名称</th>
+            <th>舞台</th>
+          </tr>
+        </thead>
+        <tbody id="fes-tbody">
+          {fesLives.map(fes => (
+            <tr class="live-row" data-year={fes.displayYear} onclick={`window.location.href='/lives/feslive/${fes.id}'`}>
+              <td class="date-cell">{fes.displayDate}</td>
+              <td class="name-cell">{fes.data.name}</td>
+              <td class="venue-cell">{fes.data.venue || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- 无结果提示 -->
+    <div id="no-results">
+      没有找到符合条件的演出。
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  /* 固定尺寸，防止筛选时跳动 */
+  .page-container { 
+    width: fit-content;   
+    min-width: 900px;     
+    min-height: 800px;    
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  /* 下拉框样式 */
+  .filter-select { padding: 8px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; }
+  .filter-select:focus { border-color: #ff8fab; }
+
+  /* 表格样式 */
+  .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--grid-line); flex: 1; }
+  .live-table { width: 100%; border-collapse: collapse; text-align: left; background: #fdfcf7; }
+  .live-table th, .live-table td { padding: 14px 16px; border-bottom: 1px solid var(--grid-line); font-size: 14px; }
+  .live-table th { background: #f5f3f0; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+  .live-table tr:last-child td { border-bottom: none; }
+  
+  /* 整行点击的交互样式 */
+  .live-row { cursor: pointer; transition: background 0.2s; }
+  .live-row:hover { background: #fff0f5; }
+  
+  /* 日期和演出名称列 */
+  .date-cell { color: var(--text-muted); white-space: nowrap; width: 120px; }
+  .name-cell { color: var(--text-date); font-weight: 500; line-height: 1.5; }
+  .venue-cell { color: var(--text-muted); white-space: nowrap; width: 180px; }
+
+  /* 无结果提示居中 */
+  #no-results {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    flex: 1;
+  }
+
+  @media (max-width: 768px) {
+    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const yearSelect = document.getElementById('year-select');
+    const rows = Array.from(document.querySelectorAll('.live-row'));
+    const noResults = document.getElementById('no-results');
+    const countDisplay = document.getElementById('live-count');
+
+    function filterTable() {
+      const selectedYear = yearSelect.value;
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const rowYear = row.dataset.year;
+        
+        if (selectedYear === 'all' || rowYear === selectedYear) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      countDisplay.textContent = visibleCount;
+      
+      if (visibleCount === 0) {
+        noResults.style.display = 'flex'; 
+      } else {
+        noResults.style.display = 'none';
+      }
+    }
+
+    yearSelect.addEventListener('change', filterTable);
+  });
+</script>

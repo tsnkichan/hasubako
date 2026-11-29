@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allComics = await getCollection('comics');
+const comics105 = allComics
+  .filter(c => c.data.episode.startsWith('105-'))
+  .sort((a, b) => a.data.episode.localeCompare(b.data.episode, undefined, { numeric: true }));
+---
+
+<Layout title="105期四格 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>105期四格漫画</h1>
+      <p>共 {comics105.length} 话 | 嵌字翻译由 Luca琉珈 提供</p>
+    </header>
+    
+    <div class="comic-grid">
+      {comics105.map(comic => (
+        <a href={`/comics/${comic.data.episode}`} class="comic-card">
+          <div class="comic-image-wrap">
+            <img src={comic.data.image} alt={comic.data.episode} loading="lazy" />
+          </div>
+          <div class="comic-info">
+            <span class="comic-date">{comic.data.date}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    max-width: 1200px; 
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+  }
+  
+  .page-header { 
+    margin-bottom: 24px; 
+    border-bottom: 2px solid var(--grid-line); 
+    padding-bottom: 16px; 
+  }
+
+  /* ★ 针对竖长图优化：最小宽度设定为 225px，电脑端一行能放下 3~4 张 */
+  .comic-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); 
+    gap: 24px; 
+  }
+
+  .comic-card { 
+    text-decoration: none; 
+    color: inherit; 
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px; 
+    overflow: hidden; 
+    background: #fff; 
+    border: 1px solid var(--grid-line); 
+    transition: transform 0.2s, box-shadow 0.2s; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  
+  .comic-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1); 
+  }
+
+  /* 图片容器 */
+  .comic-image-wrap { 
+    width: 100%; 
+    background: #fff; 
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* 长图靠上对齐 */
+  }
+  
+  /* 图片：宽度 100%，高度自适应 */
+  .comic-image-wrap img { 
+    width: 100%; 
+    height: auto; 
+    display: block; 
+  }
+
+  /* 文字信息区 */
+  .comic-info { 
+    padding: 16px; 
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    background: #fdfcf7; 
+    border-top: 1px solid var(--grid-line);
+  }
+  
+  /* 日期特写 */
+  .comic-date { 
+    font-size: 18px; 
+    font-weight: 700; 
+    color: #ff8fab; 
+    letter-spacing: 1.5px; 
+    font-family: 'Kaisei Decol', sans-serif; 
+  }
+
+  /* 手机端适配：强制 1 列，让长图在手机上足够大 */
+  @media (max-width: 640px) {
+    .comic-grid { 
+      grid-template-columns: 1fr; 
+      gap: 20px;
+    }
+    .page-container { 
+      padding: 16px; 
+      margin: 16px; 
+    }
+    .comic-date {
+      font-size: 16px;
+    }
+  }
+</style>

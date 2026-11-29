@@ -1,0 +1,196 @@
+---
+// src/layouts/BaseLayout.astro
+const { title = "莲之空笔记", month } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+</head>
+<body class={month ? 'month-' + month : undefined}>
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <a class="topnav-brand" href="/">莲之空笔记</a>
+      <ul class="topnav-links">
+        <li><a href="/">首页</a></li>
+
+        <!-- 剧情：主线、小说、With×MEETS -->
+        <li class="has-dropdown">
+          <a href="/stories">剧情 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/stories">主线</a></li>
+            <li><a href="/novels">小说</a></li>
+            <li><a href="/withmeets">With×MEETS</a></li>
+          </ul>
+        </li>
+
+        <!-- 成员：characters 是角色，members 是声优 -->
+        <li class="has-dropdown">
+          <a href="/characters">成员 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/characters">角色</a></li>
+            <li><a href="/members">声优</a></li>
+          </ul>
+        </li>
+
+        <!-- 图鉴（卡池） -->
+        <li><a href="/cards">图鉴</a></li>
+
+        <li><a href="/songs">歌曲</a></li>
+
+        <!-- 演出：演唱会(events)、Fes×LIVE -->
+        <li class="has-dropdown">
+          <a href="/lives/events">演出 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/lives/events">演唱会</a></li>
+            <li><a href="/lives/feslive">Fes×LIVE</a></li>
+          </ul>
+        </li>
+
+        <!-- 四格：学前、103期、104期、105期 -->
+        <li class="has-dropdown">
+          <a href="/comics">四格 ▾</a>
+          <ul class="dropdown">
+            <li><a href="/comics/103">103期</a></li>
+            <li><a href="/comics/104">104期</a></li>
+            <li><a href="/comics/105">105期</a></li>
+            <li><a href="/comics/extra">特别篇 (Extra)</a></li>
+          </ul>
+        </li>
+
+        <!-- 官延：准备莲、杂志、RADIO -->
+        <li class="has-dropdown">
+          <!-- ★ 修改：把 /media 改成实际的准备莲路径，或设为 # 占位 -->
+          <a href="/sehasu">官延 ▾</a>
+          <ul class="dropdown">
+            <!-- ★ 修改：路径对齐你的实际文件夹 -->
+            <li><a href="/sehasu">准备莲</a></li>
+            <li><a href="/lovelivedays">杂志</a></li>
+            <li><a href="/radios">广播</a></li>
+          </ul>
+        </li>
+
+        <li class="has-dropdown">
+          <a href="/links">友链 ▾</a>
+          <ul class="dropdown">
+            <li><a href="https://ll-fans.jp/" target="_blank" rel="noopener">LL粉丝站</a></li>
+            <li><a href="https://wikiwiki.jp/llll_wiki/" target="_blank" rel="noopener">LLLL_Wiki</a></li>
+            <li><a href="https://zh.moegirl.org.cn/Category:%E8%8E%B2%E4%B9%8B%E7%A9%BA%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%AD%A6%E5%9B%AD%E5%81%B6%E5%83%8F%E4%BF%B1%E4%B9%90%E9%83%A8" target="_blank" rel="noopener">萌娘百科</a></li>
+            <li><a href="https://space.bilibili.com/565597249" target="_blank" rel="noopener">No_10字幕组</a></li>
+            <li><a href="https://space.bilibili.com/1763948097" target="_blank" rel="noopener">莲之空喜欢喜欢俱乐部</a></li>
+            <li><a href="https://space.bilibili.com/3690974110812536" target="_blank" rel="noopener">莲之空历史部</a></li>
+            <li><a href="https://space.bilibili.com/432071116/" target="_blank" rel="noopener">Luca琉珈</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <slot />
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-note">本站为非官方粉丝资料站，素材版权归 © Project Love Live! 所有。</p>
+    </div>
+  </footer>
+  
+  <style is:global>
+    @font-face {
+      font-family: 'Kaisei Decol';
+      src: url('/fonts/KaiseiDecol-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-display: swap;
+    }
+    :root { 
+      --desk-bg: #f5f3f0; --paper-bg: #fffef9; --paper-border: #f0f0f0; 
+      --text-date: #374151; --text-muted: #9ca3af; --grid-line: #f0f0f0; 
+      --text-weekend-sat: #60a5fa; --text-weekend-sun: #f9a8d4; 
+      --season-tint: transparent;
+      --paper-radius: 12px;
+      --paper-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      --text-other: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { 
+      margin: 0; 
+      min-height: 100dvh; 
+      font-family: system-ui, -apple-system, sans-serif; 
+      color: var(--text-date); 
+      display: flex; 
+      flex-direction: column; 
+      position: relative;
+      
+      background-image: url('/images/bg-main.webp'); 
+      background-size: cover; 
+      background-position: center center; 
+      background-attachment: fixed; 
+      background-repeat: no-repeat;
+      background-color: var(--desk-bg); 
+    }
+    /* 全局季节阴影遮罩层 */
+    body::before {
+      content: '';
+      position: fixed; 
+      inset: 0;
+      background-color: var(--season-tint); 
+      opacity: 0.25;
+      pointer-events: none; 
+      z-index: -1; 
+      transition: background-color 0.3s ease; 
+    }
+    /* 导航栏 */
+    .topnav { position: relative; z-index: 30; background: rgba(255, 254, 249, 0.92); border-bottom: 1px solid var(--grid-line); flex-shrink: 0; backdrop-filter: blur(4px); }
+    .topnav-inner { max-width: 1100px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .topnav-brand { font-size: 16px; font-weight: 500; color: var(--text-date); text-decoration: none; }
+    .topnav-links { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+    .topnav-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .topnav-links a:hover { color: var(--text-date); }
+    .topnav-links .has-dropdown { position: relative; padding-bottom: 15px; margin-bottom: -15px; }
+    .topnav-links .dropdown { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background: var(--paper-bg); border: 1px solid var(--grid-line); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-radius: 6px; padding: 8px 0; min-width: 130px; list-style: none; margin: 0; display: none; flex-direction: column; z-index: 50; }
+    .topnav-links .dropdown li { width: 100%; }
+    .topnav-links .dropdown a { display: block; padding: 8px 16px; font-size: 14px; white-space: nowrap; color: var(--text-muted); }
+    .topnav-links .dropdown a:hover { background: #f5f3f0; color: var(--text-date); }
+    .topnav-links .has-dropdown:hover .dropdown { display: flex; }
+    /* 页脚 */
+    .site-footer {
+      padding: 12px 24px;
+      text-align: center;
+      flex-shrink: 0;
+      margin-top: auto;
+      background: transparent;
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.05);
+    }
+    .footer-note {
+      font-size: 12px;
+      color: #4b5563;
+      margin: 0;
+      text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff,
+                   0 0 6px rgba(255, 255, 255, 0.9);
+    }
+       /* 全局定义月份颜色：渐变色逻辑 */
+    .month-3 { --season-tint: #fef08a; }
+    .month-4 { --season-tint: #fbcfe8; }
+    .month-5 { --season-tint: #fef08a; }
+    .month-6, .month-7 { --season-tint: #fde68a; }
+    .month-8 { --season-tint: #fcd34d; }
+    .month-9 { --season-tint: #f97316; }
+    .month-10 { --season-tint: #ea580c; }
+    .month-11 { --season-tint: #fb923c; }
+    .month-12 { --season-tint: #bfdbfe; }
+    .month-1, .month-2 { --season-tint: #bfdbfe; } 
+    body::before {
+      content: '';
+      position: fixed; 
+      inset: 0;
+      background-color: var(--season-tint); 
+      opacity: 0.25;
+      pointer-events: none; 
+      z-index: -1; 
+      transition: background-color 0.8s ease-in-out; 
+    }
+  </style>
+</body>
+</html>

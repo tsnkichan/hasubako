@@ -1,0 +1,243 @@
+---
+import Layout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allLives = await getCollection('lives');
+const rawEvents = allLives;
+
+// 格式化并排序
+const sortedEvents = rawEvents
+  .map(event => {
+    let rawDate = event.data.date;
+    let dateStr = '9999-12-31';
+    
+    if (rawDate) {
+      if (rawDate instanceof Date) {
+        dateStr = rawDate.toISOString().slice(0, 10);
+      } else {
+        dateStr = String(rawDate).slice(0, 10);
+      }
+    }
+    
+    let displayType = 'event';
+    
+    return {
+      ...event,
+      displayDate: dateStr,
+      displayType: displayType
+    };
+  })
+  .sort((a, b) => a.displayDate.localeCompare(b.displayDate));
+
+// 按 Series 分组
+const groupedData = {};
+const typeOrder = ['event'];
+
+sortedEvents.forEach(event => {
+  const typeKey = event.displayType;
+  const seriesKey = event.data.series || '其他';
+  if (!groupedData[typeKey]) groupedData[typeKey] = {};
+  if (!groupedData[typeKey][seriesKey]) groupedData[typeKey][seriesKey] = [];
+  groupedData[typeKey][seriesKey].push(event);
+});
+---
+
+<Layout title="演唱会列表 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>演唱会记录</h1>
+      <p>共收录 <span id="live-count">{sortedEvents.length}</span> 场演出</p>
+    </header>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="🔍 搜索演出名称或场馆..." class="search-box" />
+      <select id="type-select" class="filter-select">
+        <option value="all">全部分类</option>
+        <option value="tour">巡演 (Tour)</option>
+        <option value="event">线下活动 (Event)</option>
+        <option value="joint_live">拼盘/联合 (Joint Live)</option>
+        <option value="virtual_live">虚拟演出 (Virtual Live)</option>
+      </select>
+    </div>
+
+    <!-- 分组列表区 -->
+    <div id="events-container" class="content-container">
+      {typeOrder.map(typeKey => {
+        const seriesGroups = groupedData[typeKey];
+        if (!seriesGroups) return null;
+
+        return (
+          <section class="type-group" data-type={typeKey}>
+            <!-- ★ 删除了这里的 h2 分类标题 -->
+            
+            <div class="series-list">
+              {Object.keys(seriesGroups).map(seriesName => (
+                <div class="series-group">
+                  <h3 class="series-title">{seriesName}</h3>
+                  
+                  <div class="table-wrapper">
+                    <table class="live-table">
+                      <thead>
+                        <tr>
+                          <th>日期</th>
+                          <th>演出名称</th>
+                          <th>分类</th>
+                          <th>场馆</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {seriesGroups[seriesName].map(event => {
+                          const searchStr = `${event.data.name} ${event.data.full_name || ''} ${event.data.venue || ''}`.toLowerCase();
+                          const coverImg = event.data.images ? event.data.images : null;
+                          
+                          return (
+                            <tr class="live-row" data-search={searchStr} data-type={event.data.type} onclick={`window.location.href='/lives/events/${event.id}'`}>
+                              <td class="date-cell">{event.displayDate}</td>
+                              <td class="name-cell">
+                                <div class="name-inner">
+                                  {coverImg && <img src={coverImg} alt={event.data.name} class="table-thumb" />}
+                                  <span>{event.data.full_name || event.data.name}</span>
+                                </div>
+                              </td>
+                              <td class="type-cell">
+                                <span class="type-badge">{event.data.type}</span>
+                              </td>
+                              <td class="venue-cell">📍 {event.data.venue || '场地待定'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+    
+    <div id="no-results">没有找到符合条件的演出。</div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    width: fit-content; 
+    min-width: 1000px; 
+    min-height: 800px; 
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  .filter-bar { display: flex; gap: 12px; margin-bottom: 32px; }
+  .search-box { flex: 1; padding: 10px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; }
+  .search-box:focus { border-color: #ff8fab; }
+  .filter-select { padding: 10px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; min-width: 180px; }
+  .filter-select:focus { border-color: #ff8fab; }
+
+  .content-container { display: flex; flex-direction: column; gap: 40px; flex: 1; }
+  .type-group { scroll-margin-top: 20px; }
+  
+  /* ★ 删除了 .type-title 和 .deco-line 相关的样式 */
+
+  .series-list { display: flex; flex-direction: column; gap: 24px; }
+  .series-group { margin-bottom: 8px; }
+  .series-title { 
+    font-size: 16px; color: #ff8fab; font-weight: 600; 
+    margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px;
+  }
+  .series-title::before {
+    content: ''; display: inline-block; width: 4px; height: 14px; 
+    background: #ff8fab; border-radius: 2px;
+  }
+
+  .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--grid-line); }
+  .live-table { width: 100%; border-collapse: collapse; text-align: left; background: #fdfcf7; }
+  .live-table th, .live-table td { padding: 14px 16px; border-bottom: 1px solid var(--grid-line); font-size: 14px; }
+  .live-table th { background: #f5f3f0; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
+  .live-table tr:last-child td { border-bottom: none; }
+  
+  .live-row { cursor: pointer; transition: background 0.2s; }
+  .live-row:hover { background: #fff0f5; }
+  
+  .name-inner { display: flex; align-items: center; gap: 12px; }
+  .table-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex-shrink: 0; }
+
+  .type-cell { width: 140px; }
+  .type-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 12px;
+    font-size: 12px; background: #fce7f3; color: #be185d; font-weight: 500;
+  }
+
+  .date-cell { color: var(--text-muted); white-space: nowrap; width: 110px; }
+  .name-cell { color: var(--text-date); font-weight: 500; line-height: 1.5; min-width: 350px; }
+  .venue-cell { color: var(--text-muted); font-size: 13px; width: 200px; }
+
+  #no-results {
+    display: none; justify-content: center; align-items: center;
+    min-height: 400px; text-align: center; color: var(--text-muted); flex: 1;
+  }
+
+  @media (max-width: 768px) {
+    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; }
+    .filter-bar { flex-direction: column; }
+    .name-cell { min-width: 200px; }
+    .venue-cell { min-width: 150px; }
+    .type-cell { width: auto; }
+    .table-thumb { width: 36px; height: 36px; }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search-input');
+    const typeSelect = document.getElementById('type-select');
+    const rows = Array.from(document.querySelectorAll('.live-row'));
+    const seriesGroups = Array.from(document.querySelectorAll('.series-group'));
+    const noResults = document.getElementById('no-results');
+    const countDisplay = document.getElementById('live-count');
+
+    function filterList() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const typeTerm = typeSelect.value; 
+      let visibleCount = 0;
+
+      rows.forEach(row => {
+        const searchData = row.dataset.search;
+        const rowType = row.dataset.type;
+
+        const matchSearch = searchData.includes(searchTerm);
+        const matchType = (typeTerm === 'all') || (rowType === typeTerm);
+
+        if (matchSearch && matchType) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      seriesGroups.forEach(series => {
+        const visibleRows = series.querySelectorAll('.live-row:not([style*="display: none"])');
+        series.style.display = visibleRows.length > 0 ? '' : 'none';
+      });
+
+      countDisplay.textContent = visibleCount;
+      noResults.style.display = visibleCount === 0 ? 'flex' : 'none';
+    }
+
+    searchInput.addEventListener('input', filterList);
+    typeSelect.addEventListener('change', filterList);
+  });
+</script>

@@ -1,0 +1,108 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allFiles = await getCollection('lovelivedays');
+  
+  // 1. 把所有文件里的 items 拍扁
+  const allDays = allFiles.flatMap(file => file.data.items || []);
+  // 2. 按 id 排序
+  const sortedDays = allDays.sort((a, b) => a.id - b.id);
+
+  // 3. 生成所有路由和上下篇数据
+  return sortedDays.map((day, index) => ({
+    params: { id: String(day.id) },
+    props: { 
+      day: day,
+      prev: index > 0 ? sortedDays[index - 1] : null,
+      next: index < sortedDays.length - 1 ? sortedDays[index + 1] : null
+    },
+  }));
+}
+
+const { day, prev, next } = Astro.props;
+---
+
+<Layout title={`${day.issue} - LoveLive Days`} month={4}>
+  <div class="page" style="max-width: 800px;">
+    
+    <div class="back-nav">
+      <a href="/lovelivedays">← 返回列表</a>
+    </div>
+
+    <article class="article-sheet">
+      <header class="article-header">
+        <h1>{day.issue}</h1>
+      </header>
+
+      <div class="article-image">
+        <img src={day.image} alt={day.issue} />
+      </div>
+
+      <div class="article-content">
+        <!-- 使用 white-space: pre-wrap 保留 YAML 里的换行 -->
+        <p>{day.text}</p>
+      </div>
+    </article>
+
+    <div class="pagination">
+      {prev ? (
+        <a href={`/lovelivedays/${prev.id}`} class="pager prev">
+          <span class="label">上一期</span>
+          <span class="title">{prev.issue}</span>
+        </a>
+      ) : <div class="pager empty"></div>}
+      
+      {next ? (
+        <a href={`/lovelivedays/${next.id}`} class="pager next">
+          <span class="label">下一期</span>
+          <span class="title">{next.issue}</span>
+        </a>
+      ) : <div class="pager empty"></div>}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page { margin: 0 auto; padding: 40px 24px; }
+  .back-nav { margin-bottom: 20px; }
+  .back-nav a { color: #6b7280; text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .back-nav a:hover { color: #374151; }
+
+  .article-sheet {
+    background: var(--paper-bg);
+    border: 1px solid var(--paper-border);
+    border-radius: var(--paper-radius);
+    box-shadow: var(--paper-shadow);
+    padding: 32px;
+  }
+
+  .article-header { text-align: center; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px dashed var(--grid-line); }
+  .article-header h1 { font-size: 24px; color: #374151; margin: 0; font-weight: 600; letter-spacing: 2px; }
+
+  .article-image { margin-bottom: 32px; border-radius: 8px; overflow: hidden; background: #f3f4f6; }
+  .article-image img { width: 100%; display: block; }
+
+  .article-content { font-size: 16px; line-height: 1.8; color: #4b5563; }
+  .article-content p { margin: 0; white-space: pre-wrap; /* 保留 YAML 中的换行 */ }
+
+  /* 分页器 */
+  .pagination { display: flex; justify-content: space-between; margin-top: 32px; gap: 16px; }
+  .pager {
+    flex: 1; display: flex; flex-direction: column; padding: 16px;
+    background: var(--paper-bg); border: 1px solid var(--paper-border); border-radius: 8px;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .pager:hover { background: #f9fafb; }
+  .pager.empty { visibility: hidden; pointer-events: none; border: none; background: transparent; }
+  .pager.next { text-align: right; align-items: flex-end; }
+  .pager .label { font-size: 12px; color: #9ca3af; margin-bottom: 4px; }
+  .pager .title { font-size: 14px; color: #374151; font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .page { padding: 20px 16px; }
+    .article-sheet { padding: 20px; }
+    .pagination { flex-direction: column; }
+  }
+</style>
