@@ -6,31 +6,75 @@ const allComics = await getCollection('comics');
 const comics103 = allComics
   .filter(c => c.data.episode.startsWith('103-'))
   .sort((a, b) => a.data.episode.localeCompare(b.data.episode, undefined, { numeric: true }));
+
+// ★ 1. 提取下拉框所需的所有单话选项
+const episodeOptions = [];
+comics103.forEach(comic => {
+  const epStr = comic.data.episode.replace('103-', '').trim();
+  if (epStr.includes('~')) {
+    const [startStr, endStr] = epStr.split('~').map(s => parseInt(s.trim(), 10));
+    if (!isNaN(startStr) && !isNaN(endStr)) {
+      for (let i = startStr; i <= endStr; i++) {
+        episodeOptions.push(i);
+      }
+    }
+  } else {
+    const num = parseInt(epStr, 10);
+    if (!isNaN(num)) episodeOptions.push(num);
+  }
+});
+const uniqueOptions = [...new Set(episodeOptions)].sort((a, b) => a - b);
 ---
 
 <Layout title="103期四格 - 莲之空笔记">
   <div class="page-container">
     <header class="page-header">
-      <h1>103期四格漫画</h1>
-      <p>共 {comics103.length} 话 | 嵌字翻译由 10组 提供</p>
+      <div class="header-top">
+        <div>
+          <h1>103期四格漫画</h1>
+          <div class="header-tags">
+            <span class="pill-tag">共 {comics103.length} 篇合集</span>
+            <span class="pill-tag">嵌字翻译：10组</span>
+          </div>
+        </div>
+        
+        <!-- ★ 新增：话数定位筛选 -->
+        <div class="filter-group">
+          <select id="episode-select" class="filter-select">
+            <option value="">跳转到特定话数...</option>
+            {uniqueOptions.map(num => (
+              <option value={num}>第 {num} 话</option>
+            ))}
+          </select>
+        </div>
+      </div>
     </header>
     
     <div class="comic-grid">
       {comics103.map(comic => {
         const coverImage = comic.data.images ? comic.data.images[0] : comic.data.image;
         
-        // ★ 核心逻辑：处理合并后的标题
-        // 如果 YAML 里写了 episode: "103-1 ~ 103-20"，就会直接显示。
-        // 如果是单话，比如 "103-21"，就显示单话。
-        let displayTitle = comic.data.episode;
+        // ★ 1. 格式化集数
+        let displayTitle = comic.data.episode.replace('103-', '').trim();
+        const isMerged = displayTitle.includes('~');
+        
+        if (isMerged) {
+          displayTitle = `第 ${displayTitle.replace('~', ' ~ ')} 话`;
+        } else {
+          displayTitle = `第 ${displayTitle} 话`;
+        }
+
+        // ★ 用于定位的 data 属性，方便 JS 匹配
+        const dataEpisode = comic.data.episode.replace('103-', '').trim();
         
         return (
-          <a href={`/comics/${comic.data.episode}`} class="comic-card">
+          <a href={`/comics/${comic.data.episode}`} class="comic-card" data-ep={dataEpisode}>
             <div class="comic-image-wrap">
-              <img src={coverImage} alt={comic.data.episode} loading="lazy" />
+              {/* ★ 2. 合集角标 */}
+              {isMerged && <span class="merged-badge">合集</span>}
+              <img src={coverImage} alt={displayTitle} loading="lazy" />
             </div>
             <div class="comic-info">
-              {/* ★ 把刚才删掉的集数标题加回来了，放在日期上面 */}
               <h3 class="comic-episode">{displayTitle}</h3>
               <span class="comic-date">{comic.data.date}</span>
             </div>
@@ -42,48 +86,195 @@ const comics103 = allComics
 </Layout>
 
 <style is:global>
-  .page-container { max-width: 1200px; margin: 40px auto; padding: 32px; background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); }
-  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-container {
+    max-width: 880px;
+    margin: 40px auto;
+    padding: 24px 32px;
+    background: var(--paper-bg);
+    border-radius: 12px;
+    box-shadow: var(--paper-shadow);
+  }
   
-  /* 保持一行两页的大图模式 */
-  .comic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 24px; }
+  .page-header { margin-bottom: 20px; border-bottom: 2px solid var(--grid-line); padding-bottom: 14px; }
   
-  .comic-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--grid-line); transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  /* ★ 4. 顶部排版优化 */
+  .header-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; }
+  .header-top h1 { margin: 0 0 10px 0; font-size: 24px; color: var(--text-date); }
+  .header-tags { display: flex; gap: 8px; }
+  .pill-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #fdfcf7;
+    border: 1px solid var(--grid-line);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* 筛选框样式 */
+  .filter-select {
+    padding: 8px 36px 8px 16px;
+    border: 1px solid var(--grid-line);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fdfcf7;
+    color: var(--text-date);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    transition: border-color 0.2s;
+  }
+  .filter-select:focus, .filter-select:hover { border-color: #ff8fab; }
+
+  /* ★ 2. 电脑端固定3列，平板2列，手机1列 */
+  .comic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  
+  .comic-card { 
+    text-decoration: none; color: inherit; display: flex; flex-direction: column; 
+    border-radius: 12px; overflow: hidden; background: #fff; 
+    border: 1px solid var(--grid-line); transition: transform 0.2s, box-shadow 0.2s; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04); 
+  }
   .comic-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
   
-  .comic-image-wrap { width: 100%; background: #fff; display: flex; justify-content: center; align-items: center; }
-  .comic-image-wrap img { width: 100%; height: auto; display: block; }
+  /* ★ 3. 图片：宽度100%，高度自适应，绝不裁剪长图 */
+  .comic-image-wrap { 
+    position: relative; 
+    width: 100%; 
+    background: #f5f5f5; 
+    overflow: hidden; 
+  }
+  .comic-image-wrap img { 
+    width: 100%; 
+    height: auto; 
+    object-fit: contain; 
+    display: block; 
+    transition: transform 0.4s ease; 
+  }
+  .comic-card:hover .comic-image-wrap img { 
+    transform: scale(1.03); /* 悬浮放大 */
+  }
+
+  /* 合集角标 */
+  .merged-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(255, 143, 171, 0.95);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(255, 143, 171, 0.4);
+    backdrop-filter: blur(4px);
+  }
   
-  /* 修改底部信息区：变成上下两排，上面标题，下面日期 */
+  /* ★ 2. 信息排版左对齐 */
   .comic-info { 
-    padding: 16px; 
+    padding: 12px 14px; 
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 6px;
     background: #fdfcf7; 
     border-top: 1px solid var(--grid-line);
   }
   
-  /* 集数标题样式 */
   .comic-episode {
     margin: 0;
-    font-size: 18px; 
+    font-size: 16px; 
     font-weight: 600;
     color: var(--text-date);
+    transition: color 0.2s;
   }
+  .comic-card:hover .comic-episode { color: #ff8fab; }
   
-  /* 日期样式 */
   .comic-date { 
-    font-size: 15px; 
+    font-size: 13px; 
     font-weight: 700; 
     color: #ff8fab; 
     letter-spacing: 1px; 
-    font-family: 'Kaisei Decol', sans-serif; 
+    font-family: 'Kaisei Tokumin', sans-serif; 
   }
 
+  /* ★ 5. 定位高亮闪烁动画 */
+  @keyframes highlightFlash {
+    0% { box-shadow: 0 0 0 0 rgba(255, 143, 171, 0.8); border-color: #ff8fab; transform: scale(1); }
+    50% { box-shadow: 0 0 0 10px rgba(255, 143, 171, 0); border-color: #ff8fab; transform: scale(1.02); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 143, 171, 0); border-color: var(--grid-line); transform: scale(1); }
+  }
+  .highlight-target {
+    animation: highlightFlash 1.5s ease-out;
+  }
+
+  /* 平板：2列 */
+  @media (max-width: 768px) {
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .filter-select { width: 100%; }
+    .comic-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  }
+  /* 手机：1列 */
   @media (max-width: 640px) {
-    .comic-grid { grid-template-columns: 1fr; gap: 20px; }
+    .comic-grid { grid-template-columns: 1fr; gap: 16px; }
     .page-container { padding: 16px; margin: 16px; }
   }
 </style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('episode-select');
+    const cards = Array.from(document.querySelectorAll('.comic-card'));
+
+    select.addEventListener('change', (e) => {
+      const targetEp = e.target.value;
+      if (!targetEp) return;
+
+      const targetNum = parseInt(targetEp, 10);
+      let targetCard = null;
+
+      // 遍历所有卡片，找到包含这个话数的卡片
+      for (const card of cards) {
+        const cardEpStr = card.dataset.ep;
+        
+        if (cardEpStr.includes('~')) {
+          const [startStr, endStr] = cardEpStr.split('~').map(s => parseInt(s.trim(), 10));
+          if (targetNum >= startStr && targetNum <= endStr) {
+            targetCard = card;
+            break;
+          }
+        } else {
+          if (parseInt(cardEpStr, 10) === targetNum) {
+            targetCard = card;
+            break;
+          }
+        }
+      }
+
+      // 如果找到了，滚动并高亮
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // 移除之前可能残留的动画类
+        targetCard.classList.remove('highlight-target');
+        // 触发重绘以重新开始动画
+        void targetCard.offsetWidth;
+        // 加上高亮动画类
+        targetCard.classList.add('highlight-target');
+        
+        // 动画结束后清理类名
+        setTimeout(() => {
+          targetCard.classList.remove('highlight-target');
+        }, 1500);
+      }
+      
+      // 定位后重置下拉框（如果需要的话，这里为了体验更好保留选项不重置也行，看个人喜好）
+      // e.target.value = ''; 
+    });
+  });
+</script>

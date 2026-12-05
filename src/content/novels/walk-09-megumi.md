@@ -5,7 +5,7 @@ image: "/novels/walk-09-megumi.webp"
 series: "散步日记 ~Mira-Cra Park!~"
 date: ""
 description: |
-  11月下旬,关于慈补课的时候跑到立川(三巡地点)去这件事.
+  11月下旬,关于慈补课的时候跑到立川(三巡场馆)去这件事.
   瑠璃慈,别扭的慈
 link: "https://www.bilibili.com/opus/1066439718221119523"
 comic_link_1: ""

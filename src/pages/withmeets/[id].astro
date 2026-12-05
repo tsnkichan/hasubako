@@ -55,7 +55,8 @@ if (meet.date) {
         {meet.description && (
           <div class="info-block">
             <span class="label">简介：</span>
-            <span class="value">{meet.description}</span>
+            {/* ★ 新增 pre-wrap 保证换行 */}
+            <span class="value multiline">{meet.description}</span>
           </div>
         )}
 
@@ -99,6 +100,7 @@ if (meet.date) {
           {meet.content && (
             <div class="detail-item">
               <dt>内容：</dt>
+              {/* ★ 原有的 multiline 保持不变 */}
               <dd class="multiline">{meet.content}</dd>
             </div>
           )}
@@ -138,6 +140,8 @@ if (meet.date) {
   .detail-item { display: flex; gap: 8px; }
   .detail-item dt { width: 60px; flex-shrink: 0; color: var(--text-muted); }
   .detail-item dd { margin: 0; flex: 1; color: var(--text-date); }
+  
+  /* ★ 核心修复：保留换行符 */
   .multiline { white-space: pre-wrap; }
 
   /* ★ 底部按钮样式 */

@@ -62,20 +62,19 @@ const sortedStories = allStories.sort((a, b) => {
 </Layout>
 
 <style is:global>
-  .page-container { 
-    width: fit-content;   
-    min-width: 900px;     
+  .page-container {
+    max-width: 880px;
     min-height: 800px;
-    margin: 40px auto; 
-    padding: 32px; 
-    background: var(--paper-bg); 
-    border-radius: 12px; 
-    box-shadow: var(--paper-shadow); 
+    margin: 40px auto;
+    padding: 24px 32px;
+    background: var(--paper-bg);
+    border-radius: 12px;
+    box-shadow: var(--paper-shadow);
     display: flex;
     flex-direction: column;
   }
   
-  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-header { margin-bottom: 20px; border-bottom: 2px solid var(--grid-line); padding-bottom: 14px; }
   .header-top { display: flex; justify-content: space-between; align-items: center; }
   .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
@@ -83,7 +82,7 @@ const sortedStories = allStories.sort((a, b) => {
   .filter-select { padding: 8px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; max-width: 400px; }
   .filter-select:focus { border-color: #ff8fab; }
 
-  .list-container { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .list-container { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
   .list-card {
     display: flex;
@@ -94,7 +93,7 @@ const sortedStories = allStories.sort((a, b) => {
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    height: 200px; /* ★ 修改：高度从 160px 调整为 200px */
+    height: 190px;
   }
 
   .list-card:hover {
@@ -104,26 +103,26 @@ const sortedStories = allStories.sort((a, b) => {
   }
 
   .card-image-wrapper {
-    width: 320px; /* ★ 修改：宽度从 280px 调整为 320px */
+    width: 300px;
     flex-shrink: 0;
     background: #f1f5f9;
     border-right: 1px solid var(--grid-line);
   }
 
-  .card-image { width: 100%; height: 100%; object-fit: cover; }
+  .card-image { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 14px; }
 
-  .card-content { padding: 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-content { padding: 22px 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .card-date { margin: 0 0 8px 0; font-size: 13px; color: var(--text-muted); }
   .card-title { margin: 0 0 12px 0; font-size: 18px; color: var(--text-date); line-height: 1.4; }
   
-  /* ★ 修改：简介限制从 2 行增加到 3 行 */
+  /* 简介限制 3 行 */
   .card-desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
   #no-results { display: none; justify-content: center; align-items: center; min-height: 400px; color: var(--text-muted); flex: 1; }
 
   @media (max-width: 768px) {
-    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .page-container { padding: 16px; margin: 16px; width: 100%; max-width: 880px; min-height: auto; }
     .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
     .filter-select { max-width: 100%; }
     .list-card { flex-direction: column; height: auto; }

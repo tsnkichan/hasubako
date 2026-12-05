@@ -24,19 +24,24 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
   <div class="month-10" id="app">
     <div class="page">
       <div class="cards-container">
-        <div class="cards-header">
-          <h1>卡池图鉴</h1>
-          <p>共收录 <span id="card-count">{allCards.length}</span> 张卡面</p>
-        </div>
+        
+        <!-- ★ 核心修改：将标题和筛选放在同一个 Flex 容器中 -->
+        <div class="header-row">
+          <div class="cards-header">
+            <h1>卡池图鉴</h1>
+            <p>共收录 <span id="card-count">{allCards.length}</span> 张卡面</p>
+          </div>
 
-        <!-- ★ 筛选区 -->
-        <div class="filter-bar">
-          <select id="character-select" class="filter-select">
-            <option value="all">全部角色</option>
-            {allCharacters.map(char => (
-              <option value={char}>{char}</option>
-            ))}
-          </select>
+          <div class="filter-bar">
+            <input type="text" id="search-input" class="search-box" placeholder="🔍 搜索卡面名称..." />
+            
+            <select id="character-select" class="filter-select">
+              <option value="all">全部角色</option>
+              {allCharacters.map(char => (
+                <option value={char}>{char}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div class="cards-grid" id="cards-grid">
@@ -62,21 +67,48 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
         
         <!-- 无结果提示 -->
         <div id="no-results" style="display: none; text-align: center; padding: 40px; color: var(--text-muted);">
-          没有找到该角色的卡面。
+          没有找到符合条件的卡面。
         </div>
       </div>
     </div>
+
+    
   </div>
 
   <style is:global>
     .page { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px; flex: 1; display: flex; flex-direction: column; }
     .cards-container { background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); padding: 32px; }
-    .cards-header { border-bottom: 2px solid #f0f0f0; padding-bottom: 16px; margin-bottom: 24px; }
+    
+    /* ★ 新增：顶部 Flex 容器，让标题和搜索并排 */
+    .header-row { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: flex-end; /* 底部对齐，让搜索框和标题下沿平齐 */
+      border-bottom: 2px solid #f0f0f0; 
+      padding-bottom: 16px; 
+      margin-bottom: 24px;
+      flex-wrap: wrap; /* 手机端自动换行 */
+      gap: 16px;
+    }
+
     .cards-header h1 { margin: 0 0 8px 0; font-size: 28px; }
     .cards-header p { margin: 0; color: var(--text-muted); }
 
-    /* ★ 筛选下拉框样式 */
-    .filter-bar { margin-bottom: 24px; display: flex; justify-content: flex-end; }
+    /* 筛选栏靠右 */
+    .filter-bar { display: flex; gap: 12px; align-items: center; }
+    
+    .search-box {
+      padding: 10px 16px;
+      border: 1px solid var(--grid-line);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fdfcf7;
+      outline: none;
+      min-width: 220px;
+      transition: border-color 0.2s;
+    }
+    .search-box:focus { border-color: #ff8fab; }
+
     .filter-select { 
       padding: 10px 36px 10px 16px; 
       border: 1px solid var(--grid-line); 
@@ -95,13 +127,11 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
     }
     .filter-select:focus, .filter-select:hover { border-color: #ff8fab; }
 
-    /* 卡片网格布局 */
     .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
     
     .card-item { text-decoration: none; color: inherit; display: block; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid #f0f0f0; transition: transform 0.2s, box-shadow 0.2s; }
     .card-item:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
     
-    /* 图片悬停切换效果 */
     .card-image-wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #f9fafb; }
     .card-image-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease; }
     .img-after { opacity: 0; }
@@ -114,31 +144,45 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
     .tag { font-size: 10px; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; color: #6b7280; }
     .date { font-size: 11px; color: var(--text-muted); }
 
+    
+
     @media (max-width: 640px) {
       .page { padding: 16px; }
       .cards-container { padding: 16px; }
       .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-      .filter-bar { justify-content: flex-start; }
+      
+      /* 手机端头部换行，筛选框占满整行 */
+      .header-row { flex-direction: column; align-items: flex-start; }
+      .filter-bar { width: 100%; flex-direction: column; align-items: stretch; }
+      .search-box, .filter-select { width: 100%; }
+      
     }
   </style>
 
-  <!-- ★ 前端筛选逻辑 -->
+  <!-- ★ 前端筛选与回到顶部逻辑 -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('search-input');
       const select = document.getElementById('character-select');
       const grid = document.getElementById('cards-grid');
       const cards = Array.from(grid.querySelectorAll('.card-item'));
       const noResults = document.getElementById('no-results');
       const countDisplay = document.getElementById('card-count');
 
-      select.addEventListener('change', (e) => {
-        const selectedChar = e.target.value;
+      // 核心过滤函数
+      function filterCards() {
+        const selectedChar = select.value;
+        const keyword = searchInput.value.toLowerCase().trim();
         let visibleCount = 0;
 
         cards.forEach(card => {
           const cardChar = card.dataset.character;
-          
-          if (selectedChar === 'all' || cardChar === selectedChar) {
+          const cardText = card.textContent.toLowerCase(); 
+
+          const matchCharacter = (selectedChar === 'all' || cardChar === selectedChar);
+          const matchText = cardText.includes(keyword);
+
+          if (matchCharacter && matchText) {
             card.style.display = '';
             visibleCount++;
           } else {
@@ -146,10 +190,16 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
           }
         });
 
-        // 更新总数和无结果提示
         countDisplay.textContent = visibleCount;
         noResults.style.display = visibleCount === 0 ? 'block' : 'none';
-      });
+      }
+
+      select.addEventListener('change', filterCards);
+      searchInput.addEventListener('input', filterCards);
+
+      
+
+      
     });
   </script>
 </Layout>

@@ -1,0 +1,224 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allSeries = await getCollection('books');
+
+// ★ 按发售时间正序排列（最旧的在前）
+const sortedSeries = allSeries.sort((a, b) => {
+  const dateA = a.data.date ? new Date(a.data.date).getTime() : 0;
+  const dateB = b.data.date ? new Date(b.data.date).getTime() : 0;
+  return dateA - dateB; // ★ 修改这里：A - B 即为正序
+});
+---
+
+<Layout title="books 翻译" month={4}>
+  <div class="page">
+    <header class="header">
+      <h1>books</h1>
+      <p>连载翻译归档</p>
+    </header>
+
+    <div class="list">
+      {sortedSeries.map(series => (
+        <a href={`/books/${series.id}`} class="card">
+          <!-- 左侧图片区域 -->
+          <div class="card-image">
+            {series.data.cover ? (
+              <img 
+                src={series.data.cover} 
+                alt={series.data.title} 
+                loading="lazy" 
+                onerror="this.style.display='none'; this.parentElement.style.background='#f3f4f6';" 
+              />
+            ) : (
+              <div class="cover-fallback">📖</div>
+            )}
+          </div>
+
+          <!-- 右侧文字区域 -->
+          <div class="card-content">
+            <span class="card-badge">{series.data.source || 'books'}</span>
+            <h2>{series.data.title}</h2>
+            {series.data.description && (
+              <p class="excerpt">{series.data.description}</p>
+            )}
+            <div class="card-footer">
+              <span class="date">
+                📅 {series.data.date ? new Date(series.data.date).toLocaleDateString('zh-CN', {
+                  year: 'numeric',
+                  month: 'long',
+                }) : '未知日期'}
+              </span>
+              <span class="more">阅读 →</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* ---------- 头部 ---------- */
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 {
+    font-size: 30px;
+    color: #374151;
+    margin: 0 0 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+  }
+  .header p {
+    color: #9ca3af;
+    font-size: 14px;
+    margin: 0;
+    letter-spacing: 1px;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin: 18px auto 0;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #ff8fab, #ffc4d6);
+  }
+
+  /* ---------- 列表布局 ---------- */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ---------- 横向卡片 ---------- */
+  .card {
+    display: flex;
+    flex-direction: row;
+    background: var(--paper-bg, #fffdf9);
+    border: 1px solid var(--paper-border, #f0e6dd);
+    border-radius: var(--paper-radius, 16px);
+    box-shadow: var(--paper-shadow, 0 2px 12px rgba(180,140,120,0.08));
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    
+    /* ★ 固定整个卡片的高度 */
+    height: 220px; 
+  }
+  .card:hover {
+    transform: translateX(6px);
+    box-shadow: 0 12px 28px rgba(180, 140, 120, 0.18);
+  }
+
+  /* ---------- 左侧封面 ---------- */
+  .card-image {
+    width: 220px; /* 固定左侧宽度 */
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #fff0f3, #ffe9d6);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    /* ★ 配合固定高度，使用 cover 铺满，利用 object-position 保证显示主体 */
+    object-fit: cover; 
+    object-position: center; /* 如有需要可改成 top 或 left 保证不裁脸 */
+    transition: transform 0.4s ease;
+    display: block;
+  }
+  
+  .card:hover .card-image img { transform: scale(1.06); }
+
+  .cover-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    opacity: 0.5;
+  }
+
+  /* ---------- 右侧内容 ---------- */
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 24px; /* 略微收紧上下 padding */
+  }
+  
+  .card-badge {
+    align-self: flex-start;
+    font-size: 11.5px;
+    color: #6b7280;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 6px;
+  }
+
+  .card-content h2 {
+    font-size: 20px;
+    color: #1f2937;
+    margin: 0 0 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  
+  .excerpt {
+    flex: 1;
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0 0 12px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px dashed #f0e6dd;
+  }
+  .date { font-size: 13px; color: #9ca3af; }
+  .more {
+    font-size: 13px;
+    color: #ff8fab;
+    font-weight: 500;
+    transition: transform 0.2s ease;
+  }
+  .card:hover .more { transform: translateX(4px); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 640px) {
+    .page { padding: 24px 16px 40px; }
+    .header { margin-bottom: 28px; }
+    .header h1 { font-size: 24px; }
+    
+    .card { 
+      flex-direction: column;
+      height: auto; /* 手机端解除高度限制 */
+    }
+    .card-image {
+      width: 100%;
+      height: 200px; /* 手机端固定图片高度 */
+    }
+    .card-content { padding: 16px; }
+  }
+</style>

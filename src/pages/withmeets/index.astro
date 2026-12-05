@@ -16,6 +16,33 @@ function getSeason(month) {
 const groupedData = {};
 
 allWithmeets.forEach(item => {
+  const title = item.data.title || '';
+  
+  // ★ 优先判断特殊前缀（With×STATION）
+  if (title.includes('【With×STATION】')) {
+    const groupKey = '【With×STATION】';
+    if (!groupedData[groupKey]) groupedData[groupKey] = [];
+    groupedData[groupKey].push({ ...item, displayDate: item.data.date || '0000-00-00' });
+    return;
+  }
+  
+  // ★ 优先判断特殊前缀（SOUND ONLY）
+  if (title.includes('【SOUND ONLY】')) {
+    const groupKey = '【SOUND ONLY】';
+    if (!groupedData[groupKey]) groupedData[groupKey] = [];
+    groupedData[groupKey].push({ ...item, displayDate: item.data.date || '0000-00-00' });
+    return;
+  }
+
+  // ★ 新增：优先判断特殊前缀（MCP玩MC）
+  if (title.includes('【 MCP玩MC 】') || title.includes('【MCP玩MC】')) {
+    const groupKey = '【 MCP玩MC 】';
+    if (!groupedData[groupKey]) groupedData[groupKey] = [];
+    groupedData[groupKey].push({ ...item, displayDate: item.data.date || '0000-00-00' });
+    return;
+  }
+
+  // 原有的季节逻辑
   let dateStr = '';
   if (item.data.date) {
     dateStr = item.data.date instanceof Date 
@@ -25,7 +52,6 @@ allWithmeets.forEach(item => {
     dateStr = '0000-00-00';
   }
 
-  // 提取年份和月份
   const year = parseInt(dateStr.slice(0, 4), 10);
   const month = parseInt(dateStr.slice(5, 7), 10);
   let season = '未知';
@@ -34,7 +60,7 @@ allWithmeets.forEach(item => {
   if (month >= 1 && month <= 12) {
     season = getSeason(month);
     
-    // ★ 核心逻辑：计算期数 (已知 2023年4月是 103期)
+    // 计算期数 (已知 2023年4月是 103期)
     // 如果是 1~3 月，归属于上一年的期数
     const calcYear = (month >= 1 && month <= 3) ? year - 1 : year;
     const periodNumber = 103 + (calcYear - 2023); 
@@ -42,7 +68,6 @@ allWithmeets.forEach(item => {
     period = `${periodNumber}期`;
   }
 
-  // 最终的分组标题，例如 "103期 Spring"
   const groupKey = `${period} ${season}`;
 
   if (!groupedData[groupKey]) {
@@ -53,13 +78,25 @@ allWithmeets.forEach(item => {
 
 // 3. 对分组进行排序 (按时间正序)
 const sortedGroupKeys = Object.keys(groupedData).sort((a, b) => {
+  // ★ 将特殊分类统一沉底
+  const specialKeys = ['【With×STATION】', '【SOUND ONLY】', '【 MCP玩MC 】'];
+  
+  const aIsSpecial = specialKeys.includes(a);
+  const bIsSpecial = specialKeys.includes(b);
+
+  if (aIsSpecial && !bIsSpecial) return 1;
+  if (!aIsSpecial && bIsSpecial) return -1;
+  if (aIsSpecial && bIsSpecial) {
+    return specialKeys.indexOf(a) - specialKeys.indexOf(b);
+  }
+
   const [periodA, seasonA] = a.split(' ');
   const [periodB, seasonB] = b.split(' ');
   
-  if (periodA !== periodB) return periodA.localeCompare(periodB); // 期数正序
+  if (periodA !== periodB) return periodA.localeCompare(periodB);
   
   const seasonOrder = { 'Spring': 1, 'Summer': 2, 'Autumn': 3, 'Winter': 4 };
-  return seasonOrder[seasonA] - seasonOrder[seasonB]; // 季节正序
+  return seasonOrder[seasonA] - seasonOrder[seasonB];
 });
 
 // 每个组内部按日期正序
@@ -77,40 +114,47 @@ sortedGroupKeys.forEach(key => {
           <p>共收录 <span id="meet-count">{allWithmeets.length}</span> 场直播记录</p>
         </div>
         
-        <!-- ★ 新增：下拉表单筛选（与演唱会界面一致） -->
-        <select id="season-select" class="filter-select">
-          <option value="all">全部季节</option>
-          {sortedGroupKeys.map(key => (
-            <option value={key}>{key}</option>
-          ))}
-        </select>
+        <div class="filter-group">
+          <input type="text" id="search-input" class="search-box" placeholder="🔍 搜索标题或简介..." />
+          <select id="season-select" class="filter-select">
+            <option value="all">全部分类</option>
+            {sortedGroupKeys.map(key => (
+              <option value={key}>{key}</option>
+            ))}
+          </select>
+        </div>
       </div>
     </header>
 
     <div class="group-container" id="meets-container">
       {sortedGroupKeys.map(groupKey => (
         <section class="season-group" id={`group-${groupKey.replace(/\s+/g, '-')}`} data-season={groupKey}>
-          <h2 class="season-title">
-            <span class="deco-line"></span>
-            {groupKey}
-            <span class="deco-line"></span>
-          </h2>
-          
           <div class="list-container">
             {groupedData[groupKey].map(item => (
-              <a href={`/withmeets/${item.id}`} class="meet-card">
+              <a href={`/withmeets/${item.id}`} class={`meet-card ${!item.data.image ? 'no-image' : ''}`}>
+                
                 {item.data.image && (
                   <div class="image-box">
                     <img src={item.data.image} alt={item.data.title} loading="lazy" />
                   </div>
                 )}
+                
                 <div class="info-box">
                   <div class="header-row">
-                    <span class="date">{item.displayDate}</span>
+                    <span class="date">{item.displayDate.slice(0, 10)}</span>
                     {item.data.location && <span class="location">📍 {item.data.location}</span>}
                   </div>
                   <h2 class="title">{item.data.title}</h2>
                   {item.data.description && <p class="desc">{item.data.description}</p>}
+                  
+                  {/* ★ 新增：展示成员列表 */}
+                  {item.data.members && item.data.members.length > 0 && (
+                    <div class="member-row">
+                      <span class="member-label">👥</span>
+                      <span class="member-list">{item.data.members.join('、')}</span>
+                    </div>
+                  )}
+                  
                 </div>
               </a>
             ))}
@@ -119,34 +163,45 @@ sortedGroupKeys.forEach(key => {
       ))}
     </div>
     
-    <!-- 无结果提示 -->
     <div id="no-results">
       没有找到符合条件的直播记录。
     </div>
+
   </div>
 </Layout>
 
 <style is:global>
-  /* ★ 固定尺寸，防止筛选时跳动 */
-  .page-container { 
-    width: fit-content;   
-    min-width: 900px;     
-    min-height: 800px;    
-    margin: 40px auto; 
-    padding: 32px; 
-    background: var(--paper-bg); 
-    border-radius: 12px; 
-    box-shadow: var(--paper-shadow); 
+  .page-container {
+    max-width: 880px;
+    min-height: 800px;
+    margin: 40px auto;
+    padding: 24px 32px;
+    background: var(--paper-bg);
+    border-radius: 12px;
+    box-shadow: var(--paper-shadow);
     display: flex;
     flex-direction: column;
+    position: relative; /* 确保悬浮窗相对于这个容器定位 */
   }
   
-  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
-  .header-top { display: flex; justify-content: space-between; align-items: center; }
+  .page-header { margin-bottom: 20px; border-bottom: 2px solid var(--grid-line); padding-bottom: 14px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
   .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
 
-  /* 下拉框样式 */
+  .filter-group { display: flex; gap: 10px; }
+
+  .search-box {
+    padding: 8px 16px;
+    border: 1px solid var(--grid-line);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background: #fdfcf7;
+    min-width: 200px;
+  }
+  .search-box:focus { border-color: #ff8fab; }
+
   .filter-select { 
     padding: 8px 16px; 
     border: 1px solid var(--grid-line); 
@@ -160,38 +215,42 @@ sortedGroupKeys.forEach(key => {
   }
   .filter-select:focus { border-color: #ff8fab; }
 
-  /* 季节分组 */
-  .group-container { display: flex; flex-direction: column; gap: 48px; flex: 1; }
-  .season-group { scroll-margin-top: 20px; }
-  
-  .season-title { 
-    display: flex; align-items: center; justify-content: center; 
-    font-size: 20px; color: var(--text-date); margin: 0 0 24px 0; 
-    font-family: 'Kaisei Decol', sans-serif;
-  }
-  .deco-line { flex: 1; height: 2px; background: var(--grid-line); margin: 0 20px; border-radius: 2px; }
+  .group-container { display: flex; flex-direction: column; gap: 28px; flex: 1; }
+  .season-group { display: block; scroll-margin-top: 20px; }
 
-  /* 列表容器 */
-  .list-container { display: flex; flex-direction: column; gap: 16px; }
+  .list-container { display: flex; flex-direction: column; gap: 14px; }
 
-  /* 卡片样式 */
   .meet-card {
-    display: flex; flex-direction: row; align-items: stretch; gap: 20px;
+    display: flex; flex-direction: row; align-items: stretch; gap: 18px;
     background: #fff; border: 1px solid var(--grid-line); border-radius: 10px;
-    padding: 16px; text-decoration: none; color: inherit;
+    padding: 14px; text-decoration: none; color: inherit;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   }
   .meet-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); border-color: #ff8fab; }
 
-  .image-box { flex: 0 0 200px; border-radius: 8px; overflow: hidden; background: #f5f5f5; }
+  .meet-card.no-image { display: block; }
+
+  .image-box { flex: 0 0 180px; border-radius: 8px; overflow: hidden; background: #f5f5f5; }
   .image-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .info-box { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .header-row { display: flex; gap: 12px; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
   .title { margin: 0 0 8px 0; font-size: 18px; color: var(--text-date); }
-  .desc { margin: 0; font-size: 14px; color: var(--text-muted); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  
+  .desc { margin: 0 0 10px 0; font-size: 14px; color: var(--text-muted); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* ★ 无结果提示居中 */
+  /* ★ 新增：成员显示样式（纯文本，无边框背景） */
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .member-label { font-size: 12px; }
+  .member-list { font-weight: 500; color: #64748b; }
+
   #no-results {
     display: none;
     justify-content: center;
@@ -204,47 +263,64 @@ sortedGroupKeys.forEach(key => {
   }
 
   @media (max-width: 768px) {
-    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
-    .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
-    .filter-select { width: 100%; }
+    .page-container { padding: 16px; margin: 16px; width: 100%; max-width: 880px; min-height: auto; }
+    .header-top { flex-direction: column; align-items: flex-start; }
+    .filter-group { width: 100%; flex-direction: column; }
+    .search-box, .filter-select { width: 100%; min-width: auto; }
     .meet-card { flex-direction: column; }
     .image-box { flex: auto; aspect-ratio: 16 / 9; }
+    .meet-card.no-image { display: block; }
   }
 </style>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('search-input');
     const seasonSelect = document.getElementById('season-select');
     const seasonGroups = Array.from(document.querySelectorAll('.season-group'));
     const noResults = document.getElementById('no-results');
     const countDisplay = document.getElementById('meet-count');
-    const allCards = Array.from(document.querySelectorAll('.meet-card'));
 
-    function filterSeasons() {
+    const allCards = Array.from(document.querySelectorAll('.meet-card')).map(card => {
+      return {
+        element: card,
+        text: card.textContent.toLowerCase()
+      };
+    });
+
+    function filterMeets() {
+      const keyword = searchInput.value.toLowerCase().trim();
       const selectedSeason = seasonSelect.value;
       let visibleCount = 0;
 
-      seasonGroups.forEach(group => {
+      const groupVisibleCounts = new Map();
+      seasonGroups.forEach(group => groupVisibleCounts.set(group, 0));
+
+      allCards.forEach(cardData => {
+        const isMatchText = cardData.text.includes(keyword);
+        const group = cardData.element.closest('.season-group');
         const groupSeason = group.dataset.season;
-        const cardsInGroup = group.querySelectorAll('.meet-card');
-        
-        if (selectedSeason === 'all' || groupSeason === selectedSeason) {
-          group.style.display = 'flex';
-          visibleCount += cardsInGroup.length;
+        const isMatchSeason = (selectedSeason === 'all' || groupSeason === selectedSeason);
+
+        if (isMatchText && isMatchSeason) {
+          cardData.element.style.display = 'flex';
+          visibleCount++;
+          groupVisibleCounts.set(group, groupVisibleCounts.get(group) + 1);
         } else {
-          group.style.display = 'none';
+          cardData.element.style.display = 'none';
         }
       });
 
+      seasonGroups.forEach(group => {
+        const count = groupVisibleCounts.get(group);
+        group.style.display = count > 0 ? 'block' : 'none';
+      });
+
       countDisplay.textContent = visibleCount;
-      
-      if (visibleCount === 0) {
-        noResults.style.display = 'flex';
-      } else {
-        noResults.style.display = 'none';
-      }
+      noResults.style.display = visibleCount === 0 ? 'flex' : 'none';
     }
 
-    seasonSelect.addEventListener('change', filterSeasons);
+    searchInput.addEventListener('input', filterMeets);
+    seasonSelect.addEventListener('change', filterMeets);
   });
 </script>

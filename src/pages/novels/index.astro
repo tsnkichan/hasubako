@@ -15,7 +15,16 @@ const sortedNovels = allNovels.sort((a, b) => {
   return dateA.localeCompare(dateB);
 });
 
-const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filter(Boolean))].sort();
+// ★ 修改：按发售日期顺序提取系列（去重并按首次出现顺序排列）
+const seriesList = [];
+const seenSeries = new Set();
+sortedNovels.forEach(novel => {
+  const series = novel.data.series;
+  if (series && !seenSeries.has(series)) {
+    seenSeries.add(series);
+    seriesList.push(series);
+  }
+});
 ---
 
 <Layout title="小说 - 莲之空笔记">
@@ -60,23 +69,30 @@ const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filt
     
     <div id="no-results">没有找到符合条件的小说。</div>
   </div>
+
+  <!-- ★ 回到顶部按钮 -->
+  <button id="back-to-top" title="回到顶部" aria-label="回到顶部">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
 </Layout>
 
 <style is:global>
-  .page-container { 
-    width: fit-content;   
-    min-width: 900px;     
+  .page-container {
+    max-width: 880px;
     min-height: 800px;
-    margin: 40px auto; 
-    padding: 32px; 
-    background: var(--paper-bg); 
-    border-radius: 12px; 
-    box-shadow: var(--paper-shadow); 
+    margin: 40px auto;
+    padding: 24px 32px;
+    background: var(--paper-bg);
+    border-radius: 12px;
+    box-shadow: var(--paper-shadow);
     display: flex;
     flex-direction: column;
   }
   
-  .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
+  .page-header { margin-bottom: 20px; border-bottom: 2px solid var(--grid-line); padding-bottom: 14px; }
   .header-top { display: flex; justify-content: space-between; align-items: center; }
   .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
@@ -84,7 +100,7 @@ const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filt
   .filter-select { padding: 8px 16px; border: 1px solid var(--grid-line); border-radius: 8px; font-size: 14px; outline: none; background: #fdfcf7; color: var(--text-date); cursor: pointer; max-width: 400px; }
   .filter-select:focus { border-color: #ff8fab; }
 
-  .list-container { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .list-container { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
   .list-card {
     display: flex;
@@ -95,7 +111,7 @@ const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filt
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    height: 160px;
+    height: 150px;
   }
 
   .list-card:hover {
@@ -105,28 +121,65 @@ const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filt
   }
 
   .card-image-wrapper {
-    width: 280px; 
+    width: 260px; 
     flex-shrink: 0;
     background: #f1f5f9;
     border-right: 1px solid var(--grid-line);
   }
 
-  .card-image { width: 100%; height: 100%; object-fit: cover; }
+  .card-image { width: 100%; height: 100%; object-fit: cover; display: block; }
   .card-image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 14px; }
 
-  .card-content { padding: 20px 24px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-content { padding: 18px 22px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .card-date { margin: 0 0 8px 0; font-size: 13px; color: var(--text-muted); }
-  .card-title { margin: 0 0 12px 0; font-size: 18px; color: var(--text-date); line-height: 1.4; }
+  .card-title { margin: 0 0 10px 0; font-size: 18px; color: var(--text-date); line-height: 1.4; }
   .card-desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   #no-results { display: none; justify-content: center; align-items: center; min-height: 400px; color: var(--text-muted); flex: 1; }
 
+  /* ★ 回到顶部按钮样式 */
+  #back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 44px;
+    height: 44px;
+    background-color: var(--paper-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--grid-line);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+  }
+  
+  #back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  
+  #back-to-top:hover {
+    color: var(--text-date);
+    background-color: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+
   @media (max-width: 768px) {
-    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; min-height: auto; }
+    .page-container { padding: 16px; margin: 16px; width: 100%; max-width: 880px; min-height: auto; }
     .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
     .filter-select { max-width: 100%; }
     .list-card { flex-direction: column; height: auto; }
     .card-image-wrapper { width: 100%; height: 180px; border-right: none; border-bottom: 1px solid var(--grid-line); }
+    
+    #back-to-top { bottom: 20px; right: 20px; width: 40px; height: 40px; }
   }
 </style>
 
@@ -169,11 +222,29 @@ const seriesList = [...new Set(sortedNovels.map(novel => novel.data.series).filt
 
       const newUrl = new URL(window.location);
       if (selectedValue === 'all') {
-        newUrl.searchParams.delete('series'); // 选全部时删掉参数，保持 URL 干净
+        newUrl.searchParams.delete('series'); 
       } else {
         newUrl.searchParams.set('series', selectedValue);
       }
       window.history.replaceState({}, '', newUrl);
+    });
+
+    /* ===== ★ 回到顶部逻辑 ===== */
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    }, { passive: true });
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
     });
   });
 </script>

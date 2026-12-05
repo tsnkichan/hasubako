@@ -1,7 +1,7 @@
 ---
 title: "この瞬間の終わりに"
 release_date: "2026-09-25"
-image: "/novels/garden-01.webp"
+image: "/novels/garden-02.webp"
 series: "Bloom Garden Party"
 date: "2026-03-31"
 description: |

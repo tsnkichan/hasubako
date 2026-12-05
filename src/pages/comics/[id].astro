@@ -16,9 +16,9 @@ const { comic, rawId } = Astro.props;
 const imagesList = comic.images || (comic.image ? [comic.image] : []);
 
 // 汉化组
-let translator = "嵌字翻译由 10组 提供";
-if (comic.episode.includes('104') || comic.episode.includes('105') || comic.episode.includes('extra')) {
-  translator = "嵌字翻译由 luca 提供";
+let translator = "嵌字翻译由 luca 提供";
+if (comic.episode.includes('103') ) {
+  translator = "嵌字翻译由 10组 提供";
 }
 
 // 时光机链接
@@ -108,8 +108,15 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
 </Layout>
 
 <style is:global>
-  .page-container { max-width: 1000px; margin: 40px auto; padding: 32px; background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); }
-  .comic-header { text-align: center; margin-bottom: 24px; }
+  .page-container {
+    max-width: 880px;
+    margin: 40px auto;
+    padding: 24px 32px;
+    background: var(--paper-bg);
+    border-radius: 12px;
+    box-shadow: var(--paper-shadow);
+  }
+  .comic-header { text-align: center; margin-bottom: 20px; }
   .comic-header h1 { margin: 0 0 8px 0; font-size: 24px; }
   .comic-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
   
@@ -130,8 +137,8 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 16px;
-    padding: 12px 20px;
+    margin-top: 14px;
+    padding: 10px 16px;
     background: #fdfcf7;
     border: 1px solid var(--grid-line);
     border-radius: 8px;
@@ -186,7 +193,7 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
 
   .btn-group {
     display: flex;
-    gap: 12px;
+    gap: 10px;
   }
 
   .page-btn {
@@ -204,8 +211,23 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
   .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* 底部操作区 */
-  .action-area { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
-  .back-btn, .time-machine-btn, .next-comic-btn, .disabled-btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; transition: all 0.2s; }
+  .action-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .back-btn, .time-machine-btn, .next-comic-btn, .disabled-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
   .back-btn { background: #f0f0f0; color: #374151; }
   .back-btn:hover { background: #e5e7eb; }
   .time-machine-btn { background: #fff0f5; color: #ff8fab; border: 1px solid #fce7f3; }
@@ -216,7 +238,7 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
 
   @media (max-width: 640px) {
     .page-container { padding: 16px; margin: 16px; }
-    .inner-pagination { flex-direction: column; gap: 16px; }
+    .inner-pagination { flex-direction: column; gap: 14px; }
     .action-area { flex-direction: column; }
     .back-btn, .time-machine-btn, .next-comic-btn, .disabled-btn { width: 100%; text-align: center; }
   }

@@ -1,6 +1,8 @@
 ---
 // src/layouts/BaseLayout.astro
-const { title = "莲之空笔记", month } = Astro.props;
+const { title = "莲之百宝箱", month } = Astro.props;
+// 判断是否为首页（如果是首页则不显示回顶按钮，防止遮挡右下角装饰）
+const isHomePage = Astro.url.pathname === '/';
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -12,11 +14,16 @@ const { title = "莲之空笔记", month } = Astro.props;
 <body class={month ? 'month-' + month : undefined}>
   <nav class="topnav">
     <div class="topnav-inner">
-      <a class="topnav-brand" href="/">莲之空笔记</a>
+      <!-- 品牌标题 -->
+      <a class="topnav-brand" href="/">
+        <span>莲之百宝箱</span>
+        <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;">おもちゃ箱</span>
+      </a>
+      
       <ul class="topnav-links">
         <li><a href="/">首页</a></li>
 
-        <!-- 剧情：主线、小说、With×MEETS -->
+        <!-- 剧情 -->
         <li class="has-dropdown">
           <a href="/stories">剧情 ▾</a>
           <ul class="dropdown">
@@ -26,7 +33,7 @@ const { title = "莲之空笔记", month } = Astro.props;
           </ul>
         </li>
 
-        <!-- 成员：characters 是角色，members 是声优 -->
+        <!-- 成员 -->
         <li class="has-dropdown">
           <a href="/characters">成员 ▾</a>
           <ul class="dropdown">
@@ -35,12 +42,10 @@ const { title = "莲之空笔记", month } = Astro.props;
           </ul>
         </li>
 
-        <!-- 图鉴（卡池） -->
         <li><a href="/cards">图鉴</a></li>
-
         <li><a href="/songs">歌曲</a></li>
 
-        <!-- 演出：演唱会(events)、Fes×LIVE -->
+        <!-- 演出 -->
         <li class="has-dropdown">
           <a href="/lives/events">演出 ▾</a>
           <ul class="dropdown">
@@ -49,7 +54,7 @@ const { title = "莲之空笔记", month } = Astro.props;
           </ul>
         </li>
 
-        <!-- 四格：学前、103期、104期、105期 -->
+        <!-- 四格 -->
         <li class="has-dropdown">
           <a href="/comics">四格 ▾</a>
           <ul class="dropdown">
@@ -60,45 +65,73 @@ const { title = "莲之空笔记", month } = Astro.props;
           </ul>
         </li>
 
-        <!-- 官延：准备莲、杂志、RADIO -->
+        <!-- 官延 -->
         <li class="has-dropdown">
-          <!-- ★ 修改：把 /media 改成实际的准备莲路径，或设为 # 占位 -->
           <a href="/sehasu">官延 ▾</a>
           <ul class="dropdown">
-            <!-- ★ 修改：路径对齐你的实际文件夹 -->
             <li><a href="/sehasu">准备莲</a></li>
-            <li><a href="/lovelivedays">杂志</a></li>
+            <li><a href="/books">杂志</a></li>
             <li><a href="/radios">广播</a></li>
           </ul>
         </li>
 
+        <!-- 传送门 -->
         <li class="has-dropdown">
-          <a href="/links">友链 ▾</a>
+          <a href="#">传送门 ▾</a>
           <ul class="dropdown">
+            <li><a href="/about">关于本站</a></li>
             <li><a href="https://ll-fans.jp/" target="_blank" rel="noopener">LL粉丝站</a></li>
-            <li><a href="https://wikiwiki.jp/llll_wiki/" target="_blank" rel="noopener">LLLL_Wiki</a></li>
+            <li><a href="https://wikiwiki.jp/llll_wiki/" target="_blank" rel="noopener">4L_Wiki</a></li>
             <li><a href="https://zh.moegirl.org.cn/Category:%E8%8E%B2%E4%B9%8B%E7%A9%BA%E5%A5%B3%E5%AD%A6%E9%99%A2%E5%AD%A6%E5%9B%AD%E5%81%B6%E5%83%8F%E4%BF%B1%E4%B9%90%E9%83%A8" target="_blank" rel="noopener">萌娘百科</a></li>
             <li><a href="https://space.bilibili.com/565597249" target="_blank" rel="noopener">No_10字幕组</a></li>
-            <li><a href="https://space.bilibili.com/1763948097" target="_blank" rel="noopener">莲之空喜欢喜欢俱乐部</a></li>
-            <li><a href="https://space.bilibili.com/3690974110812536" target="_blank" rel="noopener">莲之空历史部</a></li>
-            <li><a href="https://space.bilibili.com/432071116/" target="_blank" rel="noopener">Luca琉珈</a></li>
+            <li><a href="https://www.weibo.com/1858195742/Rtnf4AR8C" target="_blank" rel="noopener">圣地巡礼指南</a></li>
           </ul>
         </li>
       </ul>
     </div>
   </nav>
+  
   <slot />
+
+  <!-- ★ 新增：全局回到顶部按钮（仅在非首页显示） -->
+  {!isHomePage && (
+    <button id="back-to-top" title="回到顶部" aria-label="回到顶部">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+  )}
+
   <footer class="site-footer">
     <div class="footer-inner">
-      <p class="footer-note">本站为非官方粉丝资料站，素材版权归 © Project Love Live! 所有。</p>
+      <p class="footer-note">莲之百宝箱 - 非官方粉丝资料站，素材版权归 © Project Love Live! 所有。</p>
     </div>
   </footer>
   
   <style is:global>
+    /* 字体注册 */
     @font-face {
-      font-family: 'Kaisei Decol';
-      src: url('/fonts/KaiseiDecol-Regular.ttf') format('truetype');
+      font-family: 'Kaisei Tokumin';
+      src: url('/fonts/KaiseiTokumin-Regular.ttf') format('truetype');
       font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Kaisei Tokumin';
+      src: url('/fonts/KaiseiTokumin-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Kaisei Tokumin';
+      src: url('/fonts/KaiseiTokumin-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Kaisei Tokumin';
+      src: url('/fonts/KaiseiTokumin-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
       font-display: swap;
     }
     :root { 
@@ -136,12 +169,16 @@ const { title = "莲之空笔记", month } = Astro.props;
       opacity: 0.25;
       pointer-events: none; 
       z-index: -1; 
-      transition: background-color 0.3s ease; 
+      transition: background-color 0.8s ease-in-out; 
     }
     /* 导航栏 */
     .topnav { position: relative; z-index: 30; background: rgba(255, 254, 249, 0.92); border-bottom: 1px solid var(--grid-line); flex-shrink: 0; backdrop-filter: blur(4px); }
     .topnav-inner { max-width: 1100px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; }
-    .topnav-brand { font-size: 16px; font-weight: 500; color: var(--text-date); text-decoration: none; }
+    
+    /* 品牌名支持多段文字 */
+    .topnav-brand { display: flex; align-items: baseline; font-size: 18px; font-weight: 600; color: var(--text-date); text-decoration: none; letter-spacing: 1px; transition: opacity 0.2s; }
+    .topnav-brand:hover { opacity: 0.8; }
+
     .topnav-links { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
     .topnav-links a { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
     .topnav-links a:hover { color: var(--text-date); }
@@ -151,6 +188,7 @@ const { title = "莲之空笔记", month } = Astro.props;
     .topnav-links .dropdown a { display: block; padding: 8px 16px; font-size: 14px; white-space: nowrap; color: var(--text-muted); }
     .topnav-links .dropdown a:hover { background: #f5f3f0; color: var(--text-date); }
     .topnav-links .has-dropdown:hover .dropdown { display: flex; }
+    
     /* 页脚 */
     .site-footer {
       padding: 12px 24px;
@@ -170,7 +208,43 @@ const { title = "莲之空笔记", month } = Astro.props;
       text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff,
                    0 0 6px rgba(255, 255, 255, 0.9);
     }
-       /* 全局定义月份颜色：渐变色逻辑 */
+
+    /* ★ 新增：全局回到顶部按钮样式 */
+    #back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 44px;
+      height: 44px;
+      background-color: var(--paper-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--grid-line);
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+    
+    #back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    #back-to-top:hover {
+      color: var(--text-date);
+      background-color: #fff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    /* 全局定义月份颜色：渐变色逻辑 */
     .month-3 { --season-tint: #fef08a; }
     .month-4 { --season-tint: #fbcfe8; }
     .month-5 { --season-tint: #fef08a; }
@@ -181,16 +255,33 @@ const { title = "莲之空笔记", month } = Astro.props;
     .month-11 { --season-tint: #fb923c; }
     .month-12 { --season-tint: #bfdbfe; }
     .month-1, .month-2 { --season-tint: #bfdbfe; } 
-    body::before {
-      content: '';
-      position: fixed; 
-      inset: 0;
-      background-color: var(--season-tint); 
-      opacity: 0.25;
-      pointer-events: none; 
-      z-index: -1; 
-      transition: background-color 0.8s ease-in-out; 
+
+    @media (max-width: 768px) {
+      #back-to-top { bottom: 20px; right: 20px; width: 40px; height: 40px; }
     }
   </style>
+
+  <!-- ★ 新增：全局回到顶部逻辑 -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const backToTopBtn = document.getElementById('back-to-top');
+      if (!backToTopBtn) return; // 首页没有这个按钮，直接跳过
+
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.classList.add('show');
+        } else {
+          backToTopBtn.classList.remove('show');
+        }
+      }, { passive: true });
+
+      backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
 </body>
 </html>

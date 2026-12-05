@@ -59,10 +59,11 @@ const comicsextra = allComics
 </Layout>
 
 <style is:global>
+  /* ★ 核心：页面最大宽度缩至 880px，两边留白 */
   .page-container { 
-    max-width: 1200px; 
+    max-width: 880px; 
     margin: 40px auto; 
-    padding: 32px; 
+    padding: 24px 32px; 
     background: var(--paper-bg); 
     border-radius: 12px; 
     box-shadow: var(--paper-shadow); 
@@ -86,11 +87,11 @@ const comicsextra = allComics
     margin: 0;
   }
 
-  /* 响应式网格布局 */
+  /* ★ 核心：强制三列布局，缩小间距以适应窄屏 */
   .comic-grid { 
     display: grid; 
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
-    gap: 32px; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 16px; 
   }
 
   /* 卡片容器 */
@@ -103,37 +104,38 @@ const comicsextra = allComics
     overflow: hidden; 
     background: #fff; 
     border: 1px solid var(--grid-line); 
-    transition: transform 0.2s, box-shadow 0.2s; 
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; 
     box-shadow: 0 4px 12px rgba(0,0,0,0.04);
   }
   
   .comic-card:hover { 
     transform: translateY(-4px); 
     box-shadow: 0 8px 24px rgba(0,0,0,0.1); 
+    border-color: #ff8fab;
   }
 
-  /* ★ 顶部信息区 */
+  /* ★ 顶部信息区：收紧内边距，让它在三列下不那么占地方 */
   .comic-header-info {
-    padding: 20px 20px 16px 20px;
+    padding: 12px 12px 10px 12px;
     text-align: center;
     border-bottom: 1px dashed var(--grid-line);
   }
 
   .comic-title {
-    font-size: 18px;
+    font-size: 15px;
     font-weight: 600;
     color: #1f2937;
-    margin: 0 0 8px 0;
+    margin: 0 0 6px 0;
   }
 
   .comic-note {
-    font-size: 13px;
+    font-size: 12px;
     color: #9ca3af;
     margin: 0;
     line-height: 1.5;
   }
 
-  /* ★ 中间图片区：宽度100%，高度自适应，展示完整长图 */
+  /* 中间图片区：宽度100%，高度自适应，展示完整长图，不裁剪 */
   .comic-image-wrap { 
     width: 100%; 
     background: #f9fafb; 
@@ -147,6 +149,11 @@ const comicsextra = allComics
     width: 100%; 
     height: auto; 
     display: block; 
+    transition: transform 0.4s ease;
+  }
+
+  .comic-card:hover .comic-image-wrap img {
+    transform: scale(1.03);
   }
 
   .no-image {
@@ -155,9 +162,9 @@ const comicsextra = allComics
     font-size: 14px;
   }
 
-  /* ★ 底部日期区 */
+  /* 底部日期区 */
   .comic-footer-info { 
-    padding: 16px; 
+    padding: 10px; 
     display: flex;
     justify-content: center; 
     align-items: center;
@@ -166,18 +173,24 @@ const comicsextra = allComics
   }
   
   .comic-date { 
-    font-size: 14px; 
+    font-size: 13px; 
     color: #ff8fab; 
     font-weight: 600;
     letter-spacing: 1px; 
-    font-family: 'Kaisei Decol', monospace; 
+    font-family: 'Kaisei Tokumin', monospace; 
   }
 
-  /* 手机端适配 */
+  /* 平板/窄屏切 2 列 */
+  @media (max-width: 900px) {
+    .page-container { max-width: calc(100% - 32px); }
+    .comic-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* 手机端切 1 列 */
   @media (max-width: 640px) {
     .comic-grid { 
       grid-template-columns: 1fr; 
-      gap: 24px;
+      gap: 20px;
     }
     .page-container { 
       padding: 16px; 

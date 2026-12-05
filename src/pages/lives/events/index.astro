@@ -69,8 +69,6 @@ sortedEvents.forEach(event => {
 
         return (
           <section class="type-group" data-type={typeKey}>
-            <!-- ★ 删除了这里的 h2 分类标题 -->
-            
             <div class="series-list">
               {Object.keys(seriesGroups).map(seriesName => (
                 <div class="series-group">
@@ -78,11 +76,17 @@ sortedEvents.forEach(event => {
                   
                   <div class="table-wrapper">
                     <table class="live-table">
+                      <!-- ★ 控制内部列宽比例 -->
+                      <colgroup>
+                        <col class="col-date" />
+                        <col class="col-name" />
+                        <col class="col-venue" />
+                      </colgroup>
+
                       <thead>
                         <tr>
                           <th>日期</th>
                           <th>演出名称</th>
-                          <th>分类</th>
                           <th>场馆</th>
                         </tr>
                       </thead>
@@ -99,9 +103,6 @@ sortedEvents.forEach(event => {
                                   {coverImg && <img src={coverImg} alt={event.data.name} class="table-thumb" />}
                                   <span>{event.data.full_name || event.data.name}</span>
                                 </div>
-                              </td>
-                              <td class="type-cell">
-                                <span class="type-badge">{event.data.type}</span>
                               </td>
                               <td class="venue-cell">📍 {event.data.venue || '场地待定'}</td>
                             </tr>
@@ -120,20 +121,24 @@ sortedEvents.forEach(event => {
     
     <div id="no-results">没有找到符合条件的演出。</div>
   </div>
+
+
 </Layout>
 
 <style is:global>
+  /* ★ 核心修改：限制最大宽度，两边自动留白 */
   .page-container { 
-    width: fit-content; 
-    min-width: 1000px; 
+    width: calc(100% - 48px); /* 两边各留 24px 的边距 */
+    max-width: 960px;         /* 最大宽度，防止在超宽屏上太宽 */
     min-height: 800px; 
-    margin: 40px auto; 
+    margin: 40px auto;        /* 居中显示 */
     padding: 32px; 
     background: var(--paper-bg); 
     border-radius: 12px; 
     box-shadow: var(--paper-shadow); 
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
   }
   
   .page-header { margin-bottom: 24px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; }
@@ -148,8 +153,6 @@ sortedEvents.forEach(event => {
 
   .content-container { display: flex; flex-direction: column; gap: 40px; flex: 1; }
   .type-group { scroll-margin-top: 20px; }
-  
-  /* ★ 删除了 .type-title 和 .deco-line 相关的样式 */
 
   .series-list { display: flex; flex-direction: column; gap: 24px; }
   .series-group { margin-bottom: 8px; }
@@ -163,7 +166,13 @@ sortedEvents.forEach(event => {
   }
 
   .table-wrapper { overflow-x: auto; border-radius: 8px; border: 1px solid var(--grid-line); }
-  .live-table { width: 100%; border-collapse: collapse; text-align: left; background: #fdfcf7; }
+  
+  /* ★ 表格列宽比例 */
+  .live-table { width: 100%; border-collapse: collapse; text-align: left; background: #fdfcf7; table-layout: fixed; }
+  .live-table col.col-date { width: 15%; }
+  .live-table col.col-name { width: 70%; }
+  .live-table col.col-venue { width: 15%; }
+
   .live-table th, .live-table td { padding: 14px 16px; border-bottom: 1px solid var(--grid-line); font-size: 14px; }
   .live-table th { background: #f5f3f0; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
   .live-table tr:last-child td { border-bottom: none; }
@@ -174,28 +183,22 @@ sortedEvents.forEach(event => {
   .name-inner { display: flex; align-items: center; gap: 12px; }
   .table-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex-shrink: 0; }
 
-  .type-cell { width: 140px; }
-  .type-badge {
-    display: inline-block; padding: 4px 10px; border-radius: 12px;
-    font-size: 12px; background: #fce7f3; color: #be185d; font-weight: 500;
-  }
-
-  .date-cell { color: var(--text-muted); white-space: nowrap; width: 110px; }
-  .name-cell { color: var(--text-date); font-weight: 500; line-height: 1.5; min-width: 350px; }
-  .venue-cell { color: var(--text-muted); font-size: 13px; width: 200px; }
+  .date-cell { color: var(--text-muted); white-space: nowrap; word-break: break-all; }
+  .name-cell { color: var(--text-date); font-weight: 500; line-height: 1.5; }
+  .venue-cell { color: var(--text-muted); font-size: 13px; }
 
   #no-results {
     display: none; justify-content: center; align-items: center;
     min-height: 400px; text-align: center; color: var(--text-muted); flex: 1;
   }
 
+  
+
   @media (max-width: 768px) {
-    .page-container { padding: 16px; margin: 16px; min-width: auto; width: 100%; }
+    .page-container { padding: 16px; margin: 16px auto; width: calc(100% - 32px); }
     .filter-bar { flex-direction: column; }
-    .name-cell { min-width: 200px; }
-    .venue-cell { min-width: 150px; }
-    .type-cell { width: auto; }
     .table-thumb { width: 36px; height: 36px; }
+    /* ★ 移动端微调按钮位置，避免遮挡内容 */
   }
 </style>
 
@@ -239,5 +242,6 @@ sortedEvents.forEach(event => {
 
     searchInput.addEventListener('input', filterList);
     typeSelect.addEventListener('change', filterList);
+    
   });
 </script>

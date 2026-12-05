@@ -37,6 +37,8 @@ const feslivesCollection = defineCollection({
     comment: z.string().nullable().optional(),
     songs: z.array(z.string()).nullable().optional(),
     note: z.string().nullable().optional(),
+    link: z.string().nullable().optional(), 
+
   }).passthrough(),
 });
 
@@ -46,19 +48,25 @@ const charactersCollection = defineCollection({
   schema: z.object({
     name: z.string(),
     en_name: z.string().optional(),
-    nickname: z.union([z.string(), z.array(z.string())]).optional(), 
-    cv: z.string(),
+    nickname: z.string().optional(),
+    color: z.string().optional(), // 角色代表色，如 "#F8B500"
     birthday: z.string(),
     height: z.number().optional(),
+    hometown: z.string().optional(),
     unit: z.string().optional(),
-    color: z.string().optional(),
-    image: z.string().optional(),
-    tags: z.array(z.string()).optional(),
-    profile: z.array(z.object({
-      label: z.string(),
-      value: z.string()
-    })).optional(),
-  })
+    cv: z.string(), // 声优
+    tags: z.array(z.string()).optional(), // 标签数组
+    image: z.string().optional(), // 角色大图
+    symbol: z.string().optional(), // 角色图标
+    sticker: z.string().optional(), // 主页贴纸
+    // ★ 这里定义你的 profile 数组结构
+    profile: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+      })
+    ).optional(),
+  }),
 });
 
 // 3. 声优集合
@@ -67,18 +75,19 @@ const membersCollection = defineCollection({
   schema: z.object({
     name: z.string(),
     en_name: z.string().optional(),
-    agency: z.string().optional(),
+    nickname: z.string().optional(),    agency: z.string().optional(),
     birthday: z.string().optional(),
-    height: z.number().optional(),
     hometown: z.string().optional(),
-    nickname: z.union([z.string(), z.array(z.string())]).optional(),
-    image: z.string().optional(),
-    occupation: z.string().optional(), 
-    character: z.string().optional(),  
-    profile: z.array(z.object({
-      label: z.string(),
-      value: z.string()
-    })).optional(),
+    height: z.number().optional(),
+    character: z.string().optional(),
+    image: z.string(),
+    sticker: z.string().optional(),
+    profile: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+      })
+    ).optional(),
   }),
 });
 
@@ -104,7 +113,7 @@ const cardsCollection = defineCollection({
 
 // 5. 歌曲集合
 const songsCollection = defineCollection({
-  loader: glob({ pattern: '**/*.yaml', base: './src/content/songs' }),
+  loader: glob({ pattern: '**/*.md', base: './src/content/songs' }),
   schema: z.object({
     name: z.string(),
     name_zh: z.string().nullable().optional(), 
@@ -213,16 +222,15 @@ const radiosCollection = defineCollection({
   }).passthrough(),
 });
 
-//11. LoveLive Days 集合
-const lovelivedaysCollection = defineCollection({
-  loader: glob({ pattern: '**/*.yaml', base: './src/content/lovelivedays' }),
+//11. books 集合
+const booksCollection = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/books' }), 
   schema: z.object({
-    items: z.array(z.object({
-      id: z.number(),
-      issue: z.string(),
-      image: z.string(),
-      text: z.string(),
-    }))
+    title: z.string(),
+    description: z.string().optional(),
+    source: z.string().optional(), // ★ 加上这一行
+    date: z.string(), 
+    cover: z.string(), // 列表页展示的封面图
   }),
 });
 
@@ -240,6 +248,7 @@ const sehasuCollection = defineCollection({
     episodes: z.array(z.object({
       title: z.string(),
       date: z.string(),
+      note: z.string().optional(),
       link: z.string(),
     })),
   }),
@@ -257,7 +266,7 @@ export const collections = {
   stories: storiesCollection,
   novels: novelsCollection,
   radios: radiosCollection, // ★ 导出s
-  lovelivedays: lovelivedaysCollection,
+  books: booksCollection,
   sehasu: sehasuCollection,
 
 };

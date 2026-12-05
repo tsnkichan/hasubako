@@ -4,8 +4,34 @@ import { getCollection } from 'astro:content';
 
 const allCharacters = await getCollection('characters');
 
-// 按名字简单排序（或者你可以按入学年度、生日等排序）
-const characters = allCharacters.sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+// ★ 定义小队的自定义排序顺序（如果你想调整先后，改这里的数组即可）
+const unitOrder = [
+  'Cerise Bouquet', 
+  'DOLLCHESTRA', 
+  'みらくらぱーく！',
+  'Edel Note',
+  '其他' // 如果有没有归属小队的角色，会排到最后
+];
+
+// ★ 组合排序逻辑
+const characters = allCharacters.sort((a, b) => {
+  const unitA = a.data.unit || '其他';
+  const unitB = b.data.unit || '其他';
+
+  // 1. 获取小队在预设数组中的索引，如果没找到则排在最后
+  const indexA = unitOrder.indexOf(unitA);
+  const indexB = unitOrder.indexOf(unitB);
+  const orderA = indexA === -1 ? 999 : indexA;
+  const orderB = indexB === -1 ? 999 : indexB;
+
+  // 2. 优先按小队排序
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
+
+  // 3. 如果小队相同，则在小队内部按角色的日文名字排序
+  return a.data.name.localeCompare(b.data.name, 'ja');
+});
 ---
 
 <Layout title="角色图鉴 - 莲之空笔记">
@@ -65,21 +91,28 @@ const characters = allCharacters.sort((a, b) => a.data.name.localeCompare(b.data
     border-color: #ff8fab; 
   }
 
+  /* ★ 关键修改：设置固定高宽比，并内边距防止贴边 */
   .image-box { 
     width: 100%; 
-    aspect-ratio: 4 / 5; 
-    background: #fdfcf7; 
+    aspect-ratio: 3 / 4; /* 调整为更接近立绘的竖屏比例 */
+    background: #f9f9f9; /* 加个极浅的底色衬托 */
     overflow: hidden; 
+    padding: 12px; /* ★ 留出空间，让图片不贴边 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
   }
   
+  /* ★ 关键修改：使用 contain 保证图片绝对完整 */
   .image-box img { 
     width: 100%; 
     height: 100%; 
-    object-fit: cover; 
+    object-fit: contain; /* 强制完整显示，不截断 */
     transition: transform 0.3s; 
   }
   
-  .char-card:hover .image-box img { transform: scale(1.05); }
+  .char-card:hover .image-box img { transform: scale(1.04); } /* 悬浮时稍微放大（因为有了 padding，不会溢出被截断） */
   
   .placeholder-img { 
     display: flex; 

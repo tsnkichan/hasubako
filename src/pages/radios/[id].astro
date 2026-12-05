@@ -82,16 +82,27 @@ const { radioData } = Astro.props;
 </Layout>
 
 <style is:global>
-  .page-container { width: fit-content; min-width: 800px; margin: 40px auto; padding: 0; background: var(--paper-bg); border-radius: 16px; box-shadow: var(--paper-shadow); overflow: hidden; }
+  /* ★ 修改：取消 fit-content 和 min-width，改用 max-width 固定最大宽度并居中 */
+  .page-container { 
+    max-width: 800px; /* 如果想要更窄，可以改成 720px 或 760px */
+    width: 100%;
+    box-sizing: border-box;
+    margin: 40px auto; 
+    padding: 0; 
+    background: var(--paper-bg); 
+    border-radius: 16px; 
+    box-shadow: var(--paper-shadow); 
+    overflow: hidden; 
+  }
   
   .radio-header { padding: 48px 32px 32px; text-align: center; background-size: cover; background-position: center; border-bottom: 1px solid var(--grid-line); position: relative; }
   .badge.status { display: inline-block; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 4px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; margin-bottom: 16px; }
-  .radio-header h1 { margin: 0 0 24px 0; font-size: 28px; color: #1e293b; }
+  .radio-header h1 { margin: 0 0 24px 0; font-size: 26px; color: #1e293b; }
   
   .meta-grid { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
   .meta-card { background: rgba(255, 255, 255, 0.85); border: 1px solid #e2e8f0; padding: 12px 24px; border-radius: 12px; text-align: left; min-width: 140px; backdrop-filter: blur(8px); }
   .meta-label { font-size: 12px; color: #64748b; margin-bottom: 6px; }
-  .meta-value { font-size: 15px; color: #334155; font-family: 'Kaisei Decol', sans-serif; font-weight: 500; }
+  .meta-value { font-size: 15px; color: #334155; font-family: 'Kaisei Tokumin', sans-serif; font-weight: 500; }
 
   .content-wrapper { padding: 32px; }
   .synopsis-box { background: #f8fafc; border-left: 4px solid #60a5fa; padding: 20px; border-radius: 0 8px 8px 0; margin-bottom: 32px; }
@@ -104,17 +115,17 @@ const { radioData } = Astro.props;
   .episode-card { display: flex; align-items: center; padding: 16px; background: #f8fafc; border: 1px solid transparent; border-radius: 8px; transition: all 0.2s; }
   .episode-card:hover { background: #fff0f5; border-color: #fecdd3; transform: translateX(4px); }
   
-  .ep-index { font-family: 'Dancing Script', cursive; font-size: 24px; color: #fda4af; margin-right: 16px; font-weight: bold; width: 40px; }
+  .ep-index { font-family: 'Dancing Script', cursive; font-size: 24px; color: #fda4af; margin-right: 16px; font-weight: bold; width: 40px; flex-shrink: 0; }
   .ep-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .ep-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .ep-title { font-size: 15px; font-weight: 500; color: #334155; }
   .ep-note { font-size: 12px; background: #fef08a; color: #854d0e; padding: 2px 8px; border-radius: 4px; }
   
   .ep-sub { display: flex; align-items: center; gap: 16px; }
-  .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Decol', sans-serif; }
+  .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Tokumin', sans-serif; }
   .ep-guests { font-size: 12px; background: #fff0f5; color: #be123c; padding: 2px 8px; border-radius: 4px; border: 1px solid #fecdd3; }
   
-  .ep-link { font-size: 13px; color: #0284c7; text-decoration: none; background: #e0f2fe; padding: 6px 12px; border-radius: 6px; font-weight: bold; white-space: nowrap; transition: background 0.2s; }
+  .ep-link { font-size: 13px; color: #0284c7; text-decoration: none; background: #e0f2fe; padding: 6px 12px; border-radius: 6px; font-weight: bold; white-space: nowrap; transition: background 0.2s; flex-shrink: 0; }
   .ep-link:hover { background: #bae6fd; }
 
   .action-area { display: flex; justify-content: center; padding-top: 16px; border-top: 1px dashed var(--grid-line); }
@@ -122,11 +133,12 @@ const { radioData } = Astro.props;
   .back-btn:hover { background: #e2e8f0; color: #1e293b; }
 
   @media (max-width: 640px) {
-    .page-container { margin: 16px; min-width: auto; width: 100%; }
+    .page-container { margin: 16px auto; width: calc(100% - 32px); border-radius: 12px; }
     .radio-header { padding: 32px 20px 24px; }
     .radio-header h1 { font-size: 22px; }
     .content-wrapper { padding: 20px; }
     .episode-card { flex-direction: column; align-items: flex-start; gap: 12px; }
     .ep-link { width: 100%; text-align: center; }
+    .ep-index { margin-bottom: 4px; }
   }
 </style>

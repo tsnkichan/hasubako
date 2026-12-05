@@ -3,17 +3,19 @@ import Layout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
 const allMembers = await getCollection('members');
-// 按名字简单排序
+
+// 按名字排序
 const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
 ---
 
-<Layout title="声优列表 - 莲之空笔记">
+<Layout title="声优图鉴 - 莲之空笔记">
   <div class="page-container">
     <header class="page-header">
-      <h1>声优档案</h1>
-      <p>共收录 <span id="member-count">{members.length}</span> 位声优</p>
+      <h1>声优图鉴</h1>
+      <p>共收录 <span id="member-count">{members.length}</span> 名声优</p>
     </header>
 
+    <!-- 声优卡片网格平铺 -->
     <div class="member-grid" id="member-container">
       {members.map(member => (
         <a href={`/members/${member.id}`} class="member-card">
@@ -21,15 +23,14 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
             {member.data.image ? (
               <img src={member.data.image} alt={member.data.name} loading="lazy" />
             ) : (
-              <div class="placeholder-img">暂无头像</div>
+              <div class="placeholder-img">暂无照片</div>
             )}
           </div>
           <div class="info-box">
             <h3 class="member-name">{member.data.name}</h3>
             {member.data.en_name && <p class="en-name">{member.data.en_name}</p>}
             <div class="meta">
-              {member.data.agency && <span class="agency">🏢 {member.data.agency}</span>}
-              {member.data.birthday && <span class="birthday">🎂 {member.data.birthday}</span>}
+              {member.data.agency && <span class="agency-tag">{member.data.agency}</span>}
             </div>
           </div>
         </a>
@@ -39,27 +40,111 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
 </Layout>
 
 <style is:global>
-  .page-container { max-width: 1000px; margin: 40px auto; padding: 32px; background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); }
-  .page-header { margin-bottom: 32px; border-bottom: 2px solid var(--grid-line); padding-bottom: 16px; text-align: center; }
+  .page-container { 
+    max-width: 1000px; 
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 12px; 
+    box-shadow: var(--paper-shadow); 
+  }
+  
+  .page-header { 
+    margin-bottom: 32px; 
+    border-bottom: 2px solid var(--grid-line); 
+    padding-bottom: 16px; 
+    text-align: center; 
+  }
+  
   .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
 
-  .member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  /* ★ 强制固定为 3 列 */
+  .member-grid { 
+    display: grid; 
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 24px; 
+  }
+
+  /* 响应式：平板变为 2 列，手机变为 1 列 */
+  @media (max-width: 850px) {
+    .member-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .member-grid { grid-template-columns: 1fr; }
+  }
 
   .member-card {
-    background: #fff; border: 1px solid var(--grid-line); border-radius: 12px;
-    overflow: hidden; text-decoration: none; color: inherit;
+    background: #fff; 
+    border: 1px solid var(--grid-line); 
+    border-radius: 12px;
+    overflow: hidden; 
+    text-decoration: none; 
+    color: inherit;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    display: flex; 
+    flex-direction: column;
+    height: 100%; /* 确保卡片撑满整个网格单元 */
   }
-  .member-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: #ff8fab; }
+  
+  .member-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08); 
+    border-color: #ff8fab; 
+  }
 
-  .image-box { width: 100%; aspect-ratio: 1 / 1; background: #fdfcf7; overflow: hidden; }
-  .image-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  /* 图片区域：3:4 比例，居中裁剪 */
+  .image-box { 
+    width: 100%; 
+    aspect-ratio: 3 / 4; 
+    background: #f9f9f9; 
+    overflow: hidden; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .image-box img { 
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover; 
+    object-position: center top;
+    transition: transform 0.3s; 
+  }
+  
   .member-card:hover .image-box img { transform: scale(1.05); }
-  .placeholder-img { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 14px; }
+  
+  .placeholder-img { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    height: 100%; 
+    color: var(--text-muted); 
+    font-size: 14px; 
+  }
 
-  .info-box { padding: 16px; text-align: center; }
+  /* 信息区域：自适应撑开 */
+  .info-box { 
+    padding: 16px; 
+    text-align: center; 
+    border-top: 1px solid var(--grid-line); 
+    flex: 1; /* 撑满剩余高度 */
+    display: flex; 
+    flex-direction: column;
+    justify-content: flex-start; /* 让内容居上，而不是居中撑大 */
+  }
+  
   .member-name { margin: 0 0 4px 0; font-size: 18px; color: var(--text-date); }
-  .en-name { margin: 0 0 12px 0; font-size: 12px; color: var(--text-muted); font-family: monospace; }
-  .meta { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .en-name { margin: 0 0 12px 0; font-size: 12px; color: var(--text-muted); font-family: monospace; text-transform: uppercase; }
+  
+  .meta { margin-top: auto; padding-top: 8px; } /* 标签固定在底部 */
+  .agency-tag { 
+    display: inline-block;
+    font-size: 11px; 
+    padding: 2px 8px; 
+    background: #f3f4f6; 
+    color: #6b7280; 
+    border-radius: 10px; 
+    border: 1px solid #e5e7eb;
+  }
 </style>

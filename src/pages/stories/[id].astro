@@ -1,16 +1,17 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const stories = await getCollection('stories');
   return stories.map(story => ({
     params: { id: story.id },
-    props: { storyData: story.data },
+    props: { storyData: story.data, entry: story },
   }));
 }
 
-const { storyData } = Astro.props;
+const { storyData, entry } = Astro.props;
+const { Content } = await render(entry);
 ---
 
 <Layout title={`${storyData.chapter_title} - 主线剧情`}>
@@ -49,7 +50,18 @@ const { storyData } = Astro.props;
         </div>
       )}
 
-      <!-- ★ 修改：返回列表按钮使用 history.back() 保留筛选状态 -->
+      <!-- ★ 核心修改：防剧透折叠面板 -->
+      <details class="spoiler-panel">
+        <summary class="spoiler-header">
+          <span class="spoiler-title">⚠️ 防剧透展开区（点此展开正文内容）</span>
+          <span class="spoiler-icon"></span>
+        </summary>
+        <div class="story-body">
+          <Content />
+        </div>
+      </details>
+
+      <!-- 返回列表按钮 -->
       <div class="action-area">
         <a href="#" onclick="if(history.length > 1) { history.back(); } else { window.location.href='/stories'; }" class="back-btn">← 返回剧情目录</a>
       </div>
@@ -58,15 +70,14 @@ const { storyData } = Astro.props;
 </Layout>
 
 <style is:global>
-  .page-container { 
-    width: fit-content;   
-    min-width: 800px;     
-    margin: 40px auto;    
-    padding: 0; 
-    background: var(--paper-bg); 
-    border-radius: 16px; 
-    box-shadow: var(--paper-shadow); 
-    overflow: hidden; 
+  .page-container {
+    max-width: 880px;
+    margin: 40px auto;
+    padding: 0;
+    background: var(--paper-bg);
+    border-radius: 16px;
+    box-shadow: var(--paper-shadow);
+    overflow: hidden;
   }
 
   .story-header {
@@ -103,14 +114,14 @@ const { storyData } = Astro.props;
     backdrop-filter: blur(4px);
   }
 
-  .content-wrapper { padding: 32px; }
+  .content-wrapper { padding: 28px 32px; }
 
   .synopsis-box {
     background: #f8fafc;
     border-left: 4px solid #ff8fab;
     padding: 20px;
     border-radius: 0 8px 8px 0;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
   .synopsis-box h3 { margin: 0 0 12px 0; font-size: 16px; color: #be123c; }
   .synopsis-box p { margin: 0; font-size: 14px; color: #475569; line-height: 1.7; white-space: pre-wrap; }
@@ -119,19 +130,19 @@ const { storyData } = Astro.props;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 24px;
+    padding: 22px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.02);
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
-  .episodes-area h3 { margin: 0 0 20px 0; font-size: 18px; color: #1e293b; }
+  .episodes-area h3 { margin: 0 0 18px 0; font-size: 18px; color: #1e293b; }
 
-  .episode-list { display: flex; flex-direction: column; gap: 12px; }
+  .episode-list { display: flex; flex-direction: column; gap: 10px; }
 
   .episode-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
+    padding: 14px 18px;
     background: #f8fafc;
     border: 1px solid transparent;
     border-radius: 8px;
@@ -147,7 +158,7 @@ const { storyData } = Astro.props;
 
   .ep-info { display: flex; align-items: center; gap: 16px; }
   .ep-title { font-size: 15px; font-weight: 500; color: #334155; }
-  .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Decol', sans-serif; }
+  .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Tokumin', sans-serif; }
 
   .comic-link-tag {
     font-size: 12px;
@@ -162,12 +173,104 @@ const { storyData } = Astro.props;
   .arrow { color: #cbd5e1; font-weight: bold; transition: color 0.2s; }
   .episode-card:hover .arrow { color: #ff8fab; }
 
+  /* ★ 防剧透面板样式 */
+  .spoiler-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  /* 面板头部的自定义样式 */
+  .spoiler-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    background: #f8fafc;
+    cursor: pointer;
+    list-style: none; /* 隐藏默认的小三角 */
+    user-select: none;
+    transition: background 0.2s;
+  }
+  .spoiler-header:hover {
+    background: #f1f5f9;
+  }
+  /* 隐藏 Chrome/Safari 默认三角 */
+  .spoiler-header::-webkit-details-marker {
+    display: none;
+  }
+
+  .spoiler-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  /* 自定义右侧的 + / - 图标 */
+  .spoiler-icon {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: #e2e8f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  /* 画一根横线（减号） */
+  .spoiler-icon::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    background-color: #64748b;
+    transition: transform 0.3s ease;
+  }
+  /* 画一根竖线（加号） */
+  .spoiler-icon::after {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 10px;
+    background-color: #64748b;
+    transition: transform 0.3s ease;
+  }
+
+  /* 当面板展开时，旋转竖线，变成减号 */
+  .spoiler-panel[open] .spoiler-icon::after {
+    transform: rotate(90deg);
+  }
+  .spoiler-panel[open] .spoiler-icon {
+    background: #fecdd3; /* 展开时图标背景变粉色 */
+  }
+  .spoiler-panel[open] .spoiler-icon::before,
+  .spoiler-panel[open] .spoiler-icon::after {
+    background-color: #be123c;
+  }
+
+  /* 正文排版样式 */
+  .story-body {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #334155;
+    padding: 22px;
+    border-top: 1px dashed #e2e8f0; /* 展开时，头部和正文之间有一条虚线 */
+  }
+  .story-body :global(p) { margin: 0 0 16px; }
+  .story-body :global(p:last-child) { margin-bottom: 0; }
+  .story-body :global(strong) { color: #1e293b; font-weight: 600; }
+  .story-body :global(em) { font-style: italic; color: #64748b; }
+
   .action-area { display: flex; justify-content: center; padding-top: 16px; }
   .back-btn { display: inline-block; padding: 12px 24px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; transition: background 0.2s; font-weight: 500; }
   .back-btn:hover { background: #e2e8f0; color: #1e293b; }
 
   @media (max-width: 640px) {
-    .page-container { margin: 16px; min-width: auto; width: 100%; }
+    .page-container { margin: 16px; width: 100%; max-width: 880px; }
     .story-header { padding: 32px 20px 24px; }
     .story-header h1 { font-size: 24px; }
     .content-wrapper { padding: 20px; }

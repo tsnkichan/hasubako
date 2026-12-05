@@ -1,0 +1,90 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allDays = await getCollection('books');
+  return allDays.map(entry => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, cover, date } = entry.data;
+---
+
+<Layout title={title} month={4}>
+  <div class="page">
+    <div class="hero">
+      {cover && <img class="hero-bg" src={cover} alt="" aria-hidden="true" />}
+      <div class="hero-mask"></div>
+
+      <div class="hero-inner">
+        <a href="/books" class="back-nav">← 返回列表</a>
+        <div class="hero-content">
+          <h1 class="hero-title">{title}</h1>
+          {description && <p class="hero-desc">{description}</p>}
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="body-wrap">
+      <article class="article-sheet">
+        <div class="markdown-body">
+          <Content />
+        </div>
+      </article>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; }
+  .hero { position: relative; margin: 0 -24px; padding: 28px 24px 56px; overflow: hidden; border-radius: 0 0 24px 24px; }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: blur(2px) saturate(1.05); transform: scale(1.05); }
+  .hero-mask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 248, 240, 0.55) 0%, rgba(255, 240, 235, 0.35) 45%, rgba(255, 255, 255, 0.85) 100%); }
+  .hero-inner { position: relative; z-index: 2; }
+  
+  .back-nav { display: inline-flex; align-items: center; gap: 4px; color: #4b5563; text-decoration: none; font-size: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.9); transition: all 0.2s ease; }
+  .back-nav:hover { color: #ff8fab; transform: translateX(-3px); background: rgba(255, 255, 255, 0.95); }
+  
+  .hero-content { margin-top: 28px; }
+  .hero-title { font-size: 34px; font-weight: 700; letter-spacing: 1px; color: #2f3437; margin: 0 0 10px; text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8); }
+  .hero-desc { font-size: 15px; color: #5a6169; margin: 0 0 18px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .meta-pill { font-size: 12.5px; color: #6b7280; padding: 5px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.9); }
+  
+  .body-wrap { margin-top: -28px; position: relative; z-index: 3; }
+  .article-sheet { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 18px; box-shadow: 0 8px 32px rgba(180, 140, 120, 0.15); padding: 36px 32px; }
+  
+  .markdown-body :global(h2) { text-align: center; font-size: 22px; color: #ff8fab; margin: 44px 0 22px; padding-bottom: 10px; border-bottom: 2px solid #fce7f3; }
+  .markdown-body :global(h2:first-child) { margin-top: 0; }
+  .markdown-body :global(h3) { font-size: 18px; color: #374151; border-left: 4px solid #ff8fab; padding-left: 12px; margin: 30px 0 16px; }
+  .markdown-body :global(p) { color: #4b5563; line-height: 1.9; margin: 0 0 16px; }
+  
+  /* ★ 加上了 min-height 和 background，当图片加载失败时显示为一个灰色的漂亮底框 */
+  .markdown-body :global(img) { 
+    max-width: 100%; 
+    height: auto; 
+    min-height: 100px;
+    display: block; 
+    margin: 24px auto; 
+    border-radius: 10px; 
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); 
+    background: #f3f4f6; 
+    color: transparent; /* 隐藏碎图的 alt 文字 */
+  }
+  
+  .markdown-body :global(blockquote) { background: #fdfcf7; border-left: 4px solid #d1d5db; margin: 0 0 16px; padding: 14px 20px; border-radius: 0 10px 10px 0; color: #6b7280; }
+  .markdown-body :global(blockquote p) { margin: 0; }
+
+  @media (max-width: 640px) {
+    .page { padding: 0 16px 40px; }
+    .hero { padding: 20px 16px 48px; margin: 0 -16px; }
+    .hero-title { font-size: 26px; }
+    .article-sheet { padding: 24px 18px; }
+  }
+</style>
