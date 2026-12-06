@@ -255,7 +255,6 @@ const sehasuCollection = defineCollection({
   }),
 });
 
-import { defineCollection, z } from 'astro:content';
 
 const supporting = defineCollection({
   type: 'content',
