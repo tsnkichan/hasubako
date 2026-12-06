@@ -3,11 +3,11 @@ short_name: "准备莲 (水莲联动)"
 start_date: "2026-10-09"
 end_date: ""
 status: "更新中"
-image: "/medias/sehasu-plus.webp"
+image: "/medias/sehasu-aqours.webp"
 description: |
   2026年10月09日起在官方YouTube频道播出，LoveLive!系列 15周年纪念 Aqours×莲之空特别联动！
 episodes:
-  - title: "#1 沼津打扰啦SP！1"
+  - title: "#1 沼津打扰啦SP！(1)"
     date: "2026-10-09"
     link: "https://www.bilibili.com/video/BV1ZWp56aE9M/"
   - title: "#2 沼津打扰啦SP！（2）"

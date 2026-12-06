@@ -250,9 +250,26 @@ const sehasuCollection = defineCollection({
       date: z.string(),
       note: z.string().optional(),
       link: z.string(),
+      members: z.array(z.string()).optional(), 
     })),
   }),
 });
+
+import { defineCollection, z } from 'astro:content';
+
+const supporting = defineCollection({
+  type: 'content',
+  schema: z.object({
+    // 这里定义你的所有配角列表
+    episodes: z.array(z.object({
+      name: z.string(),
+      relationship: z.string().optional(), // 关系
+      image: z.string().optional(),        // 图片
+      description: z.string().optional(),  // 介绍
+    })),
+  }),
+});
+
 
 export const collections = {
   lives: livesCollection,
@@ -268,5 +285,6 @@ export const collections = {
   radios: radiosCollection, // ★ 导出s
   books: booksCollection,
   sehasu: sehasuCollection,
+  supporting,
 
 };

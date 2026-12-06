@@ -1,0 +1,243 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+// 获取 supporting 集合里的数据
+const supportingCollection = await getCollection('supporting');
+
+// 提取出所有 episodes 合并成一个数组
+// （因为我们只有一个 md，所以用 flatMap 直接把 episodes 数组拿出来了）
+const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || []);
+---
+
+<Layout title="配角汇总 - 莲之空笔记">
+  <div class="page-container">
+    <!-- 页头 -->
+    <header class="page-header">
+      <div class="name-line">
+        <h1 class="page-title">配角与关联人物</h1>
+        <span class="title-symbol">✧</span>
+      </div>
+      <p class="page-sub">Supporting Characters · 共 {allEpisodes.length} 名</p>
+    </header>
+
+    <!-- 列表区域 -->
+    {allEpisodes.length === 0 ? (
+      <div class="empty-state">
+        <p>暂无配角记录。</p>
+      </div>
+    ) : (
+      <div class="episode-list">
+        {allEpisodes.map(ep => (
+          <article class="episode-card">
+            <!-- 左侧：图片 -->
+            <div class="ep-image">
+              {ep.image ? (
+                <img src={ep.image} alt={ep.name} loading="lazy" />
+              ) : (
+                <div class="ep-placeholder">暂无图片</div>
+              )}
+            </div>
+
+            <!-- 右侧：介绍 -->
+            <div class="ep-content">
+              <div class="ep-header">
+                <h3 class="ep-name">{ep.name}</h3>
+                {ep.relationship && (
+                  <span class="ep-relation">{ep.relationship}</span>
+                )}
+              </div>
+              <p class="ep-desc">{ep.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+
+    <!-- 底部返回 -->
+    <div class="action-area">
+      <a href="/characters" class="back-btn"><span class="back-arrow">←</span> 返回角色图鉴</a>
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  /* ===== 页面容器 ===== */
+  .page-container {
+    max-width: 900px;
+    width: 100%;
+    margin: 24px auto;
+    padding: 28px;
+    background: var(--paper-bg);
+    border-radius: 20px;
+    box-shadow: var(--paper-shadow);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+  }
+
+  /* ===== 页头 ===== */
+  .page-header {
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+    border-bottom: 2px solid #9ca3af;
+  }
+  .name-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text-date);
+    line-height: 1.2;
+  }
+  .title-symbol {
+    font-size: 20px;
+    color: #9ca3af;
+  }
+  .page-sub {
+    margin: 6px 0 0 2px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ===== 列表容器 ===== */
+  .episode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ===== 单个卡片（左图右文） ===== */
+  .episode-card {
+    display: flex;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .episode-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px);
+    border-color: #d1d5db;
+  }
+
+  /* 左侧图片 */
+  .ep-image {
+    flex: 0 0 160px; /* 固定宽度，跟截图比例差不多 */
+    background: #fafafa;
+    border-right: 1px solid #f2f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ep-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 填满左侧框 */
+    transition: transform 0.3s ease;
+  }
+  .episode-card:hover .ep-image img {
+    transform: scale(1.05);
+  }
+  .ep-placeholder {
+    color: #9ca3af;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* 右侧内容 */
+  .ep-content {
+    flex: 1;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ep-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .ep-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-date);
+  }
+
+  .ep-relation {
+    font-size: 12px;
+    font-weight: 500;
+    color: #4b5563;
+    background: #f3f4f6;
+    padding: 2px 10px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .ep-desc {
+    margin: 0;
+    font-size: 14px;
+    color: #6b7280;
+    line-height: 1.6;
+  }
+
+  /* ===== 空状态 ===== */
+  .empty-state {
+    text-align: center;
+    padding: 48px 0;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* ===== 底部操作 ===== */
+  .action-area { margin-top: 32px; text-align: center; }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    background: #f5f5f5;
+    color: #374151;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 14px;
+    border: 1px solid #e8e8e8;
+    transition: all 0.25s ease;
+  }
+  .back-btn:hover { background: #ececec; transform: translateX(-3px); }
+  .back-arrow { transition: transform 0.25s; }
+  .back-btn:hover .back-arrow { transform: translateX(-3px); }
+
+  /* ===== 响应式（手机端） ===== */
+  @media (max-width: 768px) {
+    .page-container { margin: 16px auto; padding: 20px; border-radius: 14px; }
+    
+    .episode-card {
+      flex-direction: column; /* 手机端改为上下布局 */
+    }
+    .ep-image {
+      flex: none;
+      width: 100%;
+      height: 200px; /* 手机端给个固定高度 */
+      border-right: none;
+      border-bottom: 1px solid #f2f2f2;
+    }
+    .ep-content {
+      padding: 16px;
+    }
+    .ep-name { font-size: 17px; }
+  }
+</style>

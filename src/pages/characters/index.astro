@@ -62,6 +62,14 @@ const characters = allCharacters.sort((a, b) => {
         </a>
       ))}
     </div>
+
+    <!-- ★ 配角页导航（新增） -->
+    <div class="supporting-nav">
+      <a href="/characters/supporting" class="supporting-link">
+        <span class="nav-icon">✧</span>
+        配角汇总
+      </a>
+    </div>
   </div>
 </Layout>
 
@@ -146,4 +154,36 @@ const characters = allCharacters.sort((a, b) => {
     border-radius: 10px; 
     border: 1px solid #e5e7eb;
   }
+
+  /* ★ 配角页导航（新增） */
+  .supporting-nav {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--grid-line);
+    text-align: center;
+  }
+  .supporting-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #4b5563;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: all 0.22s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  }
+  .supporting-link:hover {
+    color: #374151;
+    border-color: #9ca3af;
+    background: #fafafa;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    transform: translateY(-1px);
+  }
+  .nav-icon { color: #9ca3af; font-size: 14px; }
 </style>

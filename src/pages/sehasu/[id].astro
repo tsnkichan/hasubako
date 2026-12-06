@@ -41,9 +41,23 @@ const { program } = Astro.props;
           {program.episodes.map(episode => (
             <li class="episode-item">
               <div class="episode-date">{episode.date}</div>
-              <div class="episode-title">{episode.title}</div>
+              <div class="episode-main">
+                <div class="episode-title">
+                  {episode.title}
+                  {/* 生肉标签 */}
+                  {episode.note?.includes('生肉') && <span class="tag-raw">生肉</span>}
+                </div>
+                {/* 成员列表 */}
+                {episode.members && episode.members.length > 0 && (
+                  <div class="episode-members">
+                    {episode.members.map(member => (
+                      <span class="member-chip">{member}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
               <a href={episode.link} target="_blank" rel="noopener noreferrer" class="episode-link">
-                观看 →
+                观看
               </a>
             </li>
           ))}
@@ -91,12 +105,42 @@ const { program } = Astro.props;
   .episode-item:hover { background: #fff; }
   
   .episode-date { font-size: 13px; color: #9ca3af; font-family: monospace; flex-shrink: 0; width: 90px; }
-  .episode-title { font-size: 15px; color: #374151; flex: 1; font-weight: 500; }
-  .episode-link {
-    font-size: 13px; color: #be185d; text-decoration: none; font-weight: 600;
-    padding: 6px 12px; background: #fce7f3; border-radius: 16px; transition: background 0.2s;
+  .episode-main { flex: 1; min-width: 0; }
+  .episode-title { font-size: 15px; color: #374151; font-weight: 500; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  /* 生肉标签 */
+  .tag-raw {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; line-height: 1;
+    color: #b91c1c; background: #fee2e2;
+    padding: 3px 8px; border-radius: 4px;
+    border: 1px solid #fca5a5;
+    letter-spacing: 0.5px;
   }
-  .episode-link:hover { background: #fbcfe8; }
+
+  /* 成员列表 */
+  .episode-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .member-chip {
+    font-size: 11px; color: #374151;
+    background: #f3f4f6; border: 1px solid #e5e7eb;
+    padding: 2px 8px; border-radius: 12px;
+  }
+
+  /* 极简观看链接（方案一） */
+  .episode-link {
+    font-size: 13px; color: #db2777; text-decoration: none; font-weight: 600;
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+    transition: all 0.2s ease; padding: 4px 8px;
+  }
+  .episode-link::after {
+    content: "→"; transition: transform 0.2s ease;
+  }
+  .episode-link:hover {
+    color: #be185d;
+  }
+  .episode-link:hover::after {
+    transform: translateX(4px);
+  }
 
   @media (max-width: 640px) {
     .page { padding: 20px 16px; }
@@ -104,6 +148,6 @@ const { program } = Astro.props;
     .program-header { flex-direction: column; }
     .program-image { width: 100%; }
     .episode-item { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .episode-link { align-self: flex-start; }
+    .episode-link { align-self: flex-start; margin-left: -8px; } /* 移动端微调负边距，让文字和标题对齐 */
   }
 </style>
