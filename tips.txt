@@ -51,7 +51,8 @@ R卡和DR卡是否有必要去除卡池日期这一项，以此让它从日历�
 准备莲加生肉标签
 unit板块和配角板块
 behind the scenes
-
-图补齐
+给主线加feslive
+增加歌曲的搜索范围，增加两首歌。补齐角色页
+增加卡图详情页的返回按钮（角色名）
 
 圣地巡礼：https://findhasu.duckdns.org/

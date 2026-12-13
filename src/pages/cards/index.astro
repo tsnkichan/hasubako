@@ -20,12 +20,11 @@ allCards.sort((a, b) => {
 const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boolean))];
 ---
 
-<Layout title="卡池图鉴 - 莲之空笔记">
+<Layout title="卡池图鉴 - 莲之百宝箱">
   <div class="month-10" id="app">
     <div class="page">
       <div class="cards-container">
         
-        <!-- ★ 核心修改：将标题和筛选放在同一个 Flex 容器中 -->
         <div class="header-row">
           <div class="cards-header">
             <h1>卡池图鉴</h1>
@@ -48,10 +47,21 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
           {allCards.map(card => (
             <a href={`/cards/${card.id}`} class="card-item" data-character={card.data.character || ''}>
               <div class="card-image-wrap">
-                <img class="img-before" src={card.data.image_before} alt={card.data.name} loading="lazy" />
-                {card.data.image_after && (
-                  <img class="img-after" src={card.data.image_after} alt={card.data.name} loading="lazy" />
-                )}
+                {/* ★ 核心修改：自动把路径里的 /cards/ 替换成 /cards_thumb/ */}
+                    <img 
+  class="img-before" 
+  src={card.data.image_before.replace('/cards/', '/cards_thumb/')} 
+  alt={card.data.name} 
+  loading="lazy" 
+/>
+                        {card.data.image_after && (
+                    <img 
+    class="img-after" 
+    src={card.data.image_after.replace('/cards/', '/cards_thumb/')} 
+    alt={card.data.name} 
+    loading="lazy" 
+  />
+)}
               </div>
               <div class="card-info">
                 <h3 class="card-name">{card.data.name}</h3>
@@ -65,36 +75,31 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
           ))}
         </div>
         
-        <!-- 无结果提示 -->
         <div id="no-results" style="display: none; text-align: center; padding: 40px; color: var(--text-muted);">
           没有找到符合条件的卡面。
         </div>
       </div>
     </div>
-
-    
   </div>
 
   <style is:global>
     .page { width: 100%; max-width: 1200px; margin: 0 auto; padding: 32px 24px; flex: 1; display: flex; flex-direction: column; }
     .cards-container { background: var(--paper-bg); border-radius: 12px; box-shadow: var(--paper-shadow); padding: 32px; }
     
-    /* ★ 新增：顶部 Flex 容器，让标题和搜索并排 */
     .header-row { 
       display: flex; 
       justify-content: space-between; 
-      align-items: flex-end; /* 底部对齐，让搜索框和标题下沿平齐 */
+      align-items: flex-end;
       border-bottom: 2px solid #f0f0f0; 
       padding-bottom: 16px; 
       margin-bottom: 24px;
-      flex-wrap: wrap; /* 手机端自动换行 */
+      flex-wrap: wrap;
       gap: 16px;
     }
 
     .cards-header h1 { margin: 0 0 8px 0; font-size: 28px; }
     .cards-header p { margin: 0; color: var(--text-muted); }
 
-    /* 筛选栏靠右 */
     .filter-bar { display: flex; gap: 12px; align-items: center; }
     
     .search-box {
@@ -144,22 +149,17 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
     .tag { font-size: 10px; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; color: #6b7280; }
     .date { font-size: 11px; color: var(--text-muted); }
 
-    
-
     @media (max-width: 640px) {
       .page { padding: 16px; }
       .cards-container { padding: 16px; }
       .cards-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
       
-      /* 手机端头部换行，筛选框占满整行 */
       .header-row { flex-direction: column; align-items: flex-start; }
       .filter-bar { width: 100%; flex-direction: column; align-items: stretch; }
       .search-box, .filter-select { width: 100%; }
-      
     }
   </style>
 
-  <!-- ★ 前端筛选与回到顶部逻辑 -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const searchInput = document.getElementById('search-input');
@@ -197,9 +197,20 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
       select.addEventListener('change', filterCards);
       searchInput.addEventListener('input', filterCards);
 
+      // ★ 新增：读取 URL 参数 ?character=xxx
+      const urlParams = new URLSearchParams(window.location.search);
+      const charParam = urlParams.get('character');
       
-
-      
+      if (charParam) {
+        // 如果下拉框里有这个角色，就自动选中它
+        const options = Array.from(select.options);
+        const matchedOption = options.find(opt => opt.value === charParam);
+        
+        if (matchedOption) {
+          select.value = charParam;
+          filterCards(); // 执行筛选
+        }
+      }
     });
   </script>
 </Layout>

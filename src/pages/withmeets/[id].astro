@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 
 const { meet } = Astro.props;
 
-// 格式化时间，例如把 2023-05-04T20:30 变成 2023/05/04 20:30
+// 格式化时间
 let displayTime = '';
 if (meet.date) {
   if (meet.date instanceof Date) {
@@ -22,7 +22,7 @@ if (meet.date) {
   }
 }
 
-// ★ 生成带有年月的跳转链接（时光机功能）
+// 生成带有年月的跳转链接（时光机功能）
 let targetMonthLink = "/"; 
 let displayDate = ""; 
 if (meet.date) {
@@ -40,14 +40,17 @@ if (meet.date) {
 <Layout title={`${meet.title} - With×MEET`}>
   <div class="page">
     <article class="meet-sheet">
+      
+      <!-- 标题与时间区域 -->
       <header class="meet-header">
         <h1 class="meet-title">{meet.title}</h1>
-        {displayTime && <p class="meet-time">🕒 {displayTime}</p>}
+        {displayTime && <p class="meet-time">📅 {displayTime.split(' ')[0]}</p>}
       </header>
 
+      <!-- ★ 核心修改：图片放在标题下方，居中，限制大小 -->
       {meet.image && (
-        <div class="hero-image">
-          <img src={meet.image} alt={meet.title} />
+        <div class="hero-image-wrapper">
+          <img src={meet.image} alt={meet.title} class="hero-image" />
         </div>
       )}
 
@@ -55,7 +58,6 @@ if (meet.date) {
         {meet.description && (
           <div class="info-block">
             <span class="label">简介：</span>
-            {/* ★ 新增 pre-wrap 保证换行 */}
             <span class="value multiline">{meet.description}</span>
           </div>
         )}
@@ -100,14 +102,13 @@ if (meet.date) {
           {meet.content && (
             <div class="detail-item">
               <dt>内容：</dt>
-              {/* ★ 原有的 multiline 保持不变 */}
               <dd class="multiline">{meet.content}</dd>
             </div>
           )}
         </dl>
       </div>
 
-      <!-- ★ 底部操作区（增加时光机按钮） -->
+      <!-- 底部操作区 -->
       <div class="action-buttons">
         <a class="back-btn" href="/withmeets">← 返回列表</a>
         <a class="back-btn time-machine-btn" href={targetMonthLink}>
@@ -119,16 +120,69 @@ if (meet.date) {
 </Layout>
 
 <style is:global>
-  .meet-sheet { background: var(--paper-bg); border: 1px solid var(--paper-border); border-radius: var(--paper-radius); box-shadow: var(--paper-shadow); padding: 32px 36px; max-width: 800px; margin: 40px auto; }
+  .meet-sheet { 
+    background: var(--paper-bg); 
+    border: 1px solid var(--paper-border); 
+    border-radius: var(--paper-radius); 
+    box-shadow: var(--paper-shadow); 
+    max-width: 800px; 
+    margin: 40px auto; 
+    overflow: hidden; 
+    display: flex;
+    flex-direction: column;
+  }
   
-  .meet-header { margin-bottom: 24px; border-bottom: 1px solid var(--grid-line); padding-bottom: 16px; }
-  .meet-title { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
-  .meet-time { margin: 0; font-size: 14px; color: var(--text-muted); }
+  /* 标题区域：靠上 */
+  .meet-header { 
+    padding: 32px 36px 20px; 
+    text-align: center;
+    background: #ffffff;
+  }
+  
+  .meet-title { 
+    margin: 0 0 12px 0; 
+    font-size: 26px; 
+    color: #1e293b; 
+    line-height: 1.4;
+  }
+  
+  .meet-time { 
+    margin: 0; 
+    font-size: 14px; 
+    color: #64748b; 
+    display: inline-block;
+    background: #f1f5f9;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
 
-  .hero-image { margin-bottom: 24px; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-  .hero-image img { width: 100%; display: block; }
+  /* ★ 核心修改：小图容器 */
+  .hero-image-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 0 36px 24px; /* 控制与标题和正文的间距 */
+    background: #ffffff;
+  }
 
-  .meet-content { font-size: 15px; line-height: 1.8; color: var(--text-date); }
+  .hero-image {
+    max-width: 480px; /* 控制最大宽度，让图片变小 */
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08); /* 加一点阴影提升质感 */
+    object-fit: cover;
+  }
+
+  /* 正文区域 */
+  .meet-content { 
+    font-size: 15px; 
+    line-height: 1.8; 
+    color: var(--text-date); 
+    padding: 24px 36px 32px; 
+    background: var(--paper-bg);
+    border-top: 1px dashed var(--grid-line); /* 和白色标题区做个分隔 */
+  }
   
   .info-block { margin-bottom: 16px; display: flex; gap: 8px; }
   .info-block .label { color: var(--text-muted); flex-shrink: 0; }
@@ -141,14 +195,13 @@ if (meet.date) {
   .detail-item dt { width: 60px; flex-shrink: 0; color: var(--text-muted); }
   .detail-item dd { margin: 0; flex: 1; color: var(--text-date); }
   
-  /* ★ 核心修复：保留换行符 */
   .multiline { white-space: pre-wrap; }
 
-  /* ★ 底部按钮样式 */
   .action-buttons {
     display: flex;
     gap: 12px;
-    margin-top: 32px;
+    padding: 0 36px 32px;
+    background: var(--paper-bg);
   }
   .back-btn {
     display: inline-block;
@@ -165,7 +218,11 @@ if (meet.date) {
   .time-machine-btn:hover { background: #ffe4e6; color: #f43f5e; }
   
   @media (max-width: 640px) {
-    .action-buttons { flex-direction: column; }
+    .meet-header { padding: 24px 20px 16px; }
+    .meet-title { font-size: 22px; }
+    .hero-image-wrapper { padding: 0 20px 20px; }
+    .meet-content { padding: 20px; }
+    .action-buttons { flex-direction: column; padding: 0 20px 24px; }
     .back-btn { text-align: center; }
   }
 </style>

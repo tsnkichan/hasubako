@@ -16,7 +16,7 @@ allFesLives.forEach(live => {
     let shortName = liveName;
     const match = liveName.match(/(\d+期\d+月度)/);
     if (match) {
-      shortName = match[1] + ' Fes×LIVE'; // ★ 在这里加上后缀
+      shortName = match[1] + ' Fes×LIVE';
     }
 
     live.data.songs.forEach(s => {
@@ -81,7 +81,7 @@ function tagClass(cat, album) {
 }
 ---
 
-<Layout title="歌曲列表 - 莲之空笔记">
+<Layout title="歌曲列表 - 莲之百宝箱">
   <div class="page-container">
     <header class="page-header">
       <h1>歌曲列表</h1>
@@ -89,7 +89,8 @@ function tagClass(cat, album) {
     </header>
 
     <div class="filter-bar">
-      <input type="text" id="search-input" placeholder="🔍 搜索歌名..." class="search-box" />
+      <!-- ★ 修改了 placeholder 提示文字 -->
+      <input type="text" id="search-input" placeholder="🔍 搜索歌名、演唱者、C位..." class="search-box" />
       <select id="category-select" class="filter-select">
         <option value="all">全部分类</option>
         <option value="团曲">团曲</option>
@@ -124,15 +125,21 @@ function tagClass(cat, album) {
               .replace(/[\(（].*?[\)）]/g, '')
               .toLowerCase();
             
-            // 获取对应的 Fes 名称
             const fesNames = fesSongsMap.get(cleanSongName) || [];
             const hasFesLive = fesNames.length > 0;
 
             const zhName = song.data.name_zh ? ` (${song.data.name_zh})` : '';
             const categoryText = song.data.category || (song.data.album === 'cover' ? 'cover' : '');
+            
+            // 提取 C 位数据
+            const centerText = song.data.center || '';
 
             return (
-              <tr data-name={`${song.data.name} ${song.data.name_zh || ''}`.toLowerCase()} data-category={categoryText || song.data.album || ''}>
+              // ★ 修改：把所有需要搜索的字段拼接到 data-search 属性中
+              <tr 
+                data-search={`${song.data.name} ${song.data.name_zh || ''} ${categoryText || ''} ${centerText}`.toLowerCase()} 
+                data-category={categoryText || song.data.album || ''}
+              >
                 <td class="date-cell">{song.data.release_date || '-'}</td>
                 <td class="name-cell">
                   <a href={`/songs/${song.id}`}>{song.data.name}{zhName}</a>
@@ -147,12 +154,8 @@ function tagClass(cat, album) {
                 </td>
                 
                 <td class="status-cell">
-                  {/* ★ 核心修改：把 title 改成动态的 fesNames 拼接 */}
                   {hasFesLive && (
-                    <span 
-                      class="dot dot-fes" 
-                      title={`${fesNames.join('、')}`}>
-                    </span>
+                    <span class="dot dot-fes" title={`${fesNames.join('、')}`}></span>
                   )}
                 </td>
               </tr>
@@ -169,6 +172,7 @@ function tagClass(cat, album) {
 </Layout>
 
 <style is:global>
+  /* （样式部分保持完全不变） */
   .page-container {
     max-width: 880px;
     min-height: 800px;
@@ -256,10 +260,11 @@ function tagClass(cat, album) {
       let visibleCount = 0;
 
       rows.forEach(row => {
-        const name = row.dataset.name;
+        // ★ 修改：从 data-search 属性中读取包含所有字段的字符串
+        const searchContent = row.dataset.search;
         const category = row.dataset.category;
         
-        const matchName = name.includes(searchTerm);
+        const matchName = searchContent.includes(searchTerm);
         const matchCategory = (categoryTerm === 'all') || category.includes(categoryTerm);
 
         if (matchName && matchCategory) {

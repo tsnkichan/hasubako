@@ -1,7 +1,7 @@
 ---
 title: "101期活动记录 在实现梦想的彼岸 中篇"
 release_date: "2026-11-20"
-image: "/novels/102-08.webp"
+image: "/novels/note-07.webp"
 series: "note"
 date: ""
 description: |

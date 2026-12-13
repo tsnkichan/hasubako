@@ -1,61 +1,32 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-
-const rawModules = import.meta.glob('/src/content/characters/*.md', { query: '?raw', import: 'default', eager: true });
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const characters = await getCollection('characters');
   return characters.map(char => ({
     params: { id: char.id },
-    props: { char: char.data, id: char.id },
+    props: { char },
   }));
 }
 
-const { char, id } = Astro.props;
-
-const fileKey = `/src/content/characters/${id}.md`;
-let rawContent = '';
-
-if (rawModules[fileKey]) {
-  const parts = rawModules[fileKey].split('---');
-  if (parts.length >= 3) {
-    rawContent = parts.slice(2).join('---').trim();
-  } else {
-    rawContent = rawModules[fileKey].trim();
-  }
-} else {
-  console.warn(`未找到 Markdown 文件: ${fileKey}`);
-}
-
-function simpleMarkdownToHtml(md) {
-  return md
-    .replace(/### (.*)/g, '<h3>$1</h3>')
-    .replace(/## (.*)/g, '<h2>$1</h2>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/^\- (.*)/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
-    .split('\n\n')
-    .map(p => p.trim().startsWith('<h') || p.trim().startsWith('<ul') ? p : `<p>${p}</p>`)
-    .join('\n');
-}
-
-const htmlContent = simpleMarkdownToHtml(rawContent);
+// ★ 获取当前角色的完整数据（包含内容），以便原生渲染 Markdown
+const { char } = Astro.props;
+const { Content } = await render(char);
 
 const allMembers = await getCollection('members');
-const relatedMember = allMembers.find(m => m.data.character === char.name || m.data.name === char.cv);
+const relatedMember = allMembers.find(m => m.data.character === char.data.name || m.data.name === char.data.cv);
 
-const accent = char.color || '#34d399';
+const accent = char.data.color || '#34d399';
 ---
 
-<Layout title={`${char.name} - 角色图鉴`}>
+<Layout title={`${char.data.name} - 角色图鉴`}>
   <div class="page-container" style={{ '--accent': accent }}>
     <div class="char-detail">
 
       <div class="left-image">
-        {char.image ? (
-          <img src={char.image} alt={char.name} />
+        {char.data.image ? (
+          <img src={char.data.image} alt={char.data.name} />
         ) : (
           <div class="no-img">暂无立绘</div>
         )}
@@ -64,45 +35,45 @@ const accent = char.color || '#34d399';
       <div class="right-info">
         <header class="detail-header">
           <div class="name-line">
-            <h1 class="char-name">{char.name}</h1>
-            {char.symbol && <img src={char.symbol} alt="symbol" class="name-symbol" />}
+            <h1 class="char-name">{char.data.name}</h1>
+            {char.data.symbol && <img src={char.data.symbol} alt="symbol" class="name-symbol" />}
           </div>
-          {char.en_name && <p class="en-name">{char.en_name}</p>}
+          {char.data.en_name && <p class="en-name">{char.data.en_name}</p>}
         </header>
 
         <div class="info-table">
           <div class="table-section">
             <div class="section-title">基本情报</div>
 
-            {char.cv && (
+            {char.data.cv && (
               <div class="table-row">
                 <div class="table-label">声优</div>
                 <div class="table-value">
                   {relatedMember
-                    ? <a href={`/members/${relatedMember.id}`} class="cv-link">{char.cv}</a>
-                    : char.cv}
+                    ? <a href={`/members/${relatedMember.id}`} class="cv-link">{char.data.cv}</a>
+                    : char.data.cv}
                 </div>
               </div>
             )}
-            {char.unit && <div class="table-row"><div class="table-label">所属小队</div><div class="table-value">{char.unit}</div></div>}
-            {char.birthday && <div class="table-row"><div class="table-label">生日</div><div class="table-value">{char.birthday}</div></div>}
-            {char.height && <div class="table-row"><div class="table-label">身高</div><div class="table-value">{char.height} cm</div></div>}
-            {char.color && (
+            {char.data.unit && <div class="table-row"><div class="table-label">所属小队</div><div class="table-value">{char.data.unit}</div></div>}
+            {char.data.birthday && <div class="table-row"><div class="table-label">生日</div><div class="table-value">{char.data.birthday}</div></div>}
+            {char.data.height && <div class="table-row"><div class="table-label">身高</div><div class="table-value">{char.data.height} cm</div></div>}
+            {char.data.color && (
               <div class="table-row">
                 <div class="table-label">代表色</div>
                 <div class="table-value color-cell">
                   <span class="color-dot"></span>
-                  <span class="color-text">{char.color}</span>
+                  <span class="color-text">{char.data.color}</span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        {char.profile && char.profile.length > 0 && (
+        {char.data.profile && char.data.profile.length > 0 && (
           <div class="profile-table">
             <div class="section-title">兴趣爱好</div>
-            {char.profile.map(item => (
+            {char.data.profile.map(item => (
               <div class="profile-row">
                 <span class="profile-label">{item.label}</span>
                 <span class="profile-value">{item.value}</span>
@@ -119,7 +90,8 @@ const accent = char.color || '#34d399';
         <span class="spoiler-icon"></span>
       </summary>
       <div class="bio-content">
-        <div set:html={htmlContent} />
+        {/* ★ 这里直接使用 Content 组件，它会完美解析 Markdown */}
+        <Content />
       </div>
     </details>
 
@@ -145,7 +117,7 @@ const accent = char.color || '#34d399';
   .char-detail {
     display: flex;
     gap: 28px;
-    margin-bottom: 20px; /* ★ 修改：从 32px 缩小到 20px */
+    margin-bottom: 20px;
     align-items: flex-start;
   }
 
@@ -249,8 +221,8 @@ const accent = char.color || '#34d399';
 
   /* ★ 防剧透面板样式 */
   .spoiler-panel {
-    margin-top: 0;      /* ★ 修改：去掉多余的外边距 */
-    padding-top: 16px;  /* ★ 修改：缩小内边距 */
+    margin-top: 0;
+    padding-top: 16px;
     border-top: 1px dashed var(--grid-line, #ddd);
   }
 
@@ -315,6 +287,17 @@ const accent = char.color || '#34d399';
   .bio-content :global(li)::marker { color: var(--accent); }
   .bio-content :global(strong) { color: var(--accent); font-weight: 600; }
   .bio-content :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  /* 新增对引用块（语录）的优化 */
+  .bio-content :global(blockquote) { 
+    margin: 0 0 12px; 
+    padding: 8px 16px; 
+    background: #f9fafb; 
+    border-left: 3px solid #d1d5db; 
+    color: #6b7280; 
+    border-radius: 0 8px 8px 0; 
+    font-style: italic; 
+  }
+  .bio-content :global(blockquote p) { margin: 0; }
 
   .action-area { margin-top: 28px; text-align: center; }
   .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; background: #f5f5f5; color: #374151; text-decoration: none; border-radius: 10px; font-size: 14px; border: 1px solid #e8e8e8; transition: all .25s ease; }
@@ -324,7 +307,7 @@ const accent = char.color || '#34d399';
 
   @media (max-width: 768px) {
     .page-container { margin: 16px auto; padding: 20px; border-radius: 14px; }
-    .char-detail { flex-direction: column; gap: 20px; margin-bottom: 16px; } /* 手机端也改小一点 */
+    .char-detail { flex-direction: column; gap: 20px; margin-bottom: 16px; }
     .left-image { flex: none; width: auto; max-width: 240px; margin: 0 auto; }
     .name-line { justify-content: center; gap: 10px; }
     .name-symbol { width: 24px; height: 24px; }

@@ -5,8 +5,8 @@ status: "放送中"
 hosts: ["菅叶和", "月音瑚奈", "来栖凛"]
 image: "/radios/mira-cra-radio-final.webp"
 description: |
+  在迈向106期之际完成所有想做的事的学园偶像网络广播
   本广播接档自期间限定！莲之空RADIO～去看电影吧！Bloom Garden Party～。
-  主持人为菅叶和（饰演大泽瑠璃乃）、月音瑚奈（饰演藤岛慈）、来栖凛（饰演安养寺姬芽）。
 episodes:
   - title: "【第1FINAL】「努力过了，谢谢」"
     note: "生肉"
@@ -109,12 +109,17 @@ episodes:
     guests: "朝阳花菜"
     link: "https://www.bilibili.com/video/BV1x6y2zqEqD/"
   - title: "【第21FINAL】「拼命地往这边看」"
-    note: "生肉"
+    note: ""
     date: "2026-11-29"
     guests: "汤浅香苗"
-    link: "https://www.bilibili.com/video/BV1e315zcEQx/"
+    link: "https://www.bilibili.com/video/BV1xFChzdEdt/"
   - title: "【第22FINAL】「是瀑布修行就好了」"
-    note: "生肉"
+    note: ""
     date: "2026-12-06"
     guests: "汤浅香苗"
-    link: "https://www.bilibili.com/video/BV1TLCTztEoJ/"
+    link: "https://www.bilibili.com/video/BV1HDCMzpEix/"
+  - title: "【第23FINAL】「只要加上桑说啥都行」"
+    note: "菅叶和缺席"
+    date: "2026-12-06"
+    guests: 
+    link: "https://www.bilibili.com/video/BV1rZCyzWENr/

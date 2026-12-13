@@ -7,7 +7,7 @@ hometown: "东京都"
 height: 151
 agency: "At Production"
 character: "塞拉斯·柳田·莉莉恩费尔特"
-image: "members/Miu.webp"
+image: "/members/Miu.webp"
 sticker: /birthday/miu.webp
 
 profile:

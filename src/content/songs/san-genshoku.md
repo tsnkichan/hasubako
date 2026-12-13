@@ -5,21 +5,17 @@ release_date: '2026-04-15'
 category: 团曲
 album: 十单
 center: 花帆
-create_date: '2026-03-25'
+create_date: '2026-02-12'
 first_live: 105期3月度feslive
 first_live_date: '2025-03-30'
 live_video: https://www.bilibili.com/video/BV1g3XvB7E3S/
-date: '2026-03-25'
+date: '2026-02-12'
 ---
 
 ### 💬 歌曲评论
-
-> “Bloom Garden Party”三部曲的最终章，重逢的11人曲
-
+> “Bloom Garden Party”三部曲的最终章，11人曲
+> TripleFlower大作战中创作的歌，
 > 人生是块画布，“现在、过去、未来”是三原色
-
-> 提起现在、过去、未来，果然就会想起极光花
-
 ### 🎤 歌词
 
 今、過去、未来は いつだってさ 始まりの三原色で

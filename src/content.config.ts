@@ -178,7 +178,14 @@ const storiesCollection = defineCollection({
       link: z.string(),
       comic_link: z.string().optional(),
       date: z.string().optional(),
-    }))
+  
+    })),
+    feslives: z.array(z.object({
+      title: z.string(),    
+      date: z.string().optional(), 
+      location: z.string().optional(), 
+      link: z.string(),        
+    })).optional(),
   }).passthrough(),
 });
 
@@ -256,19 +263,31 @@ const sehasuCollection = defineCollection({
 });
 
 
-const supporting = defineCollection({
-  type: 'content',
+// 13. supporting 集合
+const supportingCollection = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/supporting' }),
   schema: z.object({
-    // 这里定义你的所有配角列表
     episodes: z.array(z.object({
       name: z.string(),
-      relationship: z.string().optional(), // 关系
-      image: z.string().optional(),        // 图片
-      description: z.string().optional(),  // 介绍
+      relationship: z.string().optional(),
+      image: z.string().optional(),
+      description: z.string().optional(),
     })),
   }),
 });
-
+// 在 config.ts 中新增
+const unitsCollection = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/units' }),
+  schema: z.object({
+    name: z.string(),
+    en_name: z.string().optional(),
+    color: z.string().optional(),
+    image: z.string().optional(),
+    symbol: z.string().optional(),
+    members: z.array(z.string()).optional(), // 成员名单
+    description: z.string().optional(),      // 一句话简介
+  }),
+});
 
 export const collections = {
   lives: livesCollection,
@@ -284,6 +303,6 @@ export const collections = {
   radios: radiosCollection, // ★ 导出s
   books: booksCollection,
   sehasu: sehasuCollection,
-  supporting,
-
+  supporting: supportingCollection,
+  units: unitsCollection,
 };

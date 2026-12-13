@@ -27,7 +27,7 @@ sortedNovels.forEach(novel => {
 });
 ---
 
-<Layout title="小说 - 莲之空笔记">
+<Layout title="小说 - 莲之百宝箱">
   <div class="page-container">
     <header class="page-header">
       <div class="header-top">
@@ -57,7 +57,9 @@ sortedNovels.forEach(novel => {
           </div>
           
           <div class="card-content">
-            {novel.data.release_date && <p class="card-date">{novel.data.release_date}</p>}
+            <!-- ★ 修改：这里把 release_date 换成了 series -->
+            {novel.data.series && <p class="card-series">{novel.data.series}</p>}
+            
             <h3 class="card-title">{novel.data.title}</h3>
             {novel.data.description && (
               <p class="card-desc">{novel.data.description}</p>
@@ -111,7 +113,8 @@ sortedNovels.forEach(novel => {
     text-decoration: none;
     color: inherit;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    height: 150px;
+    /* ★ 稍微增加高度，以适配竖版小说封面 */
+    height: 170px; 
   }
 
   .list-card:hover {
@@ -121,17 +124,40 @@ sortedNovels.forEach(novel => {
   }
 
   .card-image-wrapper {
-    width: 260px; 
+    /* ★ 小说封面通常是竖版，宽度调小一点 */
+    width: 140px; 
     flex-shrink: 0;
     background: #f1f5f9;
     border-right: 1px solid var(--grid-line);
+    overflow: hidden;
   }
 
-  .card-image { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card-image { 
+    width: 100%; 
+    height: 100%; 
+    /* 保持填满，不露出底色 */
+    object-fit: cover; 
+    object-position: center top; /* 优先显示头部（脸） */
+    display: block; 
+  }
+  
   .card-image-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; color: #94a3b8; font-size: 14px; }
 
-  .card-content { padding: 18px 22px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-  .card-date { margin: 0 0 8px 0; font-size: 13px; color: var(--text-muted); }
+  .card-content { padding: 16px 22px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  
+  /* ★ 新增：系列标签的样式 */
+  .card-series { 
+    margin: 0 0 8px 0; 
+    font-size: 12px; 
+    color: #6b7280; 
+    background: #f3f4f6; 
+    padding: 2px 8px; 
+    border-radius: 4px; 
+    display: inline-block; 
+    align-self: flex-start;
+    font-weight: 500;
+  }
+
   .card-title { margin: 0 0 10px 0; font-size: 18px; color: var(--text-date); line-height: 1.4; }
   .card-desc { margin: 0; font-size: 14px; color: #475569; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -176,8 +202,17 @@ sortedNovels.forEach(novel => {
     .page-container { padding: 16px; margin: 16px; width: 100%; max-width: 880px; min-height: auto; }
     .header-top { flex-direction: column; align-items: flex-start; gap: 16px; }
     .filter-select { max-width: 100%; }
-    .list-card { flex-direction: column; height: auto; }
-    .card-image-wrapper { width: 100%; height: 180px; border-right: none; border-bottom: 1px solid var(--grid-line); }
+    
+    .list-card { flex-direction: row; height: 140px; } /* 手机端也保持左右结构 */
+    
+    .card-image-wrapper { 
+      width: 110px; /* 手机端图片更窄 */
+      border-right: 1px solid var(--grid-line); 
+      border-bottom: none; 
+    }
+    .card-content { padding: 12px 14px; }
+    .card-title { font-size: 16px; }
+    .card-desc { -webkit-line-clamp: 2; font-size: 13px; }
     
     #back-to-top { bottom: 20px; right: 20px; width: 40px; height: 40px; }
   }

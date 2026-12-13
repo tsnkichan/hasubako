@@ -105,7 +105,7 @@ sortedGroupKeys.forEach(key => {
 });
 ---
 
-<Layout title="With×MEET 记录 - 莲之空笔记">
+<Layout title="With×MEET 记录 - 莲之百宝箱">
   <div class="page-container">
     <header class="page-header">
       <div class="header-top">
@@ -135,7 +135,7 @@ sortedGroupKeys.forEach(key => {
                 
                 {item.data.image && (
                   <div class="image-box">
-                    <img src={item.data.image} alt={item.data.title} loading="lazy" />
+                  <img src={item.data.image.replace('/wxms/', '/wxms-thumb/')} alt={item.data.title} loading="lazy" />
                   </div>
                 )}
                 

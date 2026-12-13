@@ -52,80 +52,104 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
 ---
 
 <Layout title={`${comic.episode} - 四格详情`}>
-  <div class="page-container">
-    <div class="comic-header">
-      <h1>{comic.episode}</h1>
-      <p>{comic.date} | {translator} {comic.note ? `| ${comic.note}` : ''}</p>
-    </div>
-    
-    <!-- 图片查看器 -->
-    <div class="image-viewer">
-      {imagesList.map((imgUrl, index) => (
-        <img 
-          src={imgUrl} 
-          alt={`${comic.episode} - 第${index + 1}张`} 
-          class={`comic-page ${index === 0 ? 'active' : ''}`}
-          data-index={index}
-        />
-      ))}
-    </div>
-
-    <!-- 内部翻页控制 -->
-    {imagesList.length > 1 && (
-      <div class="inner-pagination">
-        
-        <!-- ★ 新增：页码输入跳转区 -->
-        <div class="page-jump">
-          <input type="number" id="page-input" value="1" min="1" max={imagesList.length} />
-          <span class="total-pages">/ {imagesList.length}</span>
-          <button id="jump-btn" class="jump-btn">跳转</button>
-        </div>
-
-        <div class="btn-group">
-          <button id="prev-btn" class="page-btn" disabled>上一张</button>
-          <button id="next-btn" class="page-btn">下一张</button>
-        </div>
-      </div>
-    )}
-    
-    <!-- 底部操作区 -->
-    <div class="action-area">
-      <a href={backLink} class="back-btn">← 返回列表</a>
+  <!-- ★ 限制页面宽度，居中显示 -->
+  <div class="page-wrapper">
+    <div class="page-container">
       
-      <a href={targetMonthLink} class="time-machine-btn">
-        🗓️ 回到 {comic.date ? comic.date.slice(0, 7) : '首页'}
-      </a>
+      <div class="comic-header">
+        <h1>{comic.episode}</h1>
+        <p>{comic.date} | {translator} {comic.note ? `| ${comic.note}` : ''}</p>
+      </div>
+      
+      <!-- 图片查看器 -->
+      <div class="image-viewer">
+        {imagesList.map((imgUrl, index) => (
+          <img 
+            src={imgUrl} 
+            alt={`${comic.episode} - 第${index + 1}张`} 
+            class={`comic-page ${index === 0 ? 'active' : ''}`}
+            data-index={index}
+          />
+        ))}
+      </div>
 
-      {nextComic ? (
-        <a href={`/comics/${nextComic.data.episode}`} class="next-comic-btn">
-          下一话：{nextComic.data.episode} →
-        </a>
-      ) : (
-        <span class="disabled-btn">已经是最后一话啦</span>
+      <!-- 内部翻页控制 -->
+      {imagesList.length > 1 && (
+        <div class="inner-pagination">
+          <div class="page-jump">
+            <input type="number" id="page-input" value="1" min="1" max={imagesList.length} />
+            <span class="total-pages">/ {imagesList.length}</span>
+            <button id="jump-btn" class="jump-btn">跳转</button>
+          </div>
+
+          <div class="btn-group">
+            <button id="prev-btn" class="page-btn" disabled>上一张</button>
+            <button id="next-btn" class="page-btn">下一张</button>
+          </div>
+        </div>
       )}
+      
+      <!-- 底部操作区 -->
+      <div class="action-area">
+        <a href={backLink} class="back-btn">← 返回列表</a>
+        
+        <a href={targetMonthLink} class="time-machine-btn">
+          🗓️ 回到 {comic.date ? comic.date.slice(0, 7) : '首页'}
+        </a>
+
+        {nextComic ? (
+          <a href={`/comics/${nextComic.data.episode}`} class="next-comic-btn">
+            下一话：{nextComic.data.episode} →
+          </a>
+        ) : (
+          <span class="disabled-btn">已经是最后一话啦</span>
+        )}
+      </div>
+
     </div>
   </div>
 </Layout>
 
 <style is:global>
-  .page-container {
-    max-width: 880px;
-    margin: 40px auto;
-    padding: 24px 32px;
-    background: var(--paper-bg);
-    border-radius: 12px;
-    box-shadow: var(--paper-shadow);
+  /* ★ 外层容器，控制整体居中 */
+  .page-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    box-sizing: border-box;
   }
-  .comic-header { text-align: center; margin-bottom: 20px; }
-  .comic-header h1 { margin: 0 0 8px 0; font-size: 24px; }
+
+  /* ★ 限制卡片宽度，让图片不再过大 */
+  .page-container {
+    max-width: 720px; /* 最佳的漫画阅读宽度 */
+    width: 100%;
+    background: var(--paper-bg);
+    border-radius: 16px;
+    box-shadow: var(--paper-shadow);
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .comic-header { text-align: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px dashed var(--grid-line); }
+  .comic-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .comic-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
   
-  .image-viewer { width: 100%; border-radius: 8px; overflow: hidden; background: #fff; }
+  /* 图片展示区，加一点内边距让画面不至于太顶 */
+  .image-viewer { 
+    width: 100%; 
+    border-radius: 12px; 
+    overflow: hidden; 
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  }
   
   .comic-page { 
     display: none; 
     width: 100%; 
     height: auto; 
+    margin: 0 auto;
   }
   
   .comic-page.active { 
@@ -137,41 +161,39 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 14px;
-    padding: 10px 16px;
-    background: #fdfcf7;
-    border: 1px solid var(--grid-line);
-    border-radius: 8px;
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
   }
   
-  /* ★ 新增：页码输入框样式 */
   .page-jump {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
+    font-size: 15px;
     color: var(--text-muted);
   }
 
   .page-jump input {
-    width: 60px;
+    width: 56px;
     padding: 6px 8px;
-    border: 1px solid var(--grid-line);
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
-    font-family: monospace;
-    font-size: 16px;
+    font-family: ui-monospace, monospace;
+    font-size: 15px;
     text-align: center;
     outline: none;
     background: #fff;
     color: var(--text-date);
+    transition: border-color 0.2s;
   }
 
   .page-jump input:focus {
     border-color: #ff8fab;
-    box-shadow: 0 0 0 2px #ffe4e6;
   }
 
-  /* 隐藏 input type="number" 的上下小箭头 */
   .page-jump input::-webkit-outer-spin-button,
   .page-jump input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -186,6 +208,7 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
+    font-weight: 500;
     transition: background 0.2s;
   }
 
@@ -199,15 +222,16 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
   .page-btn {
     padding: 8px 16px;
     background: #fff;
-    border: 1px solid var(--grid-line);
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
+    font-weight: 500;
     color: var(--text-date);
     transition: all 0.2s;
   }
   
-  .page-btn:hover:not(:disabled) { background: #f5f3f0; }
+  .page-btn:hover:not(:disabled) { background: #f1f5f9; }
   .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* 底部操作区 */
@@ -217,8 +241,11 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--grid-line);
   }
+  
   .back-btn, .time-machine-btn, .next-comic-btn, .disabled-btn {
     display: inline-block;
     padding: 10px 20px;
@@ -228,16 +255,22 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
     text-decoration: none;
     transition: all 0.2s;
   }
-  .back-btn { background: #f0f0f0; color: #374151; }
-  .back-btn:hover { background: #e5e7eb; }
+  
+  .back-btn { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+  .back-btn:hover { background: #e2e8f0; }
+  
   .time-machine-btn { background: #fff0f5; color: #ff8fab; border: 1px solid #fce7f3; }
   .time-machine-btn:hover { background: #ffe4e6; color: #f43f5e; }
+  
   .next-comic-btn { background: #ecfdf5; color: #059669; border: 1px solid #d1fae5; font-weight: 600; }
   .next-comic-btn:hover { background: #d1fae5; }
+
   .disabled-btn { background: #f9fafb; color: #d1d5db; border: 1px solid #e5e7eb; cursor: not-allowed; }
 
+  /* 手机端调整 */
   @media (max-width: 640px) {
-    .page-container { padding: 16px; margin: 16px; }
+    .page-wrapper { padding: 12px 8px; }
+    .page-container { padding: 16px; border-radius: 12px; }
     .inner-pagination { flex-direction: column; gap: 14px; }
     .action-area { flex-direction: column; }
     .back-btn, .time-machine-btn, .next-comic-btn, .disabled-btn { width: 100%; text-align: center; }
@@ -277,7 +310,12 @@ if (currentIndex !== -1 && currentIndex < sameSeriesComics.length - 1) {
         nextBtn.disabled = currentIndex === pages.length - 1;
       }
       
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // 翻页时平滑回到顶部，不要跳到网页最顶上，而是回到漫画顶部
+      const viewer = document.querySelector('.image-viewer');
+      if (viewer) {
+        const y = viewer.getBoundingClientRect().top + window.scrollY - 20; // 留 20px 间距
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
     }
 
     // 监听跳转按钮

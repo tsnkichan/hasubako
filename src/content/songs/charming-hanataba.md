@@ -1,6 +1,6 @@
 ---
-name: 赠你迷人的花束!
-name_zh: ""
+name: チャーミングな花束を！
+name_zh: "赠你迷人的花束!"
 release_date: '2025-12-24'
 category: 团曲
 album: 八单

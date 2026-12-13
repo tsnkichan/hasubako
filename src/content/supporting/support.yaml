@@ -1,0 +1,88 @@
+episodes:
+  # ===== 莲之空女学院相关 =====
+  - name: "大贺美沙知"
+    relationship: "学园偶像俱乐部前部长，前学生会长"
+    image: "/characters/sachi.webp"
+    description: |-
+      101期生，原学园偶像俱乐部部长，也是理事长的孙女。
+      高一时起受学园偶像俱乐部学姐们的照顾，决心守护学园偶像俱乐部。代表色是三叶草绿。
+      为守护学生的自由，将学园偶像俱乐部托付给慈、缀理、梢三人后退部竞选学生会长，暗中继续守护俱乐部。
+      活动期间创作了《ツバサ・ラ・リベルテ》，《繋いだ今日の僕たちより》等歌曲，
+      103期莲华祭后从莲之空毕业，毕业前为学校搭建了第二音乐堂八重咲舞台，大学学习舞台创造科。
+
+  - name: "琉亚娜"
+    relationship: "学园偶像俱乐部前成员"
+    image: "/characters/ruya.webp"
+    description: |-
+      99期生，DOLLCHESTRA原成员。混血，从巴黎转学而来.
+      擅长跳舞，令人憧憬，让人费心，富有魅力，又爱哭。是个总让人无法放着不管的人。将梦想托付于沙知。
+      对一年级的沙知非常照顾，与沙知创作了《明日の空の僕たちへ》并一起参加了lovelive。
+
+  - name: "奈沙"
+    relationship: "学园偶像俱乐部前成员"
+    description: |-
+      99期生，Cerise Bouquet原成员。对一年级的沙知非常照顾。
+
+  - name: "美美香"
+    relationship: "学园偶像俱乐部前成员"
+    description: |-
+      99期生，MiraCra-Park原成员。对一年级的沙知非常照顾。
+
+  - name: "日野下双叶"
+    relationship: "花帆的妹妹"
+    image: "/characters/futaba.webp"
+    description: "花帆的双胞胎妹妹之一（姐姐），性格比较沉稳。"
+
+  - name: "日野下实里"
+    relationship: "花帆的妹妹"
+    image: "/characters/misato.webp"
+    description: "花帆的双胞胎妹妹之一（妹妹），性格活泼，非常崇拜花帆，总是元气满满。"
+
+  - name: "村野司"
+    relationship: "沙耶香的姐姐"
+    image: "/characters/murano.webp"
+    description: "沙耶香的憧憬，曾是花式滑冰选手，因伤退役后转战冰上舞蹈。经常照顾妹妹，性格温柔，但偶尔也会展现出严厉的一面。"
+
+  - name: "百生吟子的奶奶"
+    relationship: ""
+    image: "/characters/grandma_gin.webp"
+    description: "学园偶像俱乐部前身“乐艺部”的成员，对吟子有着深远的影响。"
+
+  - name: "惠那、琵琶子、椎名"
+    relationship: "花帆的同班同学"
+    description: "103期生，花帆的同班同学，合唱团成员，经常一起上课和聊天，名字对应ABC。"
+
+  - name: "安养寺姬芽的姐姐"
+    relationship: ""
+    description: "把姬芽抚养长大，给姬芽买电脑。"
+
+  - name: "藤岛慈的母亲"
+    relationship: ""
+    description: "慈的母亲，因送慈进入莲之空被慈叫做“魔女”，性格与慈似乎有相似之处。"
+
+  # ===== 其他相关人物 =====
+  - name: "怜华姐"
+    relationship: "近江町市场工作者"
+    description: "在近江町市场工作，性格爽朗。学园偶像俱乐部的成员经常在她的店里打工当作特训。"
+
+  - name: "雪佳"
+    relationship: "小铃的幼驯染"
+    description: "教小铃“挑战”的人，梦想成为电影导演，小铃为了鼓励她拍了一部电影。"
+
+  - name: "立科海莉"
+    relationship: "塞拉斯在瑞河的后辈"
+    description: "塞拉斯在瑞河女学园的后辈，非常崇拜塞拉斯，第8话为了协助重建瑞河，向Edel Note求助。"
+
+  - name: "大道广实"
+    relationship: "DOLLCHESTRA 的粉丝"
+    image: "/characters/hiromi.webp"
+    description: "小铃的粉丝，在小铃的帮助下登上舞台。后来在准备 BGP 的活动中也提供了协助。"
+
+  - name: "泉的前辈"
+    relationship: "泉在剧团时的搭档"
+    description: "身患痼疾，是泉退出剧团并产生心理阴影的原因。对泉来说是非常重要的人。"
+
+  - name: "襟川つぐみ"
+    relationship: "晴里高中的学园偶像"
+    description: "因在前一年的 LoveLive!大赛中败给莲之空，十分不满花帆将连接之力用来帮助塞拉斯实现梦想的行为，为BGP的举办提供协助。"
+

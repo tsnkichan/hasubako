@@ -12,6 +12,7 @@ export async function getStaticPaths() {
 
 const { storyData, entry } = Astro.props;
 const { Content } = await render(entry);
+
 ---
 
 <Layout title={`${storyData.chapter_title} - 主线剧情`}>
@@ -50,7 +51,28 @@ const { Content } = await render(entry);
         </div>
       )}
 
-      <!-- ★ 核心修改：防剧透折叠面板 -->
+      <!-- ★ 新增：关联演唱会列表 -->
+      {storyData.feslives && storyData.feslives.length > 0 && (
+        <div class="feslive-area">
+          <h3>🎵 关联演唱会</h3>
+          <div class="feslive-list">
+            {storyData.feslives.map(fes => (
+              <a href={fes.link} class="feslive-card" target={fes.link.startsWith('http') ? '_blank' : '_self'}>
+                <div class="fes-info">
+                  <span class="fes-title">{fes.title}</span>
+                  <div class="fes-meta">
+                    {fes.date && <span class="fes-date">📅 {fes.date}</span>}
+                    {fes.location && <span class="fes-location">📍 {fes.location}</span>}
+                  </div>
+                </div>
+                <span class="arrow">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- 防剧透折叠面板 -->
       <details class="spoiler-panel">
         <summary class="spoiler-header">
           <span class="spoiler-title">⚠️ 防剧透展开区（点此展开正文内容）</span>
@@ -61,9 +83,13 @@ const { Content } = await render(entry);
         </div>
       </details>
 
-      <!-- 返回列表按钮 -->
+      <!-- ★ 底部操作按钮（原返回目录 + 新增返回首页日历） -->
       <div class="action-area">
         <a href="#" onclick="if(history.length > 1) { history.back(); } else { window.location.href='/stories'; }" class="back-btn">← 返回剧情目录</a>
+        
+        {storyData.date && (
+          <a href={`/#date=${String(storyData.date).slice(0, 7)}`} class="back-btn">← 返回首页日历</a>
+        )}
       </div>
     </div>
   </div>
@@ -126,7 +152,8 @@ const { Content } = await render(entry);
   .synopsis-box h3 { margin: 0 0 12px 0; font-size: 16px; color: #be123c; }
   .synopsis-box p { margin: 0; font-size: 14px; color: #475569; line-height: 1.7; white-space: pre-wrap; }
 
-  .episodes-area {
+  /* ===== 通用列表容器 ===== */
+  .episodes-area, .feslive-area {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
@@ -134,11 +161,12 @@ const { Content } = await render(entry);
     box-shadow: 0 4px 20px rgba(0,0,0,0.02);
     margin-bottom: 28px;
   }
-  .episodes-area h3 { margin: 0 0 18px 0; font-size: 18px; color: #1e293b; }
+  .episodes-area h3, .feslive-area h3 { margin: 0 0 18px 0; font-size: 18px; color: #1e293b; }
 
-  .episode-list { display: flex; flex-direction: column; gap: 10px; }
+  .episode-list, .feslive-list { display: flex; flex-direction: column; gap: 10px; }
 
-  .episode-card {
+  /* ===== 卡片通用样式 ===== */
+  .episode-card, .feslive-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -150,15 +178,19 @@ const { Content } = await render(entry);
     transition: all 0.2s;
   }
 
-  .episode-card:hover {
+  .episode-card:hover, .feslive-card:hover {
     background: #fff0f5;
     border-color: #fecdd3;
     transform: translateX(4px);
   }
 
+  /* 内容排版 */
   .ep-info { display: flex; align-items: center; gap: 16px; }
-  .ep-title { font-size: 15px; font-weight: 500; color: #334155; }
+  .ep-title, .fes-title { font-size: 15px; font-weight: 500; color: #334155; }
   .ep-date { font-size: 13px; color: #94a3b8; font-family: 'Kaisei Tokumin', sans-serif; }
+
+  .fes-info { display: flex; flex-direction: column; gap: 6px; }
+  .fes-meta { display: flex; gap: 12px; font-size: 13px; color: #64748b; }
 
   .comic-link-tag {
     font-size: 12px;
@@ -171,7 +203,7 @@ const { Content } = await render(entry);
   }
 
   .arrow { color: #cbd5e1; font-weight: bold; transition: color 0.2s; }
-  .episode-card:hover .arrow { color: #ff8fab; }
+  .episode-card:hover .arrow, .feslive-card:hover .arrow { color: #ff8fab; }
 
   /* ★ 防剧透面板样式 */
   .spoiler-panel {
@@ -183,7 +215,6 @@ const { Content } = await render(entry);
     transition: all 0.3s ease;
   }
 
-  /* 面板头部的自定义样式 */
   .spoiler-header {
     display: flex;
     align-items: center;
@@ -191,25 +222,15 @@ const { Content } = await render(entry);
     padding: 16px 22px;
     background: #f8fafc;
     cursor: pointer;
-    list-style: none; /* 隐藏默认的小三角 */
+    list-style: none;
     user-select: none;
     transition: background 0.2s;
   }
-  .spoiler-header:hover {
-    background: #f1f5f9;
-  }
-  /* 隐藏 Chrome/Safari 默认三角 */
-  .spoiler-header::-webkit-details-marker {
-    display: none;
-  }
+  .spoiler-header:hover { background: #f1f5f9; }
+  .spoiler-header::-webkit-details-marker { display: none; }
 
-  .spoiler-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #475569;
-  }
+  .spoiler-title { font-size: 15px; font-weight: 600; color: #475569; }
 
-  /* 自定义右侧的 + / - 图标 */
   .spoiler-icon {
     position: relative;
     width: 20px;
@@ -221,7 +242,6 @@ const { Content } = await render(entry);
     justify-content: center;
     transition: background 0.2s;
   }
-  /* 画一根横线（减号） */
   .spoiler-icon::before {
     content: '';
     position: absolute;
@@ -230,7 +250,6 @@ const { Content } = await render(entry);
     background-color: #64748b;
     transition: transform 0.3s ease;
   }
-  /* 画一根竖线（加号） */
   .spoiler-icon::after {
     content: '';
     position: absolute;
@@ -239,18 +258,10 @@ const { Content } = await render(entry);
     background-color: #64748b;
     transition: transform 0.3s ease;
   }
-
-  /* 当面板展开时，旋转竖线，变成减号 */
-  .spoiler-panel[open] .spoiler-icon::after {
-    transform: rotate(90deg);
-  }
-  .spoiler-panel[open] .spoiler-icon {
-    background: #fecdd3; /* 展开时图标背景变粉色 */
-  }
+  .spoiler-panel[open] .spoiler-icon::after { transform: rotate(90deg); }
+  .spoiler-panel[open] .spoiler-icon { background: #fecdd3; }
   .spoiler-panel[open] .spoiler-icon::before,
-  .spoiler-panel[open] .spoiler-icon::after {
-    background-color: #be123c;
-  }
+  .spoiler-panel[open] .spoiler-icon::after { background-color: #be123c; }
 
   /* 正文排版样式 */
   .story-body {
@@ -258,15 +269,31 @@ const { Content } = await render(entry);
     line-height: 1.9;
     color: #334155;
     padding: 22px;
-    border-top: 1px dashed #e2e8f0; /* 展开时，头部和正文之间有一条虚线 */
+    border-top: 1px dashed #e2e8f0;
   }
   .story-body :global(p) { margin: 0 0 16px; }
   .story-body :global(p:last-child) { margin-bottom: 0; }
   .story-body :global(strong) { color: #1e293b; font-weight: 600; }
   .story-body :global(em) { font-style: italic; color: #64748b; }
 
-  .action-area { display: flex; justify-content: center; padding-top: 16px; }
-  .back-btn { display: inline-block; padding: 12px 24px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; transition: background 0.2s; font-weight: 500; }
+  /* ===== 底部按钮 ===== */
+  .action-area { 
+    display: flex; 
+    justify-content: center; 
+    gap: 16px; /* ★ 让两个按钮隔开 */
+    padding-top: 16px; 
+    flex-wrap: wrap; /* 手机端自动换行 */
+  }
+  .back-btn { 
+    display: inline-block; 
+    padding: 12px 24px; 
+    background: #f1f5f9; 
+    color: #475569; 
+    text-decoration: none; 
+    border-radius: 8px; 
+    transition: background 0.2s; 
+    font-weight: 500; 
+  }
   .back-btn:hover { background: #e2e8f0; color: #1e293b; }
 
   @media (max-width: 640px) {
@@ -275,6 +302,6 @@ const { Content } = await render(entry);
     .story-header h1 { font-size: 24px; }
     .content-wrapper { padding: 20px; }
     .ep-info { flex-direction: column; align-items: flex-start; gap: 4px; }
-    .episode-card { padding: 12px 16px; }
+    .episode-card, .feslive-card { padding: 12px 16px; }
   }
 </style>

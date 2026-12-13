@@ -39,6 +39,8 @@ const isHomePage = Astro.url.pathname === '/';
           <ul class="dropdown">
             <li><a href="/characters">角色</a></li>
             <li><a href="/members">声优</a></li>
+            <!-- ★ 新增：小组入口 -->
+            <li><a href="/units">小组</a></li>
           </ul>
         </li>
 
@@ -93,7 +95,7 @@ const isHomePage = Astro.url.pathname === '/';
   
   <slot />
 
-  <!-- ★ 新增：全局回到顶部按钮（仅在非首页显示） -->
+  <!-- ★ 全局回到顶部按钮（仅在非首页显示） -->
   {!isHomePage && (
     <button id="back-to-top" title="回到顶部" aria-label="回到顶部">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -209,7 +211,7 @@ const isHomePage = Astro.url.pathname === '/';
                    0 0 6px rgba(255, 255, 255, 0.9);
     }
 
-    /* ★ 新增：全局回到顶部按钮样式 */
+    /* ★ 全局回到顶部按钮样式 */
     #back-to-top {
       position: fixed;
       bottom: 30px;
@@ -261,7 +263,7 @@ const isHomePage = Astro.url.pathname === '/';
     }
   </style>
 
-  <!-- ★ 新增：全局回到顶部逻辑 -->
+  <!-- ★ 全局回到顶部逻辑 -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const backToTopBtn = document.getElementById('back-to-top');

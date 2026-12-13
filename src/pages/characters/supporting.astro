@@ -2,15 +2,13 @@
 import Layout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-// 获取 supporting 集合里的数据
 const supportingCollection = await getCollection('supporting');
 
 // 提取出所有 episodes 合并成一个数组
-// （因为我们只有一个 md，所以用 flatMap 直接把 episodes 数组拿出来了）
 const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || []);
 ---
 
-<Layout title="配角汇总 - 莲之空笔记">
+<Layout title="配角汇总 - 莲之百宝箱">
   <div class="page-container">
     <!-- 页头 -->
     <header class="page-header">
@@ -29,25 +27,30 @@ const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || [
     ) : (
       <div class="episode-list">
         {allEpisodes.map(ep => (
-          <article class="episode-card">
-            <!-- 左侧：图片 -->
-            <div class="ep-image">
-              {ep.image ? (
+          // ★ 关键修改 1：根据有没有图片，动态添加一个 no-image 的 class 类名
+          <article class={`episode-card ${!ep.image ? 'no-image' : ''}`}>
+            
+            <!-- 左侧：图片（只有有图片时才渲染） -->
+            {ep.image && (
+              <div class="ep-image">
                 <img src={ep.image} alt={ep.name} loading="lazy" />
-              ) : (
-                <div class="ep-placeholder">暂无图片</div>
-              )}
-            </div>
+              </div>
+            )}
 
             <!-- 右侧：介绍 -->
             <div class="ep-content">
+              <!-- ★ 关键修改 2：如果没有图片，在名字前面加个默认的虚线头像占位符 -->
               <div class="ep-header">
+                {!ep.image && <div class="no-image-avatar">✦</div>}
                 <h3 class="ep-name">{ep.name}</h3>
                 {ep.relationship && (
-                  <span class="ep-relation">{ep.relationship}</span>
+                  <span class="ep-relation">关系：{ep.relationship}</span>
                 )}
               </div>
-              <p class="ep-desc">{ep.description}</p>
+              
+              {ep.description && (
+                <p class="ep-desc">{ep.description}</p>
+              )}
             </div>
           </article>
         ))}
@@ -128,9 +131,14 @@ const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || [
     border-color: #d1d5db;
   }
 
+  /* ★ 如果没有图片，卡片的左侧内边距加大一点，显得不突兀 */
+  .episode-card.no-image .ep-content {
+    padding-left: 20px;
+  }
+
   /* 左侧图片 */
   .ep-image {
-    flex: 0 0 160px; /* 固定宽度，跟截图比例差不多 */
+    flex: 0 0 160px; /* 固定宽度 */
     background: #fafafa;
     border-right: 1px solid #f2f2f2;
     display: flex;
@@ -141,33 +149,44 @@ const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || [
   .ep-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* 填满左侧框 */
+    object-fit: cover; /* 强制填满容器，不留白 */
+    object-position: top center; /* 优先展示头部 */
     transition: transform 0.3s ease;
   }
   .episode-card:hover .ep-image img {
     transform: scale(1.05);
   }
-  .ep-placeholder {
-    color: #9ca3af;
-    font-size: 13px;
-    letter-spacing: 1px;
-  }
 
   /* 右侧内容 */
   .ep-content {
     flex: 1;
-    padding: 20px 24px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
+  /* ★ 名字和关系的整行容器 */
   .ep-header {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    align-items: center; /* 改成 center，让头像和文字居中对齐 */
     gap: 12px;
     margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ★ 无图时的默认小图标 */
+  .no-image-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: #f3f4f6;
+    border-radius: 50%;
+    color: #9ca3af;
+    font-size: 14px;
+    flex-shrink: 0;
   }
 
   .ep-name {
@@ -177,14 +196,12 @@ const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || [
     color: var(--text-date);
   }
 
+  /* 右侧的关系文字 */
   .ep-relation {
-    font-size: 12px;
+    font-size: 13px;
+    color: #6b7280;
     font-weight: 500;
-    color: #4b5563;
-    background: #f3f4f6;
-    padding: 2px 10px;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    margin-left: 4px; /* 距离名字稍微再拉开一点点 */
   }
 
   .ep-desc {
@@ -226,12 +243,12 @@ const allEpisodes = supportingCollection.flatMap(file => file.data.episodes || [
     .page-container { margin: 16px auto; padding: 20px; border-radius: 14px; }
     
     .episode-card {
-      flex-direction: column; /* 手机端改为上下布局 */
+      flex-direction: column;
     }
     .ep-image {
       flex: none;
       width: 100%;
-      height: 200px; /* 手机端给个固定高度 */
+      height: 220px;
       border-right: none;
       border-bottom: 1px solid #f2f2f2;
     }

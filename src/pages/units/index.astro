@@ -1,0 +1,280 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allUnits = await getCollection('units');
+const sortedUnits = allUnits.sort((a, b) => a.data.name.localeCompare(b.data.name));
+---
+
+<Layout title="小队图鉴 - 莲之空笔记">
+  <div class="page-container">
+    <header class="page-header">
+      <h1>小队图鉴</h1>
+      <p>共收录 <span id="unit-count">{sortedUnits.length}</span> 个小队</p>
+    </header>
+
+    <!-- 改为单列宽卡片布局 -->
+    <div class="unit-list">
+      {sortedUnits.map(unit => {
+        const accent = unit.data.color || '#ff8fab';
+        return (
+          <a href={`/units/${unit.id}`} class="unit-card" style={{ '--accent': accent }}>
+            <!-- 左侧：图片容器 -->
+            <div class="unit-image-wrapper">
+              {unit.data.image ? (
+                <img src={unit.data.image} alt={unit.data.name} loading="lazy" />
+              ) : (
+                <div class="placeholder-img">暂无合影</div>
+              )}
+            </div>
+
+            <!-- 右侧：信息容器 -->
+            <div class="unit-info">
+              <div class="name-row">
+                <h2 class="unit-name">{unit.data.name}</h2>
+                {unit.data.symbol && (
+                  <img src={unit.data.symbol} alt="symbol" class="unit-symbol" />
+                )}
+              </div>
+              {unit.data.en_name && <p class="unit-en">{unit.data.en_name}</p>}
+              
+              <div class="unit-members">
+                {unit.data.members && unit.data.members.map(m => (
+                  <span class="member-tag">{m}</span>
+                ))}
+              </div>
+
+              {unit.data.description && (
+                <p class="unit-desc">{unit.data.description}</p>
+              )}
+              
+              <div class="card-arrow">查看小队详情 →</div>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</Layout>
+
+<style is:global>
+  .page-container { 
+    max-width: 880px; 
+    margin: 40px auto; 
+    padding: 32px; 
+    background: var(--paper-bg); 
+    border-radius: 16px; 
+    box-shadow: var(--paper-shadow); 
+  }
+
+  .page-header { 
+    margin-bottom: 32px; 
+    border-bottom: 2px solid var(--grid-line); 
+    padding-bottom: 16px; 
+    text-align: center; 
+  }
+  .page-header h1 { margin: 0 0 8px 0; font-size: 26px; color: var(--text-date); }
+  .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+  /* ===== 列表容器 ===== */
+  .unit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ===== 单个小队卡片 ===== */
+  .unit-card {
+    display: flex;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  /* 左侧强调色竖条 */
+  .unit-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--accent);
+    opacity: 0.8;
+    transition: width 0.25s ease;
+    z-index: 2;
+  }
+
+  .unit-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    border-color: color-mix(in srgb, var(--accent) 30%, #ececec);
+  }
+  .unit-card:hover::before {
+    width: 8px;
+    opacity: 1;
+  }
+
+  /* 左侧图片区 */
+  .unit-image-wrapper {
+    flex: 0 0 280px; /* 固定宽度 */
+    background: #fafafa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  /* 图片本身 */
+  .unit-image-wrapper img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover; /* 正方形填满，不裂图 */
+    border-radius: 50%; /* 做成圆形，类似徽章 */
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+  }
+  .unit-card:hover .unit-image-wrapper img {
+    transform: scale(1.05) rotate(3deg);
+  }
+
+  /* 占位图：当图片没加载出来或者没填时，显示一个优雅的圆形色块 */
+  .placeholder-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 15%, #fff);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    border: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  /* 右侧信息区 */
+  .unit-info {
+    flex: 1;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .name-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  
+  .unit-name {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-date);
+    letter-spacing: 1px;
+  }
+
+  .unit-symbol {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .unit-en {
+    margin: 0 0 16px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: ui-monospace, monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* 成员标签 */
+  .unit-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .member-tag {
+    font-size: 13px;
+    color: color-mix(in srgb, var(--accent) 80%, #000);
+    background: color-mix(in srgb, var(--accent) 12%, #fff);
+    padding: 4px 12px;
+    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, #e5e7eb);
+    font-weight: 500;
+  }
+
+  .unit-desc {
+    margin: 0 0 20px 0;
+    font-size: 14.5px;
+    color: #64748b;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* 限制两行，防止撑太高 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-arrow {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+  }
+  .unit-card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ===== 手机端响应式 ===== */
+  @media (max-width: 768px) {
+    .page-container { margin: 16px; padding: 20px; }
+    
+    .unit-card {
+      flex-direction: column; /* 手机端改为上图下文 */
+    }
+    .unit-card::before {
+      width: 100%;
+      height: 6px; /* 手机端竖条变横条 */
+      bottom: auto;
+    }
+    
+    .unit-image-wrapper {
+      flex: none;
+      width: 100%;
+      padding: 32px 32px 16px;
+    }
+    
+    .unit-image-wrapper img, .placeholder-img {
+      width: 140px; /* 手机端图片小一点 */
+    }
+
+    .unit-info {
+      padding: 16px 24px 24px;
+      text-align: center;
+    }
+
+    .name-row { justify-content: center; }
+    .unit-members { justify-content: center; }
+    
+    .card-arrow {
+      opacity: 1;
+      transform: none;
+      margin-top: 8px;
+    }
+  }
+</style>

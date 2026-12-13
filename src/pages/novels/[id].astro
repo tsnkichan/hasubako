@@ -12,95 +12,122 @@ export async function getStaticPaths() {
 
 const { novelData, entry } = Astro.props;
 const { Content } = await render(entry);
+
+// 动态计算时光机跳转链接
+let targetMonthLink = "/";
+const targetDate = novelData.date || novelData.release_date;
+if (targetDate) {
+  const parts = String(targetDate).trim().split('-');
+  if (parts.length >= 2) {
+    targetMonthLink = `/#date=${parts[0]}-${parts[1].padStart(2, '0')}`;
+  }
+}
 ---
 
-<Layout title={`${novelData.title} - 莲之空笔记`}>
-  <div class="page-container">
-    <!-- 头部背景与信息 -->
-    <div class="novel-header" style={novelData.image ? `background-image: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(255,255,255,0.95)), url('${novelData.image}');` : ''}>
-      {novelData.series && <span class="badge series">{novelData.series}</span>}
-      <h1>{novelData.title}</h1>
-      
-      <div class="meta-grid">
-        {novelData.release_date && (
-          <div class="meta-card">
-            <div class="meta-label">📅 发布日期</div>
-            <div class="meta-value">{novelData.release_date}</div>
-          </div>
-        )}
-        {novelData.date && novelData.date.trim() !== '' && (
-          <div class="meta-card">
-            <div class="meta-label">⏱️ 故事内时间</div>
-            <div class="meta-value">{novelData.date}</div>
-          </div>
-        )}
+<Layout title={`${novelData.title} - 莲之百宝箱`}>
+  <div class="page-wrapper">
+    <div class="page-container">
+      <!-- 头部背景与信息 -->
+      <div class="novel-header" style={novelData.image ? `background-image: linear-gradient(to bottom, rgba(255,255,255,0.7), rgba(255,255,255,0.95)), url('${novelData.image}');` : ''}>
+        {novelData.series && <span class="badge series">{novelData.series}</span>}
+        <h1>{novelData.title}</h1>
+        
+        <div class="meta-grid">
+          {novelData.release_date && (
+            <div class="meta-card">
+              <div class="meta-label">📅 发布日期</div>
+              <div class="meta-value">{novelData.release_date}</div>
+            </div>
+          )}
+          {novelData.date && novelData.date.trim() !== '' && (
+            <div class="meta-card">
+              <div class="meta-label">⏱️ 故事内时间</div>
+              <div class="meta-value">{novelData.date}</div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
 
-    <div class="content-wrapper">
-      <!-- 简介 -->
-      {novelData.description && (
-        <div class="synopsis-box">
-          <h3>📖 内容简介</h3>
-          <p>{novelData.description}</p>
+      <div class="content-wrapper">
+        <!-- 简介 -->
+        {novelData.description && (
+          <div class="synopsis-box">
+            <h3>📖 内容简介</h3>
+            <p>{novelData.description}</p>
+          </div>
+        )}
+
+        <!-- 按钮区域 -->
+        {(novelData.link || novelData.video_link || novelData.comic_link_1 || novelData.comic_link_2) && (
+          <div class="action-links">
+            {novelData.link && (
+              <a href={novelData.link} target="_blank" rel="noopener" class="read-btn primary-btn">
+                📖 阅读小说原文
+              </a>
+            )}
+            {novelData.video_link && (
+              <a href={novelData.video_link} target="_blank" rel="noopener" class="read-btn video-btn">
+                🎬 观看视频
+              </a>
+            )}
+            {novelData.comic_link_1 && (
+              <a href={novelData.comic_link_1} target="_blank" rel="noopener" class="read-btn comic-btn">
+                🎨 漫画版 1
+              </a>
+            )}
+            {novelData.comic_link_2 && (
+              <a href={novelData.comic_link_2} target="_blank" rel="noopener" class="read-btn comic-btn">
+                🎨 漫画版 2
+              </a>
+            )}
+          </div>
+        )}
+
+        <!-- 防剧透折叠面板 -->
+        <details class="spoiler-panel">
+          <summary class="spoiler-header">
+            <span class="spoiler-title">⚠️ 防剧透展开区（点此展开正文内容）</span>
+            <span class="spoiler-icon"></span>
+          </summary>
+          <div class="novel-body">
+            <Content />
+          </div>
+        </details>
+
+        <!-- 底部操作区 -->
+        <div class="bottom-action">
+          <a href="#" onclick="if(history.length > 1) { history.back(); } else { window.location.href='/novels'; }" class="back-btn">← 返回小说列表</a>
+          
+          {targetDate && (
+            <a href={targetMonthLink} class="back-btn time-machine-btn">🗓️ 回到对应月份</a>
+          )}
         </div>
-      )}
-
-      <!-- 按钮区域 -->
-      {(novelData.link || novelData.video_link || novelData.comic_link_1 || novelData.comic_link_2) && (
-        <div class="action-links">
-          {novelData.link && (
-            <a href={novelData.link} target="_blank" rel="noopener" class="read-btn primary-btn">
-              📖 阅读小说原文
-            </a>
-          )}
-          {novelData.video_link && (
-            <a href={novelData.video_link} target="_blank" rel="noopener" class="read-btn video-btn">
-              🎬 观看视频
-            </a>
-          )}
-          {novelData.comic_link_1 && (
-            <a href={novelData.comic_link_1} target="_blank" rel="noopener" class="read-btn comic-btn">
-              🎨 漫画版 1
-            </a>
-          )}
-          {novelData.comic_link_2 && (
-            <a href={novelData.comic_link_2} target="_blank" rel="noopener" class="read-btn comic-btn">
-              🎨 漫画版 2
-            </a>
-          )}
-        </div>
-      )}
-
-      <!-- ★ 核心修改：防剧透折叠面板 -->
-      <details class="spoiler-panel">
-        <summary class="spoiler-header">
-          <span class="spoiler-title">⚠️ 防剧透展开区（点此展开正文内容）</span>
-          <span class="spoiler-icon"></span>
-        </summary>
-        <div class="novel-body">
-          <Content />
-        </div>
-      </details>
-
-      <!-- 返回列表按钮 -->
-      <div class="bottom-action">
-        <a href="#" onclick="if(history.length > 1) { history.back(); } else { window.location.href='/novels'; }" class="back-btn">← 返回小说列表</a>
       </div>
     </div>
   </div>
 </Layout>
 
 <style is:global>
+  /* ★ 修改点 1：加一个外层，让整个页面在宽屏下居中 */
+  .page-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    box-sizing: border-box;
+  }
+
+  /* ★ 修改点 2：固定宽度（880px），而不是 fit-content */
   .page-container { 
-    width: fit-content;   
-    min-width: 800px;     
-    margin: 40px auto;    
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;    
     padding: 0; 
     background: var(--paper-bg); 
     border-radius: 16px; 
     box-shadow: var(--paper-shadow); 
     overflow: hidden; 
+    box-sizing: border-box;
   }
 
   .novel-header {
@@ -150,7 +177,6 @@ const { Content } = await render(entry);
   .synopsis-box h3 { margin: 0 0 12px 0; font-size: 16px; color: #1e40af; }
   .synopsis-box p { margin: 0; font-size: 15px; color: #475569; line-height: 1.8; white-space: pre-wrap; }
 
-  /* 让按钮可以灵活折行，防止拥挤 */
   .action-links { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
   .read-btn { flex: 1; min-width: 200px; text-align: center; padding: 16px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 15px; transition: all 0.2s; }
   
@@ -163,7 +189,6 @@ const { Content } = await render(entry);
   .comic-btn { background: #fff0f5; color: #e11d48; border: 1px solid #fecdd3; }
   .comic-btn:hover { background: #ffe4e6; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15); }
 
-  /* ★ 防剧透面板样式（蓝色调） */
   .spoiler-panel {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -173,7 +198,6 @@ const { Content } = await render(entry);
     transition: all 0.3s ease;
   }
 
-  /* 面板头部的自定义样式 */
   .spoiler-header {
     display: flex;
     align-items: center;
@@ -181,24 +205,15 @@ const { Content } = await render(entry);
     padding: 16px 24px;
     background: #f8fafc;
     cursor: pointer;
-    list-style: none; /* 隐藏默认的小三角 */
+    list-style: none;
     user-select: none;
     transition: background 0.2s;
   }
-  .spoiler-header:hover {
-    background: #f1f5f9;
-  }
-  .spoiler-header::-webkit-details-marker {
-    display: none;
-  }
+  .spoiler-header:hover { background: #f1f5f9; }
+  .spoiler-header::-webkit-details-marker { display: none; }
 
-  .spoiler-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #475569;
-  }
+  .spoiler-title { font-size: 15px; font-weight: 600; color: #475569; }
 
-  /* 自定义右侧的 + / - 图标 */
   .spoiler-icon {
     position: relative;
     width: 20px;
@@ -227,42 +242,73 @@ const { Content } = await render(entry);
     transition: transform 0.3s ease;
   }
 
-  /* 当面板展开时，旋转竖线，变成减号 */
-  .spoiler-panel[open] .spoiler-icon::after {
-    transform: rotate(90deg);
-  }
-  .spoiler-panel[open] .spoiler-icon {
-    background: #bfdbfe; /* 展开时图标背景变蓝色 */
-  }
+  .spoiler-panel[open] .spoiler-icon::after { transform: rotate(90deg); }
+  .spoiler-panel[open] .spoiler-icon { background: #bfdbfe; }
   .spoiler-panel[open] .spoiler-icon::before,
-  .spoiler-panel[open] .spoiler-icon::after {
-    background-color: #2563eb;
-  }
+  .spoiler-panel[open] .spoiler-icon::after { background-color: #2563eb; }
 
   /* 正文排版样式 */
   .novel-body {
     font-size: 15px;
     line-height: 1.9;
     color: #334155;
-    padding: 24px;
+    padding: 24px 32px 32px;
     border-top: 1px dashed #e2e8f0;
+    background: #fff; 
   }
+
   .novel-body :global(p) { margin: 0 0 16px; }
   .novel-body :global(p:last-child) { margin-bottom: 0; }
+  
+  .novel-body :global(h2) { margin: 28px 0 12px; font-size: 18px; font-weight: 600; color: #1e293b; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; }
+  .novel-body :global(h3) { margin: 24px 0 10px; font-size: 16px; font-weight: 600; color: #1e293b; padding-left: 12px; border-left: 4px solid #60a5fa; }
   .novel-body :global(em) { font-style: italic; color: #64748b; }
   .novel-body :global(strong) { color: #1e293b; font-weight: 600; }
+  .novel-body :global(blockquote) { margin: 0 0 16px; padding: 12px 20px; background: #f8fafc; border-left: 4px solid #cbd5e1; color: #475569; border-radius: 0 8px 8px 0; font-style: italic; }
+  .novel-body :global(blockquote p) { margin: 0; }
+  .novel-body :global(ul) { padding-left: 24px; margin: 0 0 16px; }
+  .novel-body :global(li) { margin-bottom: 8px; }
 
-  .bottom-action { display: flex; justify-content: center; padding-top: 16px; border-top: 1px dashed var(--grid-line); }
-  .back-btn { display: inline-block; padding: 10px 24px; background: #f1f5f9; color: #475569; text-decoration: none; border-radius: 8px; transition: background 0.2s; font-weight: 500; font-size: 14px; }
+  .bottom-action { 
+    display: flex; 
+    justify-content: center; 
+    gap: 16px;
+    padding-top: 16px; 
+    border-top: 1px dashed var(--grid-line); 
+    flex-wrap: wrap;
+  }
+  .back-btn { 
+    display: inline-block; 
+    padding: 10px 24px; 
+    background: #f1f5f9; 
+    color: #475569; 
+    text-decoration: none; 
+    border-radius: 8px; 
+    transition: background 0.2s; 
+    font-weight: 500; 
+    font-size: 14px; 
+  }
   .back-btn:hover { background: #e2e8f0; color: #1e293b; }
+  
+  .time-machine-btn {
+    background: #fff0f5;
+    color: #ff8fab;
+    border: 1px solid #fce7f3;
+  }
+  .time-machine-btn:hover {
+    background: #ffe4e6;
+    color: #f43f5e;
+  }
 
   @media (max-width: 640px) {
-    .page-container { margin: 16px; min-width: auto; width: 100%; }
+    .page-wrapper { padding: 12px 8px; }
     .novel-header { padding: 40px 20px 24px; }
     .novel-header h1 { font-size: 22px; }
     .content-wrapper { padding: 24px 20px; }
     .action-links { flex-direction: column; }
     .read-btn { width: 100%; min-width: auto; }
     .meta-card { width: 100%; }
+    .bottom-action { flex-direction: column; }
+    .back-btn { text-align: center; width: 100%; }
   }
 </style>
