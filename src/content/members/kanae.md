@@ -13,5 +13,5 @@ profile:
   - label: "兴趣"
     value: "音乐鉴赏、插画"
   - label: "特长"
-    value: "唱歌"
+    value: "做得意脸"
 ---

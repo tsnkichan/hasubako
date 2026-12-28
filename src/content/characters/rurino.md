@@ -1,5 +1,5 @@
 ---
-name: 大泽 瑠璃乃
+name: 大泽瑠璃乃
 en_name: Osawa Rurino
 nickname: るり / ruri
 color: "#E7609E"
@@ -8,7 +8,7 @@ height: 151
 unit: みらくらぱーく！
 sticker: /birthday/rurino.webp
 image: /characters/rurino.webp
-symbol: /characters/Symbol-rurinoi.png
+symbol: /characters/Symbol-rurino.png
 tags: [瑠璃粉, 电池]
 cv: 菅 叶和
 
@@ -38,6 +38,8 @@ profile:
 和慈是青梅竹马，小慈的任性和瑠璃乃的温柔是绝配。
 
 INFP，社交能力满分，第一次参加抚子祭就大展拳脚，一出手就解决了去年缀梢难以解决的场地问题。
+
+喜欢松狮犬，房间的松狮犬名叫「ちょうちょう」。
 
 ### 🏆 主要经历
 - 为了追随憧憬的青梅竹马藤岛慈的脚步，从加州转入莲之空。与慈作为Mira-Cra-Park！进行活动。

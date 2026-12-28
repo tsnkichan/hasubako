@@ -1,5 +1,5 @@
 ---
-name: 村野 沙耶香
+name: 村野沙耶香
 en_name: Murano Sayaka
 nickname: さや / saya
 color: "#5383C3"

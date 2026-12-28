@@ -4,5 +4,7 @@ name_zh: ""
 album: cover
 category: "Edel Note"
 center: 泉
-lyrics_video: https://www.bilibili.com/video/BV122YAzWEYU
+video: https://www.bilibili.com/video/BV122YAzWEYU
+comment: |
+  > Arise
 ---

@@ -5,7 +5,7 @@ image: "/novels/note-08.webp"
 series: "note"
 date: "2025-02-21"
 description: |
-  缀理的《月下美人》的故事
+  缀理的《月下美人》
 link: "https://www.bilibili.com/opus/1275534162315444224"
 vedio_1: "https://www.bilibili.com/video/BV1Na1NzdE1e/"
 ---

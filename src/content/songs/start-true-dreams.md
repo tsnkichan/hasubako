@@ -4,9 +4,7 @@ name_zh: ""
 album: cover
 category: "スリーズブーケ"
 center: 花帆
-lyrics_video: https://www.bilibili.com/video/BV1C6bPzkEdY
+video: https://www.bilibili.com/video/BV1C6bPzkEdY
+comment: |
+  > 星团op
 ---
-
-### 💬 歌曲评论
-
-> 星团op

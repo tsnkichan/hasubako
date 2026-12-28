@@ -1,5 +1,5 @@
 ---
-name: 百生 吟子
+name: 百生吟子
 en_name: Momose Ginko
 nickname: ぎんこ / ginko
 color: "#A0D8EF"

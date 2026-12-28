@@ -65,7 +65,6 @@ const { title, description, cover, date } = entry.data;
   .markdown-body :global(h3) { font-size: 18px; color: #374151; border-left: 4px solid #ff8fab; padding-left: 12px; margin: 30px 0 16px; }
   .markdown-body :global(p) { color: #4b5563; line-height: 1.9; margin: 0 0 16px; }
   
-  /* ★ 加上了 min-height 和 background，当图片加载失败时显示为一个灰色的漂亮底框 */
   .markdown-body :global(img) { 
     max-width: 100%; 
     height: auto; 
@@ -75,11 +74,24 @@ const { title, description, cover, date } = entry.data;
     border-radius: 10px; 
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); 
     background: #f3f4f6; 
-    color: transparent; /* 隐藏碎图的 alt 文字 */
+    color: transparent; 
   }
   
-  .markdown-body :global(blockquote) { background: #fdfcf7; border-left: 4px solid #d1d5db; margin: 0 0 16px; padding: 14px 20px; border-radius: 0 10px 10px 0; color: #6b7280; }
-  .markdown-body :global(blockquote p) { margin: 0; }
+  /* ★ 保留换行，不加缩进，避免污染其他页面 */
+  .markdown-body :global(blockquote) { 
+    background: #fdfcf7; 
+    border-left: 4px solid #d1d5db; 
+    margin: 0 0 16px; 
+    padding: 14px 20px; 
+    border-radius: 0 10px 10px 0; 
+    color: #6b7280; 
+    white-space: pre-wrap;
+    line-height: 1.85;
+  }
+  
+  .markdown-body :global(blockquote p) { 
+    margin: 0; 
+  }
 
   @media (max-width: 640px) {
     .page { padding: 0 16px 40px; }

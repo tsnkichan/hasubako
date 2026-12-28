@@ -5,8 +5,6 @@ album: cover
 category: "スリーズブーケ"
 center: 吟子
 lyrics_video: https://www.bilibili.com/video/BV1BLvmBnEtu/
+comment: |
+  > Pastel＊Palettes   再度闪耀
 ---
-
-### 💬 歌曲评论
-
-> Pastel＊Palettes   再度闪耀

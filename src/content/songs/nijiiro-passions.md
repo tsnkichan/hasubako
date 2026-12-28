@@ -4,5 +4,7 @@ name_zh: ""
 album: cover
 category: "DOLLCHESTRA"
 center: 小铃
-lyrics_video: https://www.bilibili.com/video/BV19KG4zjEXw
+video: https://www.bilibili.com/video/BV19KG4zjEXw
+comment: |
+  >虹一期动画op
 ---

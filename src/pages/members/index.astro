@@ -15,7 +15,6 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
       <p>共收录 <span id="member-count">{members.length}</span> 名声优</p>
     </header>
 
-    <!-- 声优卡片网格平铺 -->
     <div class="member-grid" id="member-container">
       {members.map(member => (
         <a href={`/members/${member.id}`} class="member-card">
@@ -40,17 +39,19 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
 </Layout>
 
 <style is:global>
+  /* ★ 核心修改 1：把宽度从 880px 缩到 760px，让白框变窄 */
   .page-container { 
-    max-width: 1000px; 
+    max-width: 760px; 
     margin: 40px auto; 
-    padding: 32px; 
+    padding: 28px; 
     background: var(--paper-bg); 
-    border-radius: 12px; 
+    border-radius: 16px; 
     box-shadow: var(--paper-shadow); 
+    box-sizing: border-box;
   }
   
   .page-header { 
-    margin-bottom: 32px; 
+    margin-bottom: 28px; 
     border-bottom: 2px solid var(--grid-line); 
     padding-bottom: 16px; 
     text-align: center; 
@@ -59,18 +60,18 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
   .page-header h1 { margin: 0 0 8px 0; font-size: 24px; color: var(--text-date); }
   .page-header p { margin: 0; color: var(--text-muted); font-size: 14px; }
 
-  /* ★ 强制固定为 3 列 */
+  /* ★ 核心修改 2：保持 3 列，但减小间距 */
   .member-grid { 
     display: grid; 
     grid-template-columns: repeat(3, 1fr); 
-    gap: 24px; 
+    gap: 16px; 
   }
 
-  /* 响应式：平板变为 2 列，手机变为 1 列 */
-  @media (max-width: 850px) {
+  /* 响应式：平板 2 列，手机 1 列 */
+  @media (max-width: 768px) {
     .member-grid { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 500px) {
     .member-grid { grid-template-columns: 1fr; }
   }
 
@@ -84,7 +85,7 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
     display: flex; 
     flex-direction: column;
-    height: 100%; /* 确保卡片撑满整个网格单元 */
+    height: 100%;
   }
   
   .member-card:hover { 
@@ -93,7 +94,6 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
     border-color: #ff8fab; 
   }
 
-  /* 图片区域：3:4 比例，居中裁剪 */
   .image-box { 
     width: 100%; 
     aspect-ratio: 3 / 4; 
@@ -108,7 +108,7 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
     width: 100%; 
     height: 100%; 
     object-fit: cover; 
-    object-position: center top;
+    object-position: center top; 
     transition: transform 0.3s; 
   }
   
@@ -123,28 +123,28 @@ const members = allMembers.sort((a, b) => a.data.name.localeCompare(b.data.name,
     font-size: 14px; 
   }
 
-  /* 信息区域：自适应撑开 */
+  /* 缩小底部文字的内边距和字号 */
   .info-box { 
-    padding: 16px; 
+    padding: 12px 10px; 
     text-align: center; 
     border-top: 1px solid var(--grid-line); 
-    flex: 1; /* 撑满剩余高度 */
+    flex: 1; 
     display: flex; 
     flex-direction: column;
-    justify-content: flex-start; /* 让内容居上，而不是居中撑大 */
+    justify-content: flex-start;
   }
   
-  .member-name { margin: 0 0 4px 0; font-size: 18px; color: var(--text-date); }
-  .en-name { margin: 0 0 12px 0; font-size: 12px; color: var(--text-muted); font-family: monospace; text-transform: uppercase; }
+  .member-name { margin: 0 0 4px 0; font-size: 16px; color: var(--text-date); }
+  .en-name { margin: 0 0 8px 0; font-size: 11px; color: var(--text-muted); font-family: monospace; }
   
-  .meta { margin-top: auto; padding-top: 8px; } /* 标签固定在底部 */
+  .meta { margin-top: auto; padding-top: 6px; }
   .agency-tag { 
     display: inline-block;
-    font-size: 11px; 
+    font-size: 10px; 
     padding: 2px 8px; 
     background: #f3f4f6; 
     color: #6b7280; 
-    border-radius: 10px; 
+    border-radius: 20px; 
     border: 1px solid #e5e7eb;
   }
 </style>

@@ -1,8 +1,8 @@
 ---
-name: 紫轮 美音
+name: 紫轮美音
 en_name: Shiran Mion
 nickname: みおん / mion
-color: "#DDA0DD"
+color: "#6461bf"
 birthday: "01-27"
 height: 156
 unit: "???"
@@ -26,7 +26,8 @@ profile:
 虽然总是非常闹腾，但骨子里只是单纯地想让别人开心而已。
 
 ### 🌟 角色趣闻
-- 103时期，瑠璃好像在公交车上看到一个在变魔术的小女孩
+- 喜欢咖喱，炸鸡块，寿司
+
 ### 🏆 主要经历
 
 ### 🎤 代表歌曲

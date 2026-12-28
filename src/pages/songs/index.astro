@@ -5,14 +5,12 @@ import { getCollection } from 'astro:content';
 const allSongs = await getCollection('songs');
 const allFesLives = await getCollection('feslives');
 
-// ★ 提取 Fes×LIVE 唱过的歌名及对应的演出简称
 const fesSongsMap = new Map();
 
 allFesLives.forEach(live => {
   if (live.data.songs) {
     const liveName = live.data.name || '';
     
-    // 尝试提取「xx期x月度」
     let shortName = liveName;
     const match = liveName.match(/(\d+期\d+月度)/);
     if (match) {
@@ -37,11 +35,9 @@ allFesLives.forEach(live => {
   }
 });
 
-// 按发售日期正序排列，日期相同按专辑排，同专辑按小组固定顺序排
 const songs = allSongs.sort((a, b) => {
   const dateA = String(a.data.release_date || '9999-99-99');
   const dateB = String(b.data.release_date || '9999-99-99');
-  
   if (dateA !== dateB) return dateA.localeCompare(dateB);
   
   const albumA = String(a.data.album || '');
@@ -59,7 +55,6 @@ const songs = allSongs.sort((a, b) => {
 
   const weightA = getGroupWeight(a.data.category);
   const weightB = getGroupWeight(b.data.category);
-  
   if (weightA !== weightB) return weightA - weightB;
 
   return a.id.localeCompare(b.id);
@@ -76,8 +71,25 @@ function tagClass(cat, album) {
   if (c.includes('Edel')) return 'tg-en';
   if (c.includes('solo')) return 'tg-solo';
   if (c.includes('期生')) return 'tg-gen';
-  if (c === 'cover' || c.includes('lovelive') || a === 'cover' || a.includes('lovelive')) return 'tg-cover';
+  if (c === 'cover' || c.includes('lovelive') || a === 'cover' || a.includes('lovelive') || a === '亚巡主题曲') return 'tg-cover';
   return 'tg-mix';
+}
+
+function getCategoriesForSong(song) {
+  const cats = new Set();
+  const c = String(song.data.category || '').trim();
+  const a = String(song.data.album || '').trim();
+
+  if (c) cats.add(c);
+
+  if (c.includes('solo')) cats.add('solo');
+  if (c.includes('期生')) cats.add('期生');
+
+  if (a === 'cover' || a === '亚巡主题曲' || c === 'cover' || c.includes('lovelive')) {
+    cats.add('cover');
+  }
+
+  return Array.from(cats);
 }
 ---
 
@@ -89,8 +101,7 @@ function tagClass(cat, album) {
     </header>
 
     <div class="filter-bar">
-      <!-- ★ 修改了 placeholder 提示文字 -->
-      <input type="text" id="search-input" placeholder="🔍 搜索歌名、演唱者、C位..." class="search-box" />
+      <input type="text" id="search-input" placeholder="🔍 搜索歌名/演唱者/C位/作词/作曲/编曲/MV..." class="search-box" />
       <select id="category-select" class="filter-select">
         <option value="all">全部分类</option>
         <option value="团曲">团曲</option>
@@ -130,15 +141,14 @@ function tagClass(cat, album) {
 
             const zhName = song.data.name_zh ? ` (${song.data.name_zh})` : '';
             const categoryText = song.data.category || (song.data.album === 'cover' ? 'cover' : '');
-            
-            // 提取 C 位数据
             const centerText = song.data.center || '';
+            
+            const categoriesArr = getCategoriesForSong(song);
 
             return (
-              // ★ 修改：把所有需要搜索的字段拼接到 data-search 属性中
               <tr 
-                data-search={`${song.data.name} ${song.data.name_zh || ''} ${categoryText || ''} ${centerText}`.toLowerCase()} 
-                data-category={categoryText || song.data.album || ''}
+                data-search={`${song.data.name} ${song.data.name_zh || ''} ${categoryText || ''} ${centerText} ${song.data.lyrics || ''} ${song.data.music || ''} ${song.data.arrange || ''} ${song.data.movie || ''}`.toLowerCase()} 
+                data-categories={categoriesArr.join(',')}
               >
                 <td class="date-cell">{song.data.release_date || '-'}</td>
                 <td class="name-cell">
@@ -172,7 +182,6 @@ function tagClass(cat, album) {
 </Layout>
 
 <style is:global>
-  /* （样式部分保持完全不变） */
   .page-container {
     max-width: 880px;
     min-height: 800px;
@@ -209,12 +218,7 @@ function tagClass(cat, album) {
   .status-col { text-align: center; width: 24px; padding: 0 !important; }
   .status-cell { text-align: center; vertical-align: middle; width: 24px; padding: 0 !important; }
 
-  .dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-  }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
   .dot-video { background-color: #60a5fa; }
   .dot-fes { background-color: #f9a8d4; }
 
@@ -254,20 +258,23 @@ function tagClass(cat, album) {
     const noResults = document.getElementById('no-results');
     const countDisplay = document.getElementById('song-count');
 
+    // 从 URL 取分类参数（初始锁定用）
+    let urlCategoryParam = new URLSearchParams(window.location.search).get('category') || '';
+
     function filterTable() {
       const searchTerm = searchInput.value.toLowerCase();
       const categoryTerm = categorySelect.value;
       let visibleCount = 0;
 
       rows.forEach(row => {
-        // ★ 修改：从 data-search 属性中读取包含所有字段的字符串
         const searchContent = row.dataset.search;
-        const category = row.dataset.category;
-        
-        const matchName = searchContent.includes(searchTerm);
-        const matchCategory = (categoryTerm === 'all') || category.includes(categoryTerm);
+        const categories = (row.dataset.categories || '').split(',').filter(Boolean);
 
-        if (matchName && matchCategory) {
+        const matchName = searchContent.includes(searchTerm);
+        const matchSelect = (categoryTerm === 'all') || categories.some(c => c.includes(categoryTerm));
+        const matchUrlCategory = !urlCategoryParam || categories.some(c => c.includes(urlCategoryParam));
+
+        if (matchName && matchSelect && matchUrlCategory) {
           row.style.display = '';
           visibleCount++;
         } else {
@@ -276,15 +283,34 @@ function tagClass(cat, album) {
       });
 
       countDisplay.textContent = visibleCount;
-      
-      if (visibleCount === 0) {
-        noResults.style.display = 'flex'; 
-      } else {
-        noResults.style.display = 'none';
+      noResults.style.display = visibleCount === 0 ? 'flex' : 'none';
+    }
+
+    if (urlCategoryParam) {
+      const matchedOption = Array.from(categorySelect.options).find(opt => opt.value === urlCategoryParam);
+      if (matchedOption) {
+        categorySelect.value = urlCategoryParam;
       }
     }
 
-    searchInput.addEventListener('input', filterTable);
-    categorySelect.addEventListener('change', filterTable);
+    categorySelect.addEventListener('change', () => {
+      urlCategoryParam = '';
+      const newUrl = new URL(window.location);
+      newUrl.searchParams.delete('category');
+      window.history.replaceState({}, '', newUrl);
+      filterTable();
+    });
+
+    searchInput.addEventListener('input', () => {
+      if (urlCategoryParam) {
+        urlCategoryParam = '';
+        const newUrl = new URL(window.location);
+        newUrl.searchParams.delete('category');
+        window.history.replaceState({}, '', newUrl);
+      }
+      filterTable();
+    });
+
+    filterTable();
   });
 </script>

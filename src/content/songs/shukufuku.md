@@ -4,9 +4,7 @@ name_zh: ""
 album: cover
 category: "DOLLCHESTRA"
 center: 缀理
-lyrics_video: https://www.bilibili.com/video/BV1sg4y127LW
+video: https://www.bilibili.com/video/BV1sg4y127LW
+comment: |
+  > 水星的魔女OP
 ---
-
-### 💬 歌曲评论
-
-> 水星的魔女OP

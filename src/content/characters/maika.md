@@ -1,8 +1,8 @@
 ---
-name: 锦上 莓果
+name: 锦上莓果
 en_name: Nishikigami maika
 nickname: マイカ / 舞香
-color: "#F08080"
+color: "#ff9900"
 birthday: "08-19"
 height: 158
 unit: Cerise Bouquet

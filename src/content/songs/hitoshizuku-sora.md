@@ -5,8 +5,6 @@ album: cover
 category: "DOLLCHESTRA"
 center: 小铃
 lyrics_video: https://www.bilibili.com/video/BV1bCixB1EL2
+comment: |
+  > MyGO!!!!!
 ---
-
-### 💬 歌曲评论
-
-> MyGO!!!!! 

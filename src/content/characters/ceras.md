@@ -1,5 +1,6 @@
 ---
 name: 塞拉斯·柳田·莉莉恩费尔特
+card_character: "塞拉斯"
 en_name: Ceras Yanagida Lilienfeld
 nickname: セラス / selas
 color: "#FF4A50"

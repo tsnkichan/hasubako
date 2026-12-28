@@ -5,7 +5,7 @@ image: "/novels/walk-07-hime.webp"
 series: "散步日记 ~Mira-Cra Park!~"
 date: ""
 description: |
-  9月下旬,mcp的三人远足,hime在mcp中的作用初显
+  9月下旬,mcp野营  hime真的很会照顾瑠璃慈
 link: "https://www.bilibili.com/opus/1033255744299860002"
 comic_link_1: ""
 ---

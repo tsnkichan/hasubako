@@ -5,8 +5,6 @@ album: cover
 category: "团曲"
 center: 梢
 lyrics_video: https://www.bilibili.com/video/BV1Y1421Z7Ne
+comment: |
+  > 偶像活动！OP2
 ---
-
-### 💬 歌曲评论
-
-> 偶像活动！OP2

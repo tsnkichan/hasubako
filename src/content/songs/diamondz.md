@@ -5,21 +5,19 @@ release_date: '2025-08-20'
 category: DOLLCHESTRA
 album: dc六单
 center: 沙耶香
+lyrics: TATSUNE
+music: 坂本 龍
+arrange: 前嶋康明
 first_live: 五巡 dc场 day1
 first_live_date: '2025-11-08'
+video: https://www.bilibili.com/video/BV1moePz8Eju
 date: '2025-08-20'
+comment: |
+  > 五巡主题曲，dc的方片，“这是小铃同学的曲子”
+  > 现在的 DOLLCHESTRA，最配得上钻石。
+  > 这首歌里，塞满了沙耶香前辈看着徒町时想到的很多事。
+  > 钻石原石被打磨，越来越闪耀。
 ---
-
-### 💬 歌曲评论
-
-> 五巡主题曲，dc的方片，“这是小铃同学的曲子”
-
-> 。现在的 DOLLCHESTRA，最配得上钻石。
-
-> 这首歌里，塞满了沙耶香前辈看着徒町时想到的很多事。
-
-> 钻石原石被打磨，越来越闪耀。
-
 ### 🎤 歌词
 
 進化中のダイヤを磨く

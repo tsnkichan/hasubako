@@ -1,5 +1,5 @@
 ---
-name: 桂城 泉
+name: 桂城泉
 en_name: Katsura Izumi
 nickname: 泉 / izumi
 color: "#00A99D"

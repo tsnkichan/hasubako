@@ -5,7 +5,7 @@ image: "/novels/note-07.webp"
 series: "note"
 date: ""
 description: |
-  沙知的高一往事 致明日天空下的我们
+  沙知的高一往事 《致明日天空下的我们》
 link: "https://www.bilibili.com/opus/1272957701571215369"
 comic_link_1: ""
 ---

@@ -1,5 +1,5 @@
 ---
-name: 日野下 花帆
+name: 日野下花帆
 en_name: Hinoshita Kaho
 nickname: かほ / kaho
 color: "#F8B500"

@@ -5,4 +5,6 @@ album: cover
 category: "团曲"
 center: 慈
 lyrics_video: https://www.bilibili.com/video/BV1Sy411i7pQ
+comment: |
+  > 缪斯三单
 ---

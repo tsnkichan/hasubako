@@ -1,5 +1,5 @@
 ---
-name: 安养寺 姬芽
+name: 安养寺姬芽
 en_name: Anyoji Hime
 nickname: ひめ / hime
 color: "#C084FC"

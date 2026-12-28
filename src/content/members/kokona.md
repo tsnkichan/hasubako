@@ -5,6 +5,7 @@ nickname: "なっす (Nassu)/ 茄"
 birthday: "01-28"
 hometown: "长崎县"
 height: 155
+agency: "Amuse"
 character: "村野 沙耶香"
 image: "/members/Kokona.webp"
 sticker: /birthday/kokona.webp

@@ -113,29 +113,11 @@ const isHomePage = Astro.url.pathname === '/';
   <style is:global>
     /* 字体注册 */
     @font-face {
-      font-family: 'Kaisei Tokumin';
-      src: url('/fonts/KaiseiTokumin-Regular.ttf') format('truetype');
-      font-weight: 400;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'Kaisei Tokumin';
-      src: url('/fonts/KaiseiTokumin-Medium.ttf') format('truetype');
-      font-weight: 500;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'Kaisei Tokumin';
-      src: url('/fonts/KaiseiTokumin-Bold.ttf') format('truetype');
-      font-weight: 700;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: 'Kaisei Tokumin';
-      src: url('/fonts/KaiseiTokumin-ExtraBold.ttf') format('truetype');
-      font-weight: 800;
-      font-display: swap;
-    }
+  font-family: 'Kaisei Tokumin';
+  src: url('/fonts/KaiseiTokumin-Bold.woff2') format('woff2');
+  font-weight: 400 700; /* 覆盖常规到粗体，让 500 也能匹配 */
+  font-display: swap;
+}
     :root { 
       --desk-bg: #f5f3f0; --paper-bg: #fffef9; --paper-border: #f0f0f0; 
       --text-date: #374151; --text-muted: #9ca3af; --grid-line: #f0f0f0; 

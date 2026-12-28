@@ -1,43 +1,124 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const livesData = (await getCollection('lives')).map(e => ({ ...e.data, id: e.id }));
-const feslivesData = (await getCollection('feslives')).map(e => ({ ...e.data, id: e.id }));
-const cardsData = (await getCollection('cards')).map(e => ({ ...e.data, id: e.id }));
-const songsData = (await getCollection('songs')).map(e => ({ ...e.data, id: e.id }));
-const comicsData = (await getCollection('comics')).map(e => ({ ...e.data, id: e.id }));
-const withmeetsData = (await getCollection('withmeets')).map(e => ({ ...e.data, id: e.id }));
-const storiesData = (await getCollection('stories')).map(e => ({ ...e.data, id: e.id }));
-const novelsData = (await getCollection('novels')).map(e => ({ ...e.data, id: e.id }));
+const bgDir = path.join(process.cwd(), 'public', 'images', 'calendar-bg');
+const dynamicImageCounts: Record<string, number> = {}
+if (fs.existsSync(bgDir)) {
+  const files = fs.readdirSync(bgDir);
+  files.forEach(file => {
+    const match = file.match(/^(\d{4}-\d{2})-\d+\.webp$/i);
+    if (match) {
+      const monthKey = match[1];
+      dynamicImageCounts[monthKey] = (dynamicImageCounts[monthKey] || 0) + 1;
+    }
+  });
+}
+
+
+const livesData = (await getCollection('lives')).map(e => ({ id: e.id, ...e.data }));
+const feslivesData = (await getCollection('feslives')).map(e => ({ id: e.id, ...e.data }));
+const cardsData = (await getCollection('cards')).map(e => ({ id: e.id, ...e.data }));
+const songsData = (await getCollection('songs')).map(e => ({ id: e.id, ...e.data }));
+const comicsData = (await getCollection('comics')).map(e => ({ id: e.id, ...e.data }));
+const withmeetsData = (await getCollection('withmeets')).map(e => ({ id: e.id, ...e.data }));
+const storiesData = (await getCollection('stories')).map(e => ({ id: e.id, ...e.data }));
+const novelsData = (await getCollection('novels')).map(e => ({ id: e.id, ...e.data }));
 
 const realEvents = {};
 
-// 1. 处理演唱会
+function normalizeDate(dateValue) {
+  if (!dateValue) return null;
+
+  // 1. 原生 Date（如 feslives 的 date 被 YAML/Astro 解析成 Date）
+  if (dateValue instanceof Date && !isNaN(dateValue)) {
+    // 按本地时区取年月日，避免东八区零点前后 toISOString 少一天
+    const y = dateValue.getFullYear();
+    const m = String(dateValue.getMonth() + 1).padStart(2, '0');
+    const d = String(dateValue.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  // 2. 字符串日期（保持原有行为，兼容斜杠和不补零）
+  const str = String(dateValue).replace(/\//g, '-').trim();
+  const match = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!match) return null;
+  return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+}
+
+function firstLines(text, n = 2) {
+  if (!text) return '';
+  const lines = String(text).trim().split('\n').map(l => l.trim()).filter(Boolean);
+  return lines.slice(0, n).join(' / ');
+}
+
+function firstCommentLines(comment, n = 2) {
+  if (!comment) return '';
+  const lines = String(comment)
+    .split('\n')
+    .map(l => l.replace(/^>\s*/, '').trim())
+    .filter(Boolean);
+  return lines.slice(0, n).join(' / ');
+}
+
+// 1. 演唱会
 livesData.forEach(live => {
-  if (!live.date) return;
-  const dateStr = live.date instanceof Date ? live.date.toISOString().slice(0, 10) : String(live.date).split('T')[0];
+  const dateStr = normalizeDate(live.date);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'offline', title: live.name, id: live.id, tag: '演出', tagClass: 'tag-offline' });
+  realEvents[dateStr].push({
+    type: 'offline',
+    title: live.name,
+    id: live.id,
+    tag: '演出',
+    tagClass: 'tag-offline',
+    series: live.series || '',
+    venue: live.venue || live.location || '',
+    desc: firstLines(live.comment || live.description || '', 2)
+  });
 });
 
-// 2. 处理 Fes×Live
+// 2. Fes×Live
 feslivesData.forEach(fes => {
-  if (!fes.date) return;
-  const dateStr = fes.date instanceof Date ? fes.date.toISOString().slice(0, 10) : String(fes.date).split('T')[0];
+  const dateStr = normalizeDate(fes.date);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'game_fes', title: fes.name, id: fes.id, tag: 'Fes×Live', tagClass: 'tag-game_fes' });
+  realEvents[dateStr].push({
+    type: 'game_fes',
+    title: fes.name,
+    id: fes.id,
+    tag: 'Fes×Live',
+    tagClass: 'tag-game_fes',
+    venue: fes.venue || fes.location || '',
+    songs: Array.isArray(fes.songs) ? fes.songs : [],
+    desc: firstLines(fes.comment || fes.description || '', 2)
+  });
 });
 
-// 3. 处理卡池
+// 3. 卡池（cards_thumb，双缩略图）
 cardsData.forEach(card => {
-  if (!card.date) return;
-  const dateStr = String(card.date).replace(/\//g, '-').slice(0, 10); 
+  const rawDate = card.date ? String(card.date).replace(/\//g, '-') : null;
+  const dateStr = normalizeDate(rawDate);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'card', title: card.name, id: card.id, rarity: card.tags || '', tag: '卡面', tagClass: 'tag-card' });
+  const toThumb = (p) => p ? String(p).replace('/cards/', '/cards_thumb/') : '';
+  const before = toThumb(card.image_before);
+  const after = toThumb(card.image_after);
+  realEvents[dateStr].push({
+    type: 'card',
+    title: card.name,
+    id: card.id,
+    rarity: card.tags || '',
+    thumbBefore: before,
+    thumbAfter: after,
+    tag: '卡面',
+    tagClass: 'tag-card'
+  });
 });
 
-// 4. 处理歌曲
+// 4. 歌曲
 function tagClass(cat) {
   if (!cat) return 'tg-mix';
   if (cat === '团曲') return 'tg-team';
@@ -53,103 +134,129 @@ function tagClass(cat) {
 
 songsData.forEach(song => {
   const dateSource = song.date || song.first_live_date;
-  if (!dateSource) return;
-  const dateStr = dateSource instanceof Date ? dateSource.toISOString().slice(0, 10) : String(dateSource).split('T')[0];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+  const dateStr = normalizeDate(dateSource);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'song', title: song.name_zh || song.name, id: song.id, tag: song.category || '', tagClass: tagClass(song.category) });
+  realEvents[dateStr].push({
+    type: 'song',
+    title: song.name_zh || song.name,
+    name_zh: song.name_zh || '',
+    rawName: song.name,
+    id: song.id,
+    tag: song.category || '',
+    tagClass: tagClass(song.category),
+    album: song.album || '',
+    center: song.center || '',
+    desc: firstCommentLines(song.comment, 1)  });
 });
 
-// 5. 处理四格漫画数据
+// 5. 四格漫画
 comicsData.forEach(comic => {
-    const rawDate = comic.date;
-  const episode = comic.episode;
+  const rawDate = comic.date || (comic.data && comic.data.date);
+  const episode = comic.episode || (comic.data && comic.data.episode);
   if (!rawDate || !episode) return;
   const parts = String(rawDate).split('-');
   if (parts.length < 3) return;
-  const dateStr = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+  const formattedDate = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+  const dateStr = normalizeDate(formattedDate);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'comic', title: episode, id: episode, tag: '四格', tagClass: 'tag-comic' });
-});
-
-// 6. 处理 WXM 数据
-withmeetsData.forEach(wxm => {
-  if (!wxm.date) return;
-  const dateStr = wxm.date instanceof Date ? wxm.date.toISOString().slice(0, 10) : String(wxm.date).split('T')[0];
-  if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ 
-    type: 'withmeet', 
-    title: wxm.title, 
-    id: wxm.id, 
-    members: wxm.members ? wxm.members.join('、') : '',
-    tag: 'WXM', 
-    tagClass: 'tag-withmeet' 
+  const img = comic.image || (comic.images && comic.images[0]) || '';
+  realEvents[dateStr].push({
+    type: 'comic',
+    title: episode,
+    id: episode,
+    tag: '四格',
+    tagClass: 'tag-comic',
+    thumb: img
   });
 });
 
-// 7. 处理主线剧情
+// 6. WXM
+withmeetsData.forEach(wxm => {
+  const dateStr = normalizeDate(wxm.date);
+  if (!dateStr) return;
+  if (!realEvents[dateStr]) realEvents[dateStr] = [];
+  const hasArchive = wxm.archive_link && String(wxm.archive_link).trim() !== '';
+  const hasLink = wxm.link && String(wxm.link).trim() !== '';
+  realEvents[dateStr].push({
+    type: 'withmeet',
+    title: wxm.title,
+    id: wxm.id,
+    members: wxm.members ? wxm.members.join('、') : '',
+    location: wxm.location || '',
+    thumb: wxm.image || '',
+    linkType: hasArchive ? '熟肉链接' : (hasLink ? '生肉链接' : ''),
+    linkUrl: hasArchive ? wxm.archive_link : (hasLink ? wxm.link : ''),
+    tag: 'WXM',
+    tagClass: 'tag-withmeet'
+  });
+});
+
+// 7. 主线
 storiesData.forEach(story => {
-  if (!story.date) return;
-  const dateStr = story.date instanceof Date ? story.date.toISOString().slice(0, 10) : String(story.date).split('T')[0];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+  const dateStr = normalizeDate(story.date);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'story', title: story.chapter_title || ('第' + story.chapter + '章'), id: story.id, tag: '主线', tagClass: 'tag-story' });
+  realEvents[dateStr].push({
+    type: 'story',
+    title: story.chapter_title || ('第' + story.chapter + '章'),
+    id: story.id,
+    tag: '主线',
+    tagClass: 'tag-story',
+    thumb: story.image || '',
+    desc: story.description || ''
+  });
 });
 
-// 8. 处理小说
+// 8. 小说
 novelsData.forEach(novel => {
-  if (!novel.date) return;
-  const dateStr = novel.date instanceof Date ? novel.date.toISOString().slice(0, 10) : String(novel.date).split('T')[0];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+  const dateStr = normalizeDate(novel.date);
+  if (!dateStr) return;
   if (!realEvents[dateStr]) realEvents[dateStr] = [];
-  realEvents[dateStr].push({ type: 'novel', title: novel.title, id: novel.id, tag: '小说', tagClass: 'tag-novel' });
+  realEvents[dateStr].push({
+    type: 'novel',
+    title: novel.title,
+    id: novel.id,
+    tag: '小说',
+    tagClass: 'tag-novel',
+    series: novel.series || '',
+    release_date: novel.release_date || '',
+    thumb: novel.image || '',
+    desc: novel.description || ''
+  });
 });
 
-// 获取 characters / members 集合
+// 生日贴纸
 const charactersData = (await getCollection('characters')).map(e => ({ id: e.id, ...e.data }));
 const membersData = (await getCollection('members')).map(e => ({ id: e.id, ...e.data }));
-
-// ★ 构建生日贴纸字典（直接存图片路径）
 const stickersByDate = {};
-
 function extractBirthday(birthday) {
   if (!birthday) return null;
   const match = String(birthday).match(/(\d{1,2})[月\-/](\d{1,2})/);
-  if (match) {
-    return match[1].padStart(2, '0') + '-' + match[2].padStart(2, '0');
-  }
-  return null;
+  return match ? match[1].padStart(2, '0') + '-' + match[2].padStart(2, '0') : null;
 }
-
 charactersData.forEach(c => {
   if (!c.sticker) return;
   const mmDd = extractBirthday(c.birthday);
-  if (mmDd) {
-    if (!stickersByDate[mmDd]) stickersByDate[mmDd] = [];
-    stickersByDate[mmDd].push(c.sticker);
-  }
+  if (mmDd) { (stickersByDate[mmDd] ||= []).push(c.sticker); }
 });
-
 membersData.forEach(m => {
   if (!m.sticker) return;
   const mmDd = extractBirthday(m.birthday);
-  if (mmDd) {
-    if (!stickersByDate[mmDd]) stickersByDate[mmDd] = [];
-    stickersByDate[mmDd].push(m.sticker);
-  }
+  if (mmDd) { (stickersByDate[mmDd] ||= []).push(m.sticker); }
 });
 
-const initialData = { 
-  events: realEvents, 
-  stickers: stickersByDate 
-};
-const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
+const initialData = { events: realEvents, stickers: stickersByDate, monthImages: dynamicImageCounts };
+const eventsJson = JSON.stringify(initialData)
+  .replace(/</g, '\\u003c')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029');
 ---
 
 <Layout title="莲之百宝箱" month={4}>
   <div id="app">
     <script type="application/json" id="data-bank" set:html={eventsJson}></script>
-    
     <div class="page">
       <article class="calendar-sheet">
         <header class="calendar-banner">
@@ -158,17 +265,14 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
             <span class="year" id="current-year">2023</span>
             <span class="month" id="current-month">4月</span>
           </h1>
-          <button class="nav prev" id="btn-prev">‹</button>
-          <button class="nav next" id="btn-next">›</button>
+          <button class="nav prev" id="btn-prev" aria-label="上个月">‹</button>
+          <button class="nav next" id="btn-next" aria-label="下个月">›</button>
         </header>
-
         <section class="calendar-week-header">
           <div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div>
           <div class="weekday">木</div><div class="weekday">金</div><div class="weekday">土</div><div class="weekday">日</div>
         </section>
-
         <section class="calendar-days" id="calendar-days"></section>
-
         <div class="legend" id="legend-container">
           <span class="legend-item" id="legend-story" style="display: none;"><span class="dot dot-story"></span>主线剧情</span>
           <span class="legend-item" id="legend-novel" style="display: none;"><span class="dot dot-novel"></span>小说</span>
@@ -182,7 +286,7 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
       </article>
     </div>
 
-    <div class="day-popup" hidden id="day-popup">
+    <div class="day-popup" hidden id="day-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title">
       <div class="day-popup-backdrop" id="popup-backdrop"></div>
       <div class="day-popup-panel">
         <header class="day-popup-header">
@@ -193,9 +297,10 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
       </div>
     </div>
 
+    <div id="preview-layer" aria-live="polite"></div>
+
     <div class="jump-list jump-years" id="jump-years" hidden></div>
     <div class="jump-list jump-months" id="jump-months" hidden></div>
-
     <div class="daily-holiday">
       <span class="jp-text">毎日が</span><span class="en-text">Holiday</span>
     </div>
@@ -207,39 +312,11 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 
   <style is:global>
-    /* 基础容器 */
     #app { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
     .page { position: relative; z-index: 2; width: 100%; max-width: 1100px; margin: 0 auto; padding: 16px 24px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
-    
-    /* ★ 核心：日历纸张接受随机背景图 */
-    .calendar-sheet { 
-      background-color: var(--paper-bg); 
-      border: 1px solid var(--paper-border); 
-      border-radius: var(--paper-radius); 
-      box-shadow: var(--paper-shadow); 
-      overflow: hidden; 
-      display: flex; 
-      flex-direction: column; 
-      flex: 1; 
-      position: relative;
-      background-image: var(--calendar-bg, none);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    .calendar-sheet::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: rgba(255, 254, 249, 0.65);
-      z-index: 0;
-      pointer-events: none;
-    }
-
+    .calendar-sheet { background-color: var(--paper-bg); border: 1px solid var(--paper-border); border-radius: var(--paper-radius); box-shadow: var(--paper-shadow); overflow: hidden; display: flex; flex-direction: column; flex: 1; position: relative; background-image: var(--calendar-bg, none); background-size: cover; background-position: center; background-repeat: no-repeat; }
+    .calendar-sheet::before { content: ''; position: absolute; inset: 0; background-color: rgba(255, 254, 249, 0.65); z-index: 0; pointer-events: none; }
     .calendar-banner, .calendar-week-header, .calendar-days, .legend { position: relative; z-index: 1; }
-
-    /* 日历头部 */
     .calendar-banner { position: relative; height: 100px; flex-shrink: 0; overflow: hidden; background: transparent; }
     .banner-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.02) 0%, transparent 40%, var(--paper-bg) 100%); pointer-events: none; }
     .month-title { position: absolute; left: 56px; bottom: 12px; margin: 0; color: #374151; font-weight: 500; display: flex; align-items: baseline; gap: 8px; z-index: 10; }
@@ -247,90 +324,78 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
     .month-title .year:hover, .month-title .month:hover { opacity: 0.6; }
     .month-title .year { font-size: 16px; opacity: 0.8; }
     .month-title .month { font-size: 32px; font-weight: 600; }
-    
     .nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.8); color: #374151; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; transition: background 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
     .nav:hover { background: #fff; }
     .nav.prev { left: 16px; } .nav.next { right: 16px; }
-    
-    /* 日历格子 */
     .calendar-week-header { display: grid; grid-template-columns: repeat(7, 1fr); padding: 12px 16px 0 16px; flex-shrink: 0; }
     .weekday { text-align: center; font-size: 16px; font-weight: 500; letter-spacing: 2px; color: var(--text-date); padding: 10px 0; border-bottom: 1px solid var(--grid-line); font-family: 'Kaisei Tokumin', sans-serif; }
-    .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 16px 12px 16px; flex: 1; grid-auto-rows: 1fr; }
-    .day { padding: 6px; border-right: 1px solid var(--grid-line); border-bottom: 1px solid var(--grid-line); position: relative; cursor: default; transition: background 0.2s; min-height: 0; }
+    .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 16px 12px 16px; flex: 1; grid-auto-rows: minmax(85px, 1fr); }
+    .day { padding: 6px; border-right: 1px solid var(--grid-line); border-bottom: 1px solid var(--grid-line); position: relative; cursor: default; transition: background 0.2s; min-height: 85px; overflow: hidden; }
     .day:has(.dots) { cursor: pointer; }
     .day:has(.dots):hover { background: rgba(249, 250, 251, 0.6); }
+    .day:focus-visible { outline: 2px solid #ff8fab; outline-offset: -2px; background: rgba(255, 240, 245, 0.8); z-index: 5; }
     .day:nth-child(7n) { border-right: none; }
     .day .date { font-size: 13px; color: var(--text-date); text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff; }
     .day.other-month .date { color: var(--text-other); }
     .calendar-days .day:not(.other-month):nth-child(7n-1) .date { color: var(--text-weekend-sat); }
     .calendar-days .day:not(.other-month):nth-child(7n) .date { color: var(--text-weekend-sun); }
-    
-    /* ★ 圆点颜色 (彩虹色) */
-    .dots { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-    
-    .dot-story { background: #a855f7; }      /* 紫 - 主线 */
-    .dot-novel { background: #0ea5e9; }      /* 浅蓝 - 小说 */
-    .dot-withmeet { background: #fbbf24; }   /* 黄 - WXM */
-    .dot-card { background: #22c55e; }       /* 绿 - 卡面 */
-    .dot-song { background: #f97316; }       /* 橙 - 歌曲 */
-    .dot-offline { background: #ef4444; }    /* 红 - 演出 */
-    .dot-game_fes { background: #3b82f6; }   /* 蓝 - Fes */
-    .dot-comic { background: #fbbf24; }      /* 黄 - 四格 */
-    
-    /* 图例 */
-    .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 24px; border-top: 1px solid var(--grid-line); font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+    .dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+    }
+
+    .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .dot-story { background: #a855f7; }
+    .dot-novel { background: #0ea5e9; }
+    .dot-withmeet { background: #fbbf24; }
+    .dot-card { background: #22c55e; }
+    .dot-song { background: #f97316; }
+    .dot-offline { background: #ef4444; }
+    .dot-game_fes { background: #3b82f6; }
+    .dot-comic { background: #fbbf24; }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 24px; border-top: 1px solid var(--grid-line); font-size: 12px; color: #1e293b; font-weight: 600; flex-shrink: 0; text-shadow: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 2px 4px rgba(0,0,0,0.2); }
     .legend-item { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; transition: opacity 0.2s, filter 0.2s; }
     .legend-item:hover { opacity: 0.8; }
     .legend-item.disabled { opacity: 0.4; filter: grayscale(100%); text-decoration: line-through; }
     .legend .dot { width: 8px; height: 8px; }
-
-    /* 弹窗与跳转 */
     .day-popup { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
     .day-popup[hidden] { display: none; }
     .day-popup-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.3); }
     .day-popup-panel { position: relative; width: 90%; max-width: 400px; max-height: 70vh; overflow-y: auto; background: var(--paper-bg); border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
-    .day-popup-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--grid-line); position: sticky; top: 0; background: var(--paper-bg); }
+    .day-popup-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--grid-line); position: sticky; top: 0; background: var(--paper-bg); z-index: 2; }
     .day-popup-title { margin: 0; font-size: 16px; font-weight: 500; }
     .day-popup-close { border: none; background: none; font-size: 24px; cursor: pointer; color: var(--text-muted); line-height: 1; }
     .day-popup-list { list-style: none; margin: 0; padding: 8px 0; }
     .day-popup-list li { padding: 0; border-bottom: 1px solid var(--grid-line); }
     .day-popup-list li:last-child { border-bottom: none; }
     .day-popup-list .dot { width: 8px; height: 8px; flex-shrink: 0; }
-    .day-popup-list a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; text-decoration: none; color: var(--text-date); font-size: 14px; transition: background 0.2s; }
+    .day-popup-list a { display: flex; align-items: center; gap: 12px; padding: 12px 20px; text-decoration: none; color: var(--text-date); font-size: 14px; transition: background 0.2s; cursor: pointer; }
     .day-popup-list a:hover { background: #f5f3f0; }
     .jump-list { position: fixed; z-index: 150; background: var(--paper-bg); border: 1px solid var(--grid-line); border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); padding: 5px; }
     .jump-list[hidden] { display: none; }
     .jump-years, .jump-months { display: flex; flex-direction: column; max-height: calc(100vh - 160px); overflow-y: auto; }
     .jump-item { border: none; background: none; cursor: pointer; font-family: inherit; color: var(--text-date); border-radius: 6px; transition: background 0.15s; white-space: nowrap; }
-    .jump-years .jump-item { padding: 6px 20px; font-size: 16px; text-align: center; } 
+    .jump-years .jump-item { padding: 6px 20px; font-size: 16px; text-align: center; }
     .jump-months .jump-item { padding: 6px 20px; font-size: 13px; text-align: center; }
     .jump-item:hover { background: var(--desk-bg); }
     .jump-item.current { color: var(--text-muted); cursor: default; }
     .jump-item.current:hover { background: none; }
-    .dot-tooltip { position: fixed; z-index: 200; max-width: 260px; padding: 6px 12px; background: rgba(55, 65, 81, 0.95); color: #fff; font-size: 12px; border-radius: 4px; pointer-events: none; white-space: pre-wrap; line-height: 1.6; }    
+    .dot-tooltip { position: fixed; z-index: 200; max-width: 260px; padding: 6px 12px; background: rgba(55, 65, 81, 0.95); color: #fff; font-size: 12px; border-radius: 4px; pointer-events: none; white-space: pre-wrap; line-height: 1.6; }
     .dot-tooltip[hidden] { display: none; }
-
-    /* 每日Holiday */
-    .daily-holiday { position: fixed; right: 0; bottom: 0; z-index: 999; color: #1a1a1a; opacity: 0.85; padding-right: 15px; padding-bottom: 30px; pointer-events: none; user-select: none; transform: rotate(-6deg); transform-origin: bottom right; display: flex; align-items: baseline; gap: 4px; }
-    .jp-text { font-family: 'Kaisei Tokumin', sans-serif; font-size: 24px; letter-spacing: 6px; -webkit-text-stroke: 0.5px #111; text-shadow: 1px 1px 0px rgba(255,255,255,0.6), 2px 2px 2px rgba(0,0,0,0.15); }
-    .en-text { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; letter-spacing: 1px; -webkit-text-stroke: 0.8px #111; text-shadow: 1px 1px 0px rgba(255,255,255,0.7), 1.5px 1.5px 2px rgba(0,0,0,0.2); }
-
-    @media (max-width: 640px) {
-      .page { padding: 8px; }
-      .calendar-banner { height: 80px; }
-      .month-title .month { font-size: 24px; }
-      .daily-holiday { padding-right: 10px; padding-bottom: 20px; }
-      .jp-text { font-size: 18px; letter-spacing: 4px; }
-      .en-text { font-size: 26px; }
-    }
-    
-    /* ===== 弹窗内的小标签样式 ===== */
+    .daily-holiday { position: fixed; right: 0; bottom: 0; z-index: 999; opacity: 0.85; padding-right: 15px; padding-bottom: 30px; pointer-events: none; user-select: none; transform: rotate(-6deg); transform-origin: bottom right; display: flex; align-items: baseline; gap: 4px; }
+    .jp-text { font-family: 'Kaisei Tokumin', sans-serif; font-size: 24px; letter-spacing: 6px; color: #ff8fab; -webkit-text-stroke: 1.5px #fff; text-shadow: none; }
+    .en-text { font-family: 'Dancing Script', cursive; font-size: 34px; font-weight: 700; letter-spacing: 1px; color: #ff8fab; -webkit-text-stroke: 1.5px #fff; text-shadow: none; }
     .day-popup-list .popup-text { flex: 1; min-width: 0; text-align: left; font-size: 15px; font-weight: 500; }
-    
     .mini-tag { flex-shrink: 0; font-size: 11px; line-height: 1.6; padding: 2px 8px; border-radius: 10px; border: 1px solid transparent; white-space: nowrap; }
-
-    /* ★ 弹窗小标签颜色 (与圆点对应) */
     .mini-tag.tag-offline { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
     .mini-tag.tag-game_fes { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
     .mini-tag.tag-card { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
@@ -338,8 +403,6 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
     .mini-tag.tag-withmeet { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .mini-tag.tag-story { background: #f3e8ff; color: #6d28d9; border-color: #e9d5ff; }
     .mini-tag.tag-novel { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-
-    /* 歌曲标签统一用橙色 */
     .mini-tag.tag-song,
     .mini-tag.tag-song.tg-team,
     .mini-tag.tag-song.tg-cb,
@@ -348,69 +411,145 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
     .mini-tag.tag-song.tg-en,
     .mini-tag.tag-song.tg-solo,
     .mini-tag.tag-song.tg-gen,
-    .mini-tag.tag-song.tg-cover { 
-      background: #ffedd5; 
-      color: #c2410c;      
-      border-color: #fed7aa; 
-    }
+    .mini-tag.tag-song.tg-cover { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .sticker-container { position: absolute; right: 2px; bottom: 2px; display: flex; flex-direction: row-reverse; gap: 0; z-index: 5; pointer-events: none; }
+    .date-sticker { width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
 
-    /* ★ 新增：生日贴纸容器（横向并排） */
-    .sticker-container {
+    /* ===== 预览层 ===== */
+    #preview-layer { position: fixed; inset: 0; pointer-events: none; z-index: 300; }
+    .preview-window {
       position: absolute;
-      right: 2px;
-      bottom: 2px;
-      display: flex;
-      flex-direction: row-reverse;
-      gap: 0px;
-      z-index: 5;
-      pointer-events: none; 
+      width: 320px;
+      min-width: 220px;
+      min-height: 160px;
+      max-width: 90vw;
+      max-height: 80vh;
+      overflow: auto;
+      pointer-events: auto;
+      background: var(--paper-bg);
+      border: 1px solid var(--grid-line);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+      padding: 0 16px 16px;
+      font-size: 13px;
     }
-
-    /* ★ 生日贴纸图片 */
-    .date-sticker {
-      width: 36px;
-      height: 36px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 -16px 8px;
+      padding: 10px 16px 8px;
+      background: var(--paper-bg);
+      border-bottom: 1px solid var(--grid-line);
+      cursor: move;
+      user-select: none;
+    }
+    .preview-close { border: none; background: none; font-size: 20px; line-height: 1; cursor: pointer; color: var(--text-muted); }
+    .preview-close:hover { color: var(--text-date); }
+    .preview-title { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: var(--text-date); }
+    .preview-thumb { display: block; width: 100%; max-width: 180px; margin: 0 auto 10px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .preview-thumbs { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+    .preview-thumbs .preview-thumb { width: calc(50% - 4px); max-width: 150px; margin: 0; }
+    .preview-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 5px 0; border-bottom: 1px dashed var(--grid-line); color: var(--text-muted); }
+    .preview-row > span { flex: 0 0 auto; white-space: nowrap; }
+    .preview-row > b { color: var(--text-date); font-weight: 600; text-align: right; word-break: break-word; }
+    .preview-row .member-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    .preview-row .member-chip { display: inline-block; white-space: nowrap; }
+    .preview-row .center-lines { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.5; }
+    .preview-desc { margin: 6px 0 0; color: var(--text-muted); line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .preview-songs { margin-top: 10px; }
+    .preview-songs-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+    }
+    .preview-song-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+    }
+    .preview-songs {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--grid-line);
+}
+.preview-songs-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.preview-song-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  counter-reset: song;
+}
+.preview-song-list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-date);
+}
+.preview-song-list li::before {
+  counter-increment: song;
+  content: counter(song) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+    .preview-go { display: inline-block; margin-top: 12px; padding: 7px 14px; background: #ff8fab; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    .preview-go:hover { background: #f43f5e; }
+    .preview-ext-link { color: #ff8fab; text-decoration: none; border-bottom: 1px dashed #ff8fab; }
+    .preview-ext-link:hover { color: #f43f5e; border-bottom-style: solid; }
+    .preview-resize {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      background: linear-gradient(135deg, transparent 50%, #cbd5e1 50%);
+      border-bottom-right-radius: 12px;
     }
 
     @media (max-width: 640px) {
-      .sticker-container {
-        right: 1px;
-        bottom: 1px;
-        gap: 1px;
-      }
-      .date-sticker {
-        width: 24px;
-        height: 24px;
-      }
+      .page { padding: 8px; }
+      .calendar-banner { height: 80px; }
+      .month-title .month { font-size: 24px; }
+      .daily-holiday { padding-right: 10px; padding-bottom: 20px; }
+      .jp-text { font-size: 18px; letter-spacing: 4px; }
+      .en-text { font-size: 26px; }
+      .calendar-days { grid-auto-rows: minmax(70px, 1fr); }
+      .day { min-height: 70px; }
+      .date-sticker { width: 24px; height: 24px; }
     }
   </style>
 
   <script>
-        // @ts-nocheck
+    // @ts-nocheck
     document.addEventListener('DOMContentLoaded', function() {
-      
-      var monthImageCounts = {
-        '2022-04': 1, '2022-05': 2, '2022-06': 2, '2022-07': 1, '2022-08': 1, '2022-09': 1, '2022-10': 1, '2022-11': 1, '2022-12': 1,
-        '2023-01': 1, '2023-02': 1, '2023-03': 1, 
-        '2023-04': 5, '2023-05': 3, '2023-06': 3, '2023-07': 3, '2023-08': 3, '2023-09': 4, '2023-10': 4, '2023-11': 3, '2023-12': 3,
-        '2024-01': 3, '2024-02': 4, '2024-03': 3, '2024-04': 3, '2024-05': 4, '2024-06': 3, '2024-07': 4, '2024-08': 3, '2024-09': 3, '2024-10': 3, '2024-11': 1, '2024-12': 3,
-        '2025-01': 6, '2025-02': 1, '2025-03': 5, '2025-04': 2, '2025-05': 2, '2025-06': 6, '2025-07': 3, '2025-08': 2, '2025-09': 3, '2025-10': 4, '2025-11': 3, '2025-12': 2,
-        '2026-01': 3, '2026-02': 2, '2026-03': 5, '2026-04': 4, '2026-05': 3, '2026-06': 3, '2026-07': 3
-      };
-
       var eventsData = {};
       var stickersData = {};
-
-      try { 
-        var parsedData = JSON.parse(document.querySelector('#data-bank').textContent); 
+      var monthImagesData = {};
+      try {
+        var parsedData = JSON.parse(document.querySelector('#data-bank').textContent);
         eventsData = parsedData.events || {};
-        stickersData = parsedData.stickers || {}; 
-      } catch (err) { 
-        console.error('日历数据解析失败：', err); 
-      }
-      
+        stickersData = parsedData.stickers || {};
+        monthImagesData = parsedData.monthImages || {};
+      } catch (err) { console.error('日历数据解析失败：', err); }
+
       var currentYear = 2023;
       var currentMonth = 4;
       var MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
@@ -420,24 +559,21 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
 
       function render(year, month) {
         daysContainer.innerHTML = '';
-        
         var firstDay = new Date(year, month - 1, 1);
         var startWeekday = (firstDay.getDay() + 6) % 7;
         var daysInMonth = new Date(year, month, 0).getDate();
         var daysInPrevMonth = new Date(year, month - 1, 0).getDate();
-
         var cells = [];
         var prevM = month - 1, prevY = year;
         if (prevM < 1) { prevM = 12; prevY--; }
-        for (var i = startWeekday - 1; i >= 0; i--) { cells.push({ day: daysInPrevMonth - i, otherMonth: true, y: prevY, m: prevM }); }
-        for (var d = 1; d <= daysInMonth; d++) { cells.push({ day: d, otherMonth: false, y: year, m: month }); }
+        for (var i = startWeekday - 1; i >= 0; i--) cells.push({ day: daysInPrevMonth - i, otherMonth: true, y: prevY, m: prevM });
+        for (var d = 1; d <= daysInMonth; d++) cells.push({ day: d, otherMonth: false, y: year, m: month });
         var nextM = month + 1, nextY = year;
         if (nextM > 12) { nextM = 1; nextY++; }
         var nd = 1;
-        while (cells.length < 42) { cells.push({ day: nd++, otherMonth: true, y: nextY, m: nextM }); }
+        while (cells.length < 42) cells.push({ day: nd++, otherMonth: true, y: nextY, m: nextM });
 
         var activeTypes = new Set();
-
         cells.forEach(function(c) {
           var div = document.createElement('div');
           div.className = 'day' + (c.otherMonth ? ' other-month' : '');
@@ -448,130 +584,63 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
           if (stickersData[mmDd] && !c.otherMonth) {
             var stickerContainer = document.createElement('div');
             stickerContainer.className = 'sticker-container';
-
             stickersData[mmDd].forEach(function(src) {
               var img = document.createElement('img');
-              img.src = src;
-              img.className = 'date-sticker';
-              img.loading = 'lazy';
+              img.src = src; img.className = 'date-sticker'; img.loading = 'lazy';
               stickerContainer.appendChild(img);
             });
             div.appendChild(stickerContainer);
           }
 
           var dateSpan = document.createElement('span');
-          dateSpan.className = 'date';
-          dateSpan.textContent = c.day;
+          dateSpan.className = 'date'; dateSpan.textContent = c.day;
           div.appendChild(dateSpan);
 
           var events = (!c.otherMonth && eventsData[dateStr]) ? eventsData[dateStr] : [];
           if (events.length > 0) {
             var dotsDiv = document.createElement('div');
             dotsDiv.className = 'dots';
-            
-            var dayHighNames = new Set(), dayLowNames = new Set(), hasCardEvent = false, nonCardEvents = [], songNames = [], comicNames = [], withmeetNames = [];
-            var storyNames = [];
-            var novelNames = [];
+            var dayHighNames = new Set(), dayLowNames = new Set(), hasCardEvent = false, nonCardEvents = [], songNames = [], comicNames = [], withmeetNames = [], storyNames = [], novelNames = [];
             events.forEach(function(e) {
               var dotType = e.type || 'live';
               if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet' && dotType !== 'story' && dotType !== 'novel') dotType = 'offline';
-                 
               if (dotType === 'card') {
                 hasCardEvent = true;
                 var start = e.title.indexOf('［'); var end = e.title.indexOf('］');
                 if (start === -1) start = e.title.indexOf('['); if (end === -1) end = e.title.indexOf(']');
                 var name = e.title;
-                if (start !== -1 && end !== -1 && end > start) { name = e.title.substring(start + 1, end); } 
-                else { name = e.title.replace(/^[a-zA-Z]*(UR|SR|R|DR|BR|mUR|LR)\s*/, '').replace(/\s*\(.*?\)/, '').trim(); }
+                if (start !== -1 && end !== -1 && end > start) name = e.title.substring(start + 1, end);
+                else name = e.title.replace(/^[a-zA-Z]*(UR|SR|R|DR|BR|mUR|LR)\s*/, '').replace(/\s*\(.*?\)/, '').trim();
                 if (/UR|MUR|LR|BR/i.test(e.rarity || '')) dayHighNames.add(name); else dayLowNames.add(name);
-              } else if (dotType === 'song') {
-                songNames.push(e.title);
-              } else if (dotType === 'comic') {    
-                comicNames.push(e.title);          
-              } else if (dotType === 'withmeet') { 
-                withmeetNames.push(e.title);          
-              } else if (dotType === 'story') {
-                storyNames.push(e.title);
-              } else if (dotType === 'novel') {
-                novelNames.push(e.title);
-              } else { 
-                nonCardEvents.push({ type: dotType, title: e.title, id: e.id }); 
-              }
+              } else if (dotType === 'song') songNames.push(e.title);
+              else if (dotType === 'comic') comicNames.push(e.title);
+              else if (dotType === 'withmeet') withmeetNames.push(e.title);
+              else if (dotType === 'story') storyNames.push(e.title);
+              else if (dotType === 'novel') novelNames.push(e.title);
+              else nonCardEvents.push({ type: dotType, title: e.title, id: e.id });
             });
 
             nonCardEvents.forEach(function(ev) {
               activeTypes.add(ev.type);
-              if (disabledTypes.has(ev.type)) return; 
+              if (disabledTypes.has(ev.type)) return;
               var dotSpan = document.createElement('span');
-              dotSpan.className = 'dot dot-' + ev.type;
-              dotSpan.dataset.title = ev.title;
+              dotSpan.className = 'dot dot-' + ev.type; dotSpan.dataset.title = ev.title;
               dotsDiv.appendChild(dotSpan);
             });
-
             if (hasCardEvent) {
               activeTypes.add('card');
               if (!disabledTypes.has('card')) {
-                var dotSpan = document.createElement('span');
-                dotSpan.className = 'dot dot-card';
+                var dotSpan = document.createElement('span'); dotSpan.className = 'dot dot-card';
                 var displayNames = dayHighNames.size > 0 ? Array.from(dayHighNames) : Array.from(dayLowNames);
-                dotSpan.dataset.title = displayNames.join('、');
-                dotsDiv.appendChild(dotSpan);
+                dotSpan.dataset.title = displayNames.join('、'); dotsDiv.appendChild(dotSpan);
               }
             }
-
-            if (songNames.length > 0) {
-              activeTypes.add('song'); 
-              if (!disabledTypes.has('song')) {
-                var songDot = document.createElement('span');
-                songDot.className = 'dot dot-song';
-                songDot.dataset.title = songNames.join('\n');
-                dotsDiv.appendChild(songDot);
-              }
-            }
-            
-            if (comicNames.length > 0) {
-              activeTypes.add('comic'); 
-              if (!disabledTypes.has('comic')) {
-                var comicDot = document.createElement('span');
-                comicDot.className = 'dot dot-comic';
-                comicDot.dataset.title = comicNames.join('\n');
-                dotsDiv.appendChild(comicDot);
-              }
-            }
-
-            if (withmeetNames.length > 0) {
-              activeTypes.add('withmeet'); 
-              if (!disabledTypes.has('withmeet')) {
-                var withmeetDot = document.createElement('span');
-                withmeetDot.className = 'dot dot-withmeet';
-                withmeetDot.dataset.title = withmeetNames.join('\n');
-                dotsDiv.appendChild(withmeetDot);
-              }
-            }
-             
-            if (storyNames.length > 0) {
-              activeTypes.add('story'); 
-              if (!disabledTypes.has('story')) {
-                var storyDot = document.createElement('span');
-                storyDot.className = 'dot dot-story';
-                storyDot.dataset.title = storyNames.join('\n');
-                dotsDiv.appendChild(storyDot);
-              }
-            }
-            
-            if (novelNames.length > 0) {
-              activeTypes.add('novel'); 
-              if (!disabledTypes.has('novel')) {
-                var novelDot = document.createElement('span');
-                novelDot.className = 'dot dot-novel';
-                novelDot.dataset.title = novelNames.join('\n');
-                dotsDiv.appendChild(novelDot);
-              }
-            }
-            
-            if (dotsDiv.children.length > 0) {
-              div.appendChild(dotsDiv);
-            }
+            if (songNames.length > 0) { activeTypes.add('song'); if (!disabledTypes.has('song')) { var songDot = document.createElement('span'); songDot.className = 'dot dot-song'; songDot.dataset.title = songNames.join('\n'); dotsDiv.appendChild(songDot); } }
+            if (comicNames.length > 0) { activeTypes.add('comic'); if (!disabledTypes.has('comic')) { var comicDot = document.createElement('span'); comicDot.className = 'dot dot-comic'; comicDot.dataset.title = comicNames.join('\n'); dotsDiv.appendChild(comicDot); } }
+            if (withmeetNames.length > 0) { activeTypes.add('withmeet'); if (!disabledTypes.has('withmeet')) { var withmeetDot = document.createElement('span'); withmeetDot.className = 'dot dot-withmeet'; withmeetDot.dataset.title = withmeetNames.join('\n'); dotsDiv.appendChild(withmeetDot); } }
+            if (storyNames.length > 0) { activeTypes.add('story'); if (!disabledTypes.has('story')) { var storyDot = document.createElement('span'); storyDot.className = 'dot dot-story'; storyDot.dataset.title = storyNames.join('\n'); dotsDiv.appendChild(storyDot); } }
+            if (novelNames.length > 0) { activeTypes.add('novel'); if (!disabledTypes.has('novel')) { var novelDot = document.createElement('span'); novelDot.className = 'dot dot-novel'; novelDot.dataset.title = novelNames.join('\n'); dotsDiv.appendChild(novelDot); } }
+            if (dotsDiv.children.length > 0) div.appendChild(dotsDiv);
           }
           daysContainer.appendChild(div);
         });
@@ -581,11 +650,7 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
           var legendEl = document.getElementById('legend-' + type);
           if (legendEl) {
             legendEl.style.display = 'flex';
-            if (disabledTypes.has(type)) {
-              legendEl.classList.add('disabled');
-            } else {
-              legendEl.classList.remove('disabled');
-            }
+            if (disabledTypes.has(type)) legendEl.classList.add('disabled'); else legendEl.classList.remove('disabled');
           }
         });
 
@@ -596,45 +661,169 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
         var calendarSheet = document.querySelector('.calendar-sheet');
         if (calendarSheet) {
           var monthStr = String(month).padStart(2, '0');
-          var bgKey = year + '-' + monthStr; 
-          
+          var bgKey = year + '-' + monthStr;
           if (currentBgUrl === null || currentBgUrl.indexOf(bgKey) === -1) {
-            var count = monthImageCounts[bgKey] || 0;
-            if (count > 0) {
-              var randomIndex = Math.floor(Math.random() * count) + 1;
-              currentBgUrl = `/images/calendar-bg/${bgKey}-${randomIndex}.webp`;
-            } else {
-              currentBgUrl = 'none';
-            }
+            var count = monthImagesData[bgKey] || 0;
+            currentBgUrl = count > 0 ? `/images/calendar-bg/${bgKey}-${Math.floor(Math.random() * count) + 1}.webp` : 'none';
           }
-          
           calendarSheet.style.setProperty('--calendar-bg', currentBgUrl === 'none' ? 'none' : `url('${currentBgUrl}')`);
         }
       }
 
       document.getElementById('btn-prev').addEventListener('click', function() {
         currentMonth--; if (currentMonth < 1) { currentMonth = 12; currentYear--; }
-        render(currentYear, currentMonth);
+        window.location.hash = `date=${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       });
       document.getElementById('btn-next').addEventListener('click', function() {
         currentMonth++; if (currentMonth > 12) { currentMonth = 1; currentYear++; }
-        render(currentYear, currentMonth);
+        window.location.hash = `date=${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       });
 
       document.querySelectorAll('.legend-item').forEach(item => {
         item.addEventListener('click', function() {
           var type = this.id.replace('legend-', '');
-          if (disabledTypes.has(type)) {
-            disabledTypes.delete(type);
-            this.classList.remove('disabled');
-          } else {
-            disabledTypes.add(type);
-            this.classList.add('disabled');
-          }
+          if (disabledTypes.has(type)) { disabledTypes.delete(type); this.classList.remove('disabled'); }
+          else { disabledTypes.add(type); this.classList.add('disabled'); }
           render(currentYear, currentMonth);
         });
       });
 
+      // ===== 预览窗口 =====
+      var previewLayer = document.getElementById('preview-layer');
+      var previewZ = 300;
+
+      function buildMemberChips(membersStr) {
+        if (!membersStr) return '-';
+        return `<span class="member-chips">${membersStr.split('、').map(m => `<span class="member-chip">${m}</span>`).join('')}</span>`;
+      }
+
+      function buildCenterLines(centerStr) {
+        if (!centerStr) return '-';
+        var parts = centerStr.split('→').map(s => s.trim()).filter(Boolean);
+        if (parts.length <= 1) return centerStr;
+        return `<span class="center-lines">${parts.map((p, i) => `<span>${i === 0 ? p : '→ ' + p}</span>`).join('')}</span>`;
+      }
+
+      function openPreview(ev, dateStr) {
+        var key = `${ev.type}:${ev.id}`;
+        var existing = previewLayer.querySelector(`[data-preview-id="${key}"]`);
+        if (existing) { existing.style.zIndex = ++previewZ; return; }
+
+        var win = document.createElement('div');
+        win.className = 'preview-window';
+        win.dataset.previewId = key;
+        win.style.zIndex = ++previewZ;
+        var offset = previewLayer.children.length * 24;
+        win.style.left = `${40 + offset}px`;
+        win.style.top = `${80 + offset}px`;
+
+        var extra = '';
+        var detailUrl = '#';
+
+        if (ev.type === 'card') {
+          detailUrl = `/cards/${ev.id}`;
+          var thumbHtml = '';
+          if (ev.thumbBefore && ev.thumbAfter) {
+            thumbHtml = `<div class="preview-thumbs">
+              <img class="preview-thumb" src="${ev.thumbBefore}" alt="未觉醒">
+              <img class="preview-thumb" src="${ev.thumbAfter}" alt="已觉醒">
+            </div>`;
+          } else if (ev.thumbBefore || ev.thumbAfter) {
+            thumbHtml = `<img class="preview-thumb" src="${ev.thumbBefore || ev.thumbAfter}" alt="">`;
+          }
+          extra = `${thumbHtml}
+            <div class="preview-row"><span>稀有度</span><b>${ev.rarity || '-'}</b></div>`;
+        } else if (ev.type === 'withmeet') {
+          detailUrl = `/withmeets/${ev.id}`;
+          extra = `${ev.thumb ? `<img class="preview-thumb" src="${ev.thumb}" alt="">` : ''}
+            <div class="preview-row"><span>成员</span><b>${buildMemberChips(ev.members)}</b></div>
+            ${ev.location ? `<div class="preview-row"><span>地点</span><b>${ev.location}</b></div>` : ''}
+            ${ev.linkUrl ? `<div class="preview-row"><span>${ev.linkType}</span><b><a class="preview-ext-link" href="${ev.linkUrl}" target="_blank" rel="noopener">点击跳转 ↗</a></b></div>` : ''}`;
+        } else if (ev.type === 'song') {
+          detailUrl = `/songs/${ev.id}`;
+          extra = `
+            ${ev.name_zh ? `<div class="preview-row"><span>中文名</span><b>${ev.name_zh}</b></div>` : ''}
+            <div class="preview-row"><span>分类</span><b>${ev.tag || '-'}</b></div>
+            <div class="preview-row"><span>所属专辑</span><b>${ev.album || '-'}</b></div>
+            <div class="preview-row"><span>C位</span><b>${buildCenterLines(ev.center)}</b></div>
+            ${ev.desc ? `<p class="preview-desc">${ev.desc}</p>` : ''}`;
+        } else if (ev.type === 'novel') {
+          detailUrl = `/novels/${ev.id}`;
+          extra = `${ev.thumb ? `<img class="preview-thumb" src="${ev.thumb}" alt="">` : ''}
+            ${ev.series ? `<div class="preview-row"><span>系列</span><b>${ev.series}</b></div>` : ''}
+            ${ev.release_date ? `<div class="preview-row"><span>发售日</span><b>${ev.release_date}</b></div>` : ''}
+            ${ev.desc ? `<p class="preview-desc">${ev.desc}</p>` : ''}`;
+        } else if (ev.type === 'story') {
+          detailUrl = `/stories/${ev.id}`;
+          extra = `${ev.thumb ? `<img class="preview-thumb" src="${ev.thumb}" alt="">` : ''}
+            ${ev.desc ? `<p class="preview-desc">${ev.desc}</p>` : ''}`;
+        } else if (ev.type === 'comic') {
+          detailUrl = `/comics/${ev.id}`;
+          extra = `${ev.thumb ? `<img class="preview-thumb" src="${ev.thumb}" alt="">` : ''}`;
+        } else if (ev.type === 'offline') {
+          detailUrl = `/lives/events/${ev.id}`;
+          extra = `
+            ${ev.series ? `<div class="preview-row"><span>所属系列</span><b>${ev.series}</b></div>` : ''}
+            ${ev.venue ? `<div class="preview-row"><span>场地</span><b>${ev.venue}</b></div>` : ''}
+            ${ev.desc ? `<p class="preview-desc">${ev.desc}</p>` : ''}`;
+        } else if (ev.type === 'game_fes') {
+  detailUrl = `/lives/feslive/${ev.id}`;
+            const songsHtml = (ev.songs && ev.songs.length > 0)
+  ? `<div class="preview-songs">
+       <div class="preview-songs-label">演唱曲目</div>
+       <ol class="preview-song-list">
+         ${ev.songs.map(s => `<li>${s}</li>`).join('')}
+       </ol>
+     </div>`
+  : '';
+  extra = `
+    ${ev.full_name && ev.full_name !== ev.title ? `<div class="preview-row"><span>全称</span><b>${ev.full_name}</b></div>` : ''}
+    ${ev.venue ? `<div class="preview-row"><span>场地</span><b>${ev.venue}</b></div>` : ''}
+    ${songsHtml}
+    ${ev.desc ? `<p class="preview-desc">${ev.desc}</p>` : ''}`;
+            }
+
+        win.innerHTML = `
+          <div class="preview-bar">
+            <span class="mini-tag ${ev.tagClass || ''}">${ev.tag || ''}</span>
+            <button class="preview-close" aria-label="关闭">×</button>
+          </div>
+          <h4 class="preview-title">${ev.title}</h4>
+          ${extra}
+          <a class="preview-go" href="${detailUrl}">查看详情页 →</a>
+          <div class="preview-resize" title="拖动调整大小"></div>
+        `;
+
+        win.addEventListener('mousedown', () => { win.style.zIndex = ++previewZ; });
+        win.querySelector('.preview-close').onclick = () => win.remove();
+        previewLayer.appendChild(win);
+
+        var bar = win.querySelector('.preview-bar');
+        bar.addEventListener('mousedown', function(e) {
+          e.preventDefault();
+          var sx = e.clientX, sy = e.clientY, ol = win.offsetLeft, ot = win.offsetTop;
+          function move(ev) { win.style.left = (ol + ev.clientX - sx) + 'px'; win.style.top = (ot + ev.clientY - sy) + 'px'; }
+          function up() { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); }
+          document.addEventListener('mousemove', move);
+          document.addEventListener('mouseup', up);
+        });
+
+        var handle = win.querySelector('.preview-resize');
+        handle.addEventListener('mousedown', function(e) {
+          e.preventDefault(); e.stopPropagation();
+          var sx = e.clientX, sy = e.clientY, sw = win.offsetWidth, sh = win.offsetHeight;
+          function move(ev) {
+            var w = Math.max(220, Math.min(window.innerWidth * 0.9, sw + ev.clientX - sx));
+            var h = Math.max(160, Math.min(window.innerHeight * 0.8, sh + ev.clientY - sy));
+            win.style.width = w + 'px'; win.style.height = h + 'px';
+          }
+          function up() { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); }
+          document.addEventListener('mousemove', move);
+          document.addEventListener('mouseup', up);
+        });
+      }
+
+      // ===== 日期弹窗 =====
       var popup = document.getElementById('day-popup');
       daysContainer.addEventListener('click', function(e) {
         var dayDiv = e.target.closest('.day');
@@ -648,77 +837,56 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
           if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet' && dotType !== 'story' && dotType !== 'novel') dotType = 'offline';
           return !disabledTypes.has(dotType);
         });
-
         if (filteredEvents.length === 0) return;
 
-        var typePriority = {
-          'story': 1, 'novel': 2, 'comic': 3, 'withmeet': 4, 'song': 5, 'offline': 6, 'game_fes': 7, 'card': 8
-        };
-        
+        var typePriority = { 'story': 1, 'novel': 2, 'comic': 3, 'withmeet': 4, 'song': 5, 'offline': 6, 'game_fes': 7, 'card': 8 };
         filteredEvents.sort(function(a, b) {
           var typeA = a.type || 'live';
           if (typeA !== 'game_fes' && typeA !== 'card' && typeA !== 'song' && typeA !== 'comic' && typeA !== 'withmeet' && typeA !== 'story' && typeA !== 'novel') typeA = 'offline';
           var typeB = b.type || 'live';
           if (typeB !== 'game_fes' && typeB !== 'card' && typeB !== 'song' && typeB !== 'comic' && typeB !== 'withmeet' && typeB !== 'story' && typeB !== 'novel') typeB = 'offline';
-          var priorityA = typePriority[typeA] || 99;
-          var priorityB = typePriority[typeB] || 99;
-          return priorityA - priorityB;
+          return (typePriority[typeA] || 99) - (typePriority[typeB] || 99);
         });
 
         var parts = dateStr.split('-');
         document.getElementById('popup-title').textContent = parts[0] + '年' + parseInt(parts[1]) + '月' + parseInt(parts[2]) + '日';
         var list = document.getElementById('popup-list');
         list.innerHTML = '';
-        
-                filteredEvents.forEach(function(ev) {
+
+        filteredEvents.forEach(function(ev) {
           var li = document.createElement('li');
           var dotType = ev.type || 'live';
-          
           if (dotType !== 'game_fes' && dotType !== 'card' && dotType !== 'song' && dotType !== 'comic' && dotType !== 'withmeet' && dotType !== 'story' && dotType !== 'novel') dotType = 'offline';
-          
+
           var link = document.createElement('a');
-          link.href = '#'; 
-          
-          if (dotType === 'game_fes') link.href = ev.id ? '/lives/feslive/' + ev.id : '#';
-          else if (dotType === 'withmeet') link.href = ev.id ? '/withmeets/' + ev.id : '#'; 
-          else if (dotType === 'comic') link.href = ev.id ? '/comics/' + ev.id : '#';
-          else if (dotType === 'song') link.href = ev.id ? '/songs/' + ev.id : '#';
-          else if (dotType === 'card') link.href = ev.id ? '/cards/' + ev.id : '#';
-          else if (dotType === 'story') link.href = ev.id ? '/stories/' + ev.id : '#';
-          else if (dotType === 'novel') link.href = ev.id ? '/novels/' + ev.id : '#';
-          else if (dotType === 'offline') link.href = ev.id ? '/lives/events/' + ev.id : '#';
-          
-          // 文字部分
+          link.href = 'javascript:void(0)';
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            openPreview(ev, dateStr);
+          });
+
           var textSpan = document.createElement('span');
-          textSpan.className = 'popup-text'; 
-          
-          if (ev.members) {
-            textSpan.textContent = ev.title + ' ——' + ev.members + '';
-          } else {
-            textSpan.textContent = ev.title; 
-          }
-          
-          // 歌曲特殊处理
+          textSpan.className = 'popup-text';
+          if (ev.members) textSpan.textContent = ev.title + ' ——' + ev.members;
+          else textSpan.textContent = ev.title;
+
           if (ev.type === 'song') {
             var typeTag = document.createElement('span');
-            typeTag.className = 'mini-tag tag-song'; 
+            typeTag.className = 'mini-tag tag-song';
             typeTag.textContent = '歌曲';
             typeTag.style.marginRight = '12px';
             link.appendChild(typeTag);
-            
-            link.appendChild(textSpan); 
-            
+            link.appendChild(textSpan);
             if (ev.tag) {
               var catalogSpan = document.createElement('span');
               catalogSpan.textContent = ev.tag;
-              catalogSpan.style.marginLeft = 'auto'; 
+              catalogSpan.style.marginLeft = 'auto';
               catalogSpan.style.fontSize = '13px';
               catalogSpan.style.color = '#94a3b8';
               catalogSpan.style.flexShrink = '0';
               link.appendChild(catalogSpan);
             }
           } else {
-            // 其他类型保持原样
             if (ev.tag) {
               var tagSpan = document.createElement('span');
               var extraClass = ev.type === 'comic' ? 'tag-comic' : '';
@@ -727,11 +895,10 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
               tagSpan.style.marginRight = '12px';
               link.appendChild(tagSpan);
             }
-            link.appendChild(textSpan); 
+            link.appendChild(textSpan);
           }
-          
-          // 把链接放进列表项，并追加到弹窗列表里（这就恢复了点击功能）
-          li.appendChild(link); 
+
+          li.appendChild(link);
           list.appendChild(li);
         });
         popup.hidden = false;
@@ -776,9 +943,9 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
       function openYears() {
         closeJump(); yearsBox.innerHTML = '';
         yearList.forEach(function(y) {
-          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jump-item'; btn.textContent = String(y);
-          if (y === currentYear) { btn.className += ' current'; btn.disabled = true; } 
-          else { btn.addEventListener('click', function() { currentYear = y; render(currentYear, currentMonth); closeJump(); }); }
+          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jump-item'; btn.textContent = y;
+          if (y === currentYear) { btn.className += ' current'; btn.disabled = true; }
+          else { btn.addEventListener('click', function() { window.location.hash = `date=${y}-${String(currentMonth).padStart(2, '0')}`; closeJump(); }); }
           yearsBox.appendChild(btn);
         });
         yearsBox.hidden = false; placeBox(yearsBox, document.getElementById('current-year'));
@@ -787,8 +954,8 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
         closeJump(); monthsBox.innerHTML = '';
         MONTH_NAMES.forEach(function(name, i) {
           var m = i + 1; var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jump-item'; btn.textContent = name;
-          if (m === currentMonth) { btn.className += ' current'; btn.disabled = true; } 
-          else { btn.addEventListener('click', function() { currentMonth = m; render(currentYear, currentMonth); closeJump(); }); }
+          if (m === currentMonth) { btn.className += ' current'; btn.disabled = true; }
+          else { btn.addEventListener('click', function() { window.location.hash = `date=${currentYear}-${String(m).padStart(2, '0')}`; closeJump(); }); }
           monthsBox.appendChild(btn);
         });
         monthsBox.hidden = false; placeBox(monthsBox, document.getElementById('current-month'));
@@ -817,14 +984,43 @@ const eventsJson = JSON.stringify(initialData).replace(/</g, '\\u003c');
               currentYear = targetY; currentMonth = targetM;
             }
           }
-        } else {
-          currentYear = 2023; currentMonth = 4;
-        }
+        } else { currentYear = 2023; currentMonth = 4; }
         render(currentYear, currentMonth);
       }
       checkHashAndRender();
       window.addEventListener('hashchange', function() { checkHashAndRender(); });
 
+      var originalRender = render;
+      render = function(year, month) {
+        originalRender(year, month);
+        var activeDays = document.querySelectorAll('.day:has(.dots)');
+        activeDays.forEach(day => {
+          day.setAttribute('tabindex', '0');
+          day.setAttribute('role', 'button');
+          day.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+          });
+        });
+      };
+
+      var lastFocusedElement = null;
+      var popupCloseBtn = document.getElementById('popup-close');
+      var popupObserver = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.attributeName === 'hidden') {
+            if (!popup.hidden) { lastFocusedElement = document.activeElement; popupCloseBtn.focus(); }
+            else { if (lastFocusedElement) lastFocusedElement.focus(); }
+          }
+        });
+      });
+      if (popup) popupObserver.observe(popup, { attributes: true });
+
+      ['btn-prev', 'btn-next'].forEach(function(id) {
+        var btn = document.getElementById(id);
+        if (btn) btn.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
+      });
+
+      setTimeout(() => { render(currentYear, currentMonth); }, 100);
     });
   </script>
 </Layout>

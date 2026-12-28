@@ -108,7 +108,6 @@ if (targetDate) {
 </Layout>
 
 <style is:global>
-  /* ★ 修改点 1：加一个外层，让整个页面在宽屏下居中 */
   .page-wrapper {
     width: 100%;
     display: flex;
@@ -117,7 +116,6 @@ if (targetDate) {
     box-sizing: border-box;
   }
 
-  /* ★ 修改点 2：固定宽度（880px），而不是 fit-content */
   .page-container { 
     width: 100%;
     max-width: 880px;
@@ -247,25 +245,55 @@ if (targetDate) {
   .spoiler-panel[open] .spoiler-icon::before,
   .spoiler-panel[open] .spoiler-icon::after { background-color: #2563eb; }
 
-  /* 正文排版样式 */
+  /* ★ 优化后的正文排版 */
   .novel-body {
-    font-size: 15px;
-    line-height: 1.9;
+    font-size: 15.5px;
+    line-height: 2;
     color: #334155;
-    padding: 24px 32px 32px;
+    padding: 32px 48px 40px;
     border-top: 1px dashed #e2e8f0;
-    background: #fff; 
+    background: #fff;
+    max-width: 680px;
+    margin: 0 auto;
   }
 
-  .novel-body :global(p) { margin: 0 0 16px; }
-  .novel-body :global(p:last-child) { margin-bottom: 0; }
-  
-  .novel-body :global(h2) { margin: 28px 0 12px; font-size: 18px; font-weight: 600; color: #1e293b; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; }
-  .novel-body :global(h3) { margin: 24px 0 10px; font-size: 16px; font-weight: 600; color: #1e293b; padding-left: 12px; border-left: 4px solid #60a5fa; }
+  .novel-body :global(p) {
+    margin: 0 0 20px;
+    text-indent: 2em; /* 中文小说首行缩进 */
+    letter-spacing: 0.3px;
+  }
+  .novel-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .novel-body :global(h2) {
+    margin: 28px 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+  .novel-body :global(h3) {
+    margin: 24px 0 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    padding-left: 12px;
+    border-left: 4px solid #60a5fa;
+  }
   .novel-body :global(em) { font-style: italic; color: #64748b; }
   .novel-body :global(strong) { color: #1e293b; font-weight: 600; }
-  .novel-body :global(blockquote) { margin: 0 0 16px; padding: 12px 20px; background: #f8fafc; border-left: 4px solid #cbd5e1; color: #475569; border-radius: 0 8px 8px 0; font-style: italic; }
-  .novel-body :global(blockquote p) { margin: 0; }
+  .novel-body :global(blockquote) {
+    margin: 0 0 16px;
+    padding: 12px 20px;
+    background: #f8fafc;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    border-radius: 0 8px 8px 0;
+    font-style: italic;
+  }
+  .novel-body :global(blockquote p) { margin: 0; text-indent: 0; }
   .novel-body :global(ul) { padding-left: 24px; margin: 0 0 16px; }
   .novel-body :global(li) { margin-bottom: 8px; }
 
@@ -310,5 +338,11 @@ if (targetDate) {
     .meta-card { width: 100%; }
     .bottom-action { flex-direction: column; }
     .back-btn { text-align: center; width: 100%; }
+
+    .novel-body {
+      padding: 24px 20px 28px;
+      font-size: 15px;
+      line-height: 1.9;
+    }
   }
 </style>

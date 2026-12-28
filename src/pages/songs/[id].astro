@@ -1,66 +1,147 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
-import { getCollection, render } from 'astro:content'; // ★ 引入 render
+import { getCollection } from 'astro:content';
 
+// ---------------- 角色应援色 ----------------
+const CHARACTER_COLORS: Record<string, string> = {
+  '花帆': '#F8B500',
+  '沙耶香': '#5383c3',
+  '梢': '#68be8d',
+  '缀理': '#ba2636',
+  '瑠璃乃': '#e7609e',
+  '慈': '#c8c2c6',
+  '吟子': '#a2d7dd',
+  '小铃': '#fad764',
+  '姬芽': '#9d8de2',
+  '塞拉斯': '#f56455',
+  '泉': '#1ebecd',
+  '莓果': '#ff9900',
+  '葵': '#eefbc3',
+  '美音': '#6461bf',
+  'cb': '#da645f',
+  'dc': '#163bca',
+  'mcp': '#F3B171',
+  'en': '#3D324D',
+  '全员': '#ffc0cb',
+};
+
+const EXTRA_COLORS: Record<string, string> = {
+  '合唱': '#475569',
+};
+
+function resolveColor(name: string): string | null {
+  const n = name.trim();
+  return CHARACTER_COLORS[n] ?? EXTRA_COLORS[n] ?? null;
+}
+
+// 构建期 hex 混合，避免运行时 color-mix
+function mixHex(hex: string, base: string, pct: number): string {
+  const h = hex.replace('#', '');
+  const b = base.replace('#', '');
+  const h2 = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const b2 = b.length === 3 ? b.split('').map(c => c + c).join('') : b;
+  const r = Math.round(parseInt(h2.slice(0, 2), 16) * pct + parseInt(b2.slice(0, 2), 16) * (1 - pct));
+  const g = Math.round(parseInt(h2.slice(2, 4), 16) * pct + parseInt(b2.slice(2, 4), 16) * (1 - pct));
+  const bl = Math.round(parseInt(h2.slice(4, 6), 16) * pct + parseInt(b2.slice(4, 6), 16) * (1 - pct));
+  return '#' + [r, g, bl].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+function buildColorStyle(names: string[]): string | undefined {
+  const colors = names.map(resolveColor).filter(Boolean) as string[];
+  if (colors.length === 0) return undefined;
+
+  if (colors.length === 1) {
+    const c = colors[0];
+    return `--char-jp:${mixHex(c, '#111827', 0.72)};--char-zh:${mixHex(c, '#4b5563', 0.58)};`;
+  }
+
+  const jpStops = colors.map(c => mixHex(c, '#111827', 0.72)).join(', ');
+  const zhStops = colors.map(c => mixHex(c, '#4b5563', 0.58)).join(', ');
+  return `--char-jp:${jpStops};--char-zh:${zhStops};--char-gradient:1;`;
+}
+
+// ---------------- 静态路径 ----------------
 export async function getStaticPaths() {
   const songs = await getCollection('songs');
   return songs.map(song => ({
-    params: { id: song.id }, 
-    props: { song: { id: song.id, ...song.data }, entry: song }, // ★ 将 entry 传递
+    params: { id: song.id },
+    props: { song: { id: song.id, ...song.data }, entry: song },
   }));
 }
 
 const { song, entry } = Astro.props;
 
-// ★ 渲染 Markdown 正文
-const { Content } = await render(entry);
+// ---------------- 歌词解析：- jp || zh [@角色1&角色2] ----------------
+const lyricLines = [...(entry.body ?? '').matchAll(/^\s*[-*]\s+(.+?)\s*\|\|\s*(.*?)(?:\s*@(\S+))?\s*$/gm)]
+  .map(m => {
+    const jp = m[1].trim();
+    const zh = m[2].trim();
+    const rawChar = m[3]?.trim() || '';
+    const chars = rawChar ? rawChar.split(/[&、,，\s]+/).filter(Boolean) : [];
+    const style = buildColorStyle(chars);
+    const gradient = chars.map(resolveColor).filter(Boolean).length > 1;
+    return { jp, zh, chars, style, gradient };
+  });
 
+// ---------------- 评论：frontmatter.comment ----------------
+const commentLines = (song.comment ?? '')
+  .split(/\r?\n/)
+  .map(l => l.trim())
+  .filter(Boolean)
+  .map(l => l.replace(/^>\s?/, ''));
+
+// ---------------- 懒渲染数据 ----------------
+const lyricData = {
+  lines: lyricLines.map(({ jp, zh, style, gradient }) => ({
+    jp,
+    zh,
+    style: style ?? '',
+    gradient,
+  })),
+  comments: commentLines,
+};
+const lyricDataJson = JSON.stringify(lyricData)
+  .replace(/</g, '\\u003c')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029');
+
+// ---------------- 卡面匹配 ----------------
 const allCards = await getCollection('cards');
-const searchKeyword = song.name;
+const clean = (str) => String(str).replace(/[［［\]\[\]\s]/g, '').toLowerCase();
 
 const matchedCards = allCards.filter(card => {
   if (!card.data.name) return false;
-  const clean = (str) => str.replace(/[［［\]\[\]\s]/g, '').toLowerCase();
   const cleanCardName = clean(card.data.name);
-
   if (song.card_keywords && song.card_keywords.length > 0) {
     return song.card_keywords.some(kw => cleanCardName.includes(clean(kw)));
   }
   return cleanCardName.includes(clean(song.name));
 });
 
-// 匹配演唱会记录 (普通演出)
+// ---------------- 演唱会 / Fes 匹配 ----------------
 const allLives = await getCollection('lives');
-// ★ 新增：获取 Fes×LIVE 集合
 const allFesLives = await getCollection('feslives');
 
-// 辅助匹配函数（复用原逻辑）
 function matchSongs(liveData) {
   if (!liveData.songs || liveData.songs.length === 0) return null;
-
   let displayVersion = null;
 
   const hitSong = liveData.songs.find(liveSongName => {
-    const clean = (str) => String(str).replace(/[［［\]\[\]\s]/g, '').toLowerCase();
     const cleanLiveSong = clean(liveSongName);
-    
     const hitKeyword = cleanLiveSong.includes(clean(song.name));
 
-       if (hitKeyword) {
+    if (hitKeyword) {
       if (cleanLiveSong !== clean(song.name)) {
         const match = liveSongName.match(/[\(（](.*?)[\)）]/);
         if (match && match[1]) {
           let ver = match[1].trim();
-          
-          // ★ 只要包含顿号或逗号，就视为多人合唱
           if (ver.includes('、') || ver.includes('・') || ver.includes(',') || ver.includes('，')) {
             displayVersion = '跨团 Ver.';
           } else {
             displayVersion = ver;
           }
-          
         } else {
-          displayVersion = '特别版'; 
+          displayVersion = '特别版';
         }
       }
       return true;
@@ -82,41 +163,67 @@ function matchSongs(liveData) {
   return { displayVersion, displayDate };
 }
 
-// 1. 匹配普通演唱会
 const matchedEvents = allLives.map(live => {
   const match = matchSongs(live.data);
   if (!match) return null;
   return { ...live, type: 'event', ...match };
 }).filter(Boolean);
 
-// 2. ★ 修改：匹配 Fes×LIVE（直接从 feslives 集合中找）
 const matchedFes = allFesLives.map(fes => {
   const match = matchSongs(fes.data);
   if (!match) return null;
   return { ...fes, type: 'fes', ...match };
 }).filter(Boolean);
 
-// 3. ★ 自动收集并去重版本号（两者都收集）
 const autoVersions = new Set();
 [...matchedEvents, ...matchedFes].forEach(live => {
-  if (live.displayVersion) {
-    autoVersions.add(live.displayVersion);
-  }
+  if (live.displayVersion) autoVersions.add(live.displayVersion);
 });
 const displayVersions = Array.from(autoVersions);
 
-// 4. ★ 按日期进行正序排列（从旧到新）
 matchedEvents.sort((a, b) => a.displayDate.localeCompare(b.displayDate));
 matchedFes.sort((a, b) => a.displayDate.localeCompare(b.displayDate));
 
+// ---------------- 视频链接 ----------------
 function extractUrls(text) {
   if (!text) return [];
   const urls = String(text).match(/https?:\/\/[^\s）)”"]+/g) || [];
   return [...new Set(urls.map(u => u.replace(/[.,;、]+$/, '')))];
 }
+
+function getEmbedUrl(url) {
+  if (!url) return null;
+  const str = String(url).trim();
+
+  const bvMatch = str.match(/BV[0-9A-Za-z]{10}/);
+  if (bvMatch) {
+    return `https://player.bilibili.com/player.html?bvid=${bvMatch[0]}&autoplay=0&danmaku=0&high_quality=1`;
+  }
+
+  const avMatch = str.match(/av(\d+)/i);
+  if (avMatch) {
+    return `https://player.bilibili.com/player.html?aid=${avMatch[1]}&autoplay=0&danmaku=0&high_quality=1`;
+  }
+
+  const ytMatch = str.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([0-9A-Za-z_-]{11})/);
+  if (ytMatch) {
+    return `https://www.youtube.com/embed/${ytMatch[1]}`;
+  }
+
+  if (str.includes('player.bilibili.com') || str.includes('youtube.com/embed/')) {
+    return str;
+  }
+
+  return null;
+}
+
 const lyricLinks = extractUrls(song.lyrics_video);
 const liveLinks = extractUrls(song.live_video);
+const allVideoUrls = [...lyricLinks, ...liveLinks];
+const embedUrls = allVideoUrls.map(u => getEmbedUrl(u)).filter(Boolean);
+const firstEmbed = embedUrls[0] || null;
 
+// ---------------- 分类标签 ----------------
 function tagClass(cat) {
   if (!cat) return 'tg-mix';
   if (cat === '团曲') return 'tg-team';
@@ -135,31 +242,49 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
 <Layout title={`${song.name} - 莲之百宝箱`}>
   <div class="page">
     <article class="song-sheet">
+
       <header class="song-header">
         <h1 class="song-title">
           {song.name}
-          {song.name_zh && <span style="font-size: 18px; color: var(--text-muted); margin-left: 12px; font-weight: 400;">({song.name_zh})</span>}
+          {song.name_zh && <span class="song-title-zh">({song.name_zh})</span>}
         </h1>
         <div class="song-tags">
           {song.category && <span class={`mini-tag ${tagClass(song.category)}`}>{categoryLabel[song.category] || song.category}</span>}
           {song.album && song.album !== '————' && <span class="mini-tag tg-album">{song.album}</span>}
-          {/* ★ Center 移到下方，此处移除 */}
+          {song.release_date && <span class="mini-tag tg-date">{song.release_date}</span>}
         </div>
       </header>
 
-      <dl class="song-info">
-        {song.release_date && <div class="info-row"><dt>发售日</dt><dd>{song.release_date}</dd></div>}
-        {song.create_date && <div class="info-row"><dt>创作时间</dt><dd>{song.create_date}</dd></div>}
-        {song.first_live && (
-          <div class="info-row"><dt>初次演唱</dt><dd>{song.first_live}{song.first_live_date ? `（${song.first_live_date}）` : ''}</dd></div>
-        )}
-        {/* ★ Center 移到这里 */}
-        {song.center && (
-          <div class="info-row"><dt>Center</dt><dd>{song.center}</dd></div>
-        )}
-      </dl>
+      <div class="info-video-layout">
+        <dl class="song-info">
+          {song.lyrics && <div class="info-row"><dt>作词</dt><dd>{song.lyrics}</dd></div>}
+          {song.music && <div class="info-row"><dt>作曲</dt><dd>{song.music}</dd></div>}
+          {song.arrange && <div class="info-row"><dt>编曲</dt><dd>{song.arrange}</dd></div>}
+          {song.movie && <div class="info-row"><dt>MV</dt><dd>{song.movie}</dd></div>}
+          {song.center && <div class="info-row"><dt>C位</dt><dd>{song.center}</dd></div>}
+          {song.create_date && <div class="info-row"><dt>创作时间</dt><dd>{song.create_date}</dd></div>}
+          {song.first_live && (
+            <div class="info-row">
+              <dt>初次演唱</dt>
+              <dd>{song.first_live}{song.first_live_date ? `（${song.first_live_date}）` : ''}</dd>
+            </div>
+          )}
+        </dl>
 
-      {/* ★ 演唱版本（从演唱会记录中自动提取） */}
+        {firstEmbed && (
+          <div class="video-box">
+            <iframe
+              src={firstEmbed}
+              frameborder="0"
+              title="歌词视频"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+            ></iframe>
+          </div>
+        )}
+      </div>
+
       {displayVersions.length > 0 && (
         <section class="song-section">
           <h2>演唱版本</h2>
@@ -169,8 +294,7 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
         </section>
       )}
 
-      {/* ★ 视频区（如果 YAML 里写了的话，或者放这里也行） */}
-      {(lyricLinks.length > 0 || liveLinks.length > 0) && (
+      {(lyricLinks.length > 0 || liveLinks.length > 0) && !firstEmbed && (
         <section class="song-section">
           <h2>视频</h2>
           <div class="video-links">
@@ -180,18 +304,21 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
         </section>
       )}
 
-      {/* ★ 防剧透面板：包含 Markdown 正文（评论和歌词） */}
-      <details class="spoiler-panel">
-        <summary class="spoiler-header">
-          <span class="spoiler-title">⚠️ 笔记与歌词（点此展开正文内容）</span>
-          <span class="spoiler-icon"></span>
-        </summary>
-        <div class="markdown-content">
-          <Content />
-        </div>
-      </details>
+      {/* 防剧透折叠：空壳 + JSON，展开时才渲染 */}
+      {(commentLines.length > 0 || lyricLines.length > 0) && (
+        <details class="spoiler-panel" id="spoiler-panel">
+          <summary class="spoiler-header">
+            <span class="spoiler-title">⚠️ 笔记与歌词</span>
+            <span class="spoiler-icon"></span>
+          </summary>
+          <div class="markdown-content" id="spoiler-content"></div>
+        </details>
+      )}
 
-      {/* 普通演唱会记录 */}
+      {(commentLines.length > 0 || lyricLines.length > 0) && (
+        <script type="application/json" id="lyrics-data" set:html={lyricDataJson} />
+      )}
+
       {matchedEvents.length > 0 && (
         <section class="song-section">
           <h2>🎤 演唱会记录</h2>
@@ -213,7 +340,6 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
         </section>
       )}
 
-      {/* Fes×LIVE 记录 */}
       {matchedFes.length > 0 && (
         <section class="song-section">
           <h2>✨ Fes×LIVE 记录</h2>
@@ -256,9 +382,56 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
 </Layout>
 
 <style is:global>
-  /* ... 之前的所有样式保持不变，这里省略部分基础样式 ... */
-  .song-sheet { background: var(--paper-bg); border: 1px solid var(--paper-border); border-radius: var(--paper-radius); box-shadow: var(--paper-shadow); padding: 32px 36px; max-width: 800px; margin: 40px auto; overflow: hidden; }
-  .song-title { margin: 0 0 12px; font-size: 28px; color: var(--text-date); display: flex; align-items: baseline; flex-wrap: wrap; }
+  /* ---------- 页面基础 ---------- */
+  .song-sheet {
+    background: var(--paper-bg);
+    border: 1px solid var(--paper-border);
+    border-radius: var(--paper-radius);
+    box-shadow: var(--paper-shadow);
+    padding: 32px 36px;
+    max-width: 960px;
+    margin: 40px auto;
+    overflow: hidden;
+    font-family: "Noto Sans SC", "Noto Sans JP", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  .info-video-layout {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 8px;
+  }
+
+  .song-info { flex: 1; margin: 0; min-width: 0; }
+
+  .video-box {
+    flex: 0 0 360px;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    background: #000;
+  }
+  .video-box iframe { width: 100%; height: 100%; display: block; border: none; }
+
+  .song-title {
+    margin: 0 0 12px;
+    font-family: "Noto Serif JP", "Noto Serif SC", serif;
+    font-size: 28px;
+    color: var(--text-date);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .song-title-zh {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 18px;
+    color: var(--text-muted);
+    margin-left: 12px;
+    font-weight: 400;
+  }
+
   .song-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   .mini-tag { font-size: 11px; line-height: 1.6; padding: 2px 9px; border-radius: 10px; background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; white-space: nowrap; }
   .mini-tag.tg-team  { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
@@ -271,23 +444,27 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
   .mini-tag.tg-cover { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
   .mini-tag.tg-version { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
   .mini-tag.tg-album { background: #fdf4ff; color: #a21caf; border-color: #f5d0fe; }
-  .mini-tag.tg-center { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .mini-tag.tg-date { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
 
-  .song-info { margin: 0 0 8px; }
   .info-row { display: flex; gap: 16px; padding: 8px 0; border-bottom: 1px dashed var(--grid-line); }
   .info-row dt { width: 72px; flex-shrink: 0; color: var(--text-muted); font-size: 13px; }
   .info-row dd { margin: 0; font-size: 14px; color: var(--text-date); }
 
   .song-section { margin-top: 24px; }
-  .song-section h2 { font-size: 15px; color: var(--text-muted); font-weight: 500; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--grid-line); }
+  .song-section h2 {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--grid-line);
+  }
 
   .video-links { display: flex; flex-wrap: wrap; gap: 10px; }
   .video-link { font-size: 13px; padding: 6px 14px; border-radius: 6px; text-decoration: none; background: #f5f3f0; color: var(--text-date); border: 1px solid var(--grid-line); }
   .video-link:hover { background: #eceae5; }
   .back-link { display: inline-block; margin-top: 28px; font-size: 13px; color: var(--text-muted); text-decoration: none; }
   .back-link:hover { color: var(--text-date); }
-
-  @media (max-width: 640px) { .song-sheet { padding: 20px 16px; margin: 16px; } .song-title { font-size: 22px; } }
 
   .cards-grid { display: flex; gap: 16px; overflow-x: auto; width: 100%; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
   .cards-grid::-webkit-scrollbar { height: 6px; display: block; }
@@ -310,46 +487,16 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
   .live-name { flex: 1; padding-right: 12px; }
   .live-date { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
 
-  /* ★ 新增：防剧透面板样式 */
-  .spoiler-panel {
-    margin-top: 24px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    overflow: hidden;
-  }
-  .spoiler-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    background: #f8fafc;
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-    transition: background 0.2s;
-  }
+  /* ---------- 防剧透折叠 ---------- */
+  .spoiler-panel { margin-top: 24px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  .spoiler-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #f8fafc; cursor: pointer; list-style: none; user-select: none; transition: background 0.2s; }
   .spoiler-header:hover { background: #f1f5f9; }
+  .spoiler-header:focus-visible { outline: 2px solid #ff8fab; outline-offset: -2px; }
   .spoiler-header::-webkit-details-marker { display: none; }
   .spoiler-title { font-size: 14px; font-weight: 600; color: var(--text-date); }
-  
-  .spoiler-icon {
-    position: relative;
-    width: 20px;
-    height: 20px;
-    background: #e2e8f0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-  }
-  .spoiler-icon::before, .spoiler-icon::after {
-    content: '';
-    position: absolute;
-    background-color: #64748b;
-    transition: transform 0.3s ease;
-  }
+
+  .spoiler-icon { position: relative; width: 20px; height: 20px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .spoiler-icon::before, .spoiler-icon::after { content: ''; position: absolute; background-color: #64748b; transition: transform 0.3s ease; }
   .spoiler-icon::before { width: 10px; height: 2px; }
   .spoiler-icon::after { width: 2px; height: 10px; }
   .spoiler-panel[open] .spoiler-icon::after { transform: rotate(90deg); }
@@ -357,55 +504,186 @@ const categoryLabel = { cover: '翻唱 / LoveLive系列' };
   .spoiler-panel[open] .spoiler-icon::before,
   .spoiler-panel[open] .spoiler-icon::after { background-color: #047857; }
 
-  .markdown-content {
-    padding: 20px;
-    border-top: 1px dashed #e2e8f0;
-    font-size: 14px;
-    line-height: 1.8;
+  .markdown-content { padding: 20px; border-top: 1px dashed #e2e8f0; font-size: 14px; line-height: 1.8; color: var(--text-date); }
+  .markdown-content h3 {
+    margin: 16px 0 10px;
+    font-size: 15px;
     color: var(--text-date);
+    padding-left: 10px;
+    border-left: 3px solid #ff8fab;
   }
-  .markdown-content :global(h3) { margin: 16px 0 10px; font-size: 15px; color: var(--text-date); padding-left: 10px; border-left: 3px solid #ff8fab; }
-  .markdown-content :global(p) { margin: 0 0 12px; }
-  .markdown-content :global(blockquote) { background: #f8fafc; border-left: 3px solid #60a5fa; padding: 10px 16px; margin: 0 0 16px; color: #475569; border-radius: 0 6px 6px 0; }
-  .markdown-content :global(blockquote p) { margin: 0; }
-    /* ★ 歌词注音与排版样式 */
+  .markdown-content h3:first-child { margin-top: 0; }
+
+  .comment-content p {
+    margin: 0 0 10px;
+    padding-left: 12px;
+    border-left: 3px solid #60a5fa;
+    color: #475569;
+  }
+  .comment-content p:last-child { margin-bottom: 0; }
+
+  /* ---------- 歌词：染字 + 左右分栏 ---------- */
   .lyrics-block {
     display: flex;
     flex-direction: column;
-    gap: 16px; /* 稍微缩小行距，看起来更紧凑 */
+    gap: 16px;
     margin-top: 16px;
-    padding-left: 24px; /* ★ 新增：整体向右缩进 24px */
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 1200px;
   }
 
   .lyric-line {
-    display: flex;
-    flex-direction: column;
-    gap: 2px; /* ★ 缩小日文和中文之间的间距 */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: baseline;
+    position: relative;
   }
 
-  /* 日文原文样式 */
   .lyric-line .jp {
-    font-size: 16px;
-    color: #1e293b; 
-    line-height: 2.2; 
-    letter-spacing: 1px;
+    font-family: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.9;
+    letter-spacing: 0.02em;
+    color: var(--char-jp, #111827);
   }
 
-  /* ★ 处理 ruby (平假名) 标签样式 */
-  .lyric-line ruby {
-    ruby-align: center;
+  .lyric-line .zh {
+    font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", serif;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.75;
+    letter-spacing: 0.02em;
+    color: var(--char-zh, #6b7280);
+    border-left: 1px solid #e5e7eb;
+    padding-left: 18px;
   }
-  .lyric-line rt {
-    font-size: 0.6em;
-    color: #64748b;
-    font-weight: normal;
+
+  .lyric-line .jp.is-gradient {
+    background: linear-gradient(90deg, var(--char-jp));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  .lyric-line .zh.is-gradient {
+    background: linear-gradient(90deg, var(--char-zh));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ruby 注音：系统字体，避免额外 webfont */
+  .lyric-line .jp ruby { ruby-position: over; letter-spacing: 0; }
+  .lyric-line .jp rt {
+    font-family: system-ui, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 0.7em;
+    font-weight: 400;
+    color: #94a3b8;
+    -webkit-text-fill-color: #94a3b8;
     letter-spacing: 0;
   }
 
-  /* 中文翻译样式 */
-  .lyric-line .zh {
-    font-size: 14px;
-    color: #475569; /* ★ 修改：颜色加深，从 #94a3b8 改为 #475569 */
-    line-height: 1.6;
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 768px) {
+    .info-video-layout { flex-direction: column; }
+    .video-box { flex: none; width: 100%; max-width: 480px; margin: 12px auto 0; }
+  }
+
+  @media (max-width: 640px) {
+    .song-sheet { padding: 20px 16px; margin: 16px; }
+    .song-title { font-size: 22px; }
+    .song-title-zh { font-size: 14px; margin-left: 8px; }
+
+    .lyric-line { grid-template-columns: 1fr; gap: 4px; }
+    .lyric-line .jp { font-size: 14.5px; line-height: 1.9; }
+    .lyric-line .zh {
+      font-size: 14px;
+      border-left: none;
+      padding-left: 0;
+    }
   }
 </style>
+
+<script>
+  // @ts-nocheck
+  function loadLyricFonts() {
+    if (loadLyricFonts.done) return;
+    loadLyricFonts.done = true;
+    const links = [
+      'https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5.0.0/400.css',
+    ];
+    links.forEach(href => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      document.head.appendChild(link);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderSpoiler() {
+    const panel = document.getElementById('spoiler-panel');
+    const content = document.getElementById('spoiler-content');
+    const dataEl = document.getElementById('lyrics-data');
+    if (!panel || !content || !dataEl || content.dataset.rendered === '1') return;
+
+    let data;
+    try {
+      data = JSON.parse(dataEl.textContent || '{}');
+    } catch (err) {
+      console.error('歌词数据解析失败', err);
+      return;
+    }
+
+    content.dataset.rendered = '1';
+    let html = '';
+
+    if (data.comments && data.comments.length > 0) {
+      html += '<div class="comment-content"><h3>💬 评论</h3>';
+      html += data.comments.map(c => `<p>${escapeHtml(c)}</p>`).join('');
+      html += '</div>';
+    }
+
+    if (data.lines && data.lines.length > 0) {
+      html += '<div class="lyrics-section"><h3>🎤 歌词</h3><div class="lyrics-block">';
+      html += data.lines.map(line => {
+        const grad = line.gradient ? ' is-gradient' : '';
+        return `<div class="lyric-line" style="${line.style || ''}">
+          <div class="jp${grad}" lang="ja">${line.jp}</div>
+          <div class="zh${grad}" lang="zh-Hans">${line.zh}</div>
+        </div>`;
+      }).join('');
+      html += '</div></div>';
+    }
+
+    content.innerHTML = html;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const panel = document.getElementById('spoiler-panel');
+    if (!panel) return;
+
+    const summary = panel.querySelector('summary');
+
+    // hover summary 时预加载字体（不渲染）
+    if (summary) {
+      summary.addEventListener('pointerenter', () => loadLyricFonts(), { once: true });
+    }
+
+    panel.addEventListener('toggle', function () {
+      if (panel.open) {
+        loadLyricFonts();
+        requestAnimationFrame(renderSpoiler);
+      }
+    });
+  });
+</script>

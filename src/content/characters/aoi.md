@@ -1,8 +1,8 @@
 ---
-name: 令泽 葵
+name: 令泽葵
 en_name: Reizawa Aoi
 nickname: あおい / aoi
-color: "#87CEEB"
+color: "#EEFBC3"
 birthday: "11-07"
 height: 152
 unit: みらくらぱーく！

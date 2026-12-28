@@ -5,17 +5,20 @@ release_date: '2025-12-03'
 category: Ruri&To
 album: 洗牌小组合发单曲2
 center: 沙耶香
+lyrics: TATSUNE
+music: めんま
+arrange: めんま
+movie: 佐久間よる
 first_live: 五巡 dc场 day1
 first_live_date: '2025-11-08'
 lyrics_video: https://www.bilibili.com/video/BV1fbkvBBEBL
 date: '2025-11-08'
+versions:
+  - '@MCP'
+comment: |
+  > 大小姐saya和三个女仆
+  > Ruri&To谐音little，いちご草莓123
 ---
-
-### 💬 歌曲评论
-
-> Ruri&To谐音little，いちご草莓123
-
-> 大小姐saya和三个女仆
 
 ### 🎤 歌词
 

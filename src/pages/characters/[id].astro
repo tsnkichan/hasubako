@@ -10,7 +10,6 @@ export async function getStaticPaths() {
   }));
 }
 
-// ★ 获取当前角色的完整数据（包含内容），以便原生渲染 Markdown
 const { char } = Astro.props;
 const { Content } = await render(char);
 
@@ -18,6 +17,7 @@ const allMembers = await getCollection('members');
 const relatedMember = allMembers.find(m => m.data.character === char.data.name || m.data.name === char.data.cv);
 
 const accent = char.data.color || '#34d399';
+const cardChar = char.data.card_character || char.data.name;
 ---
 
 <Layout title={`${char.data.name} - 角色图鉴`}>
@@ -35,8 +35,23 @@ const accent = char.data.color || '#34d399';
       <div class="right-info">
         <header class="detail-header">
           <div class="name-line">
-            <h1 class="char-name">{char.data.name}</h1>
-            {char.data.symbol && <img src={char.data.symbol} alt="symbol" class="name-symbol" />}
+            <a
+              href={`/cards?character=${encodeURIComponent(cardChar)}`}
+              class="char-name-link"
+              title="查看该角色卡面"
+            >
+              <h1 class="char-name">{char.data.name}</h1>
+            </a>
+            {char.data.symbol && (
+              <a
+                href={`/cards?character=${encodeURIComponent(cardChar)}`}
+                class="name-symbol-link"
+                title="查看该角色卡面"
+                aria-label={`查看 ${cardChar} 的卡面`}
+              >
+                <img src={char.data.symbol} alt="symbol" class="name-symbol" />
+              </a>
+            )}
           </div>
           {char.data.en_name && <p class="en-name">{char.data.en_name}</p>}
         </header>
@@ -90,7 +105,6 @@ const accent = char.data.color || '#34d399';
         <span class="spoiler-icon"></span>
       </summary>
       <div class="bio-content">
-        {/* ★ 这里直接使用 Content 组件，它会完美解析 Markdown */}
         <Content />
       </div>
     </details>
@@ -168,6 +182,29 @@ const accent = char.data.color || '#34d399';
     align-items: center;
     gap: 12px;
   }
+
+  .char-name-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .char-name-link:hover .char-name {
+    color: var(--accent);
+  }
+
+  .name-symbol-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .name-symbol-link:hover {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+
   .name-symbol {
     width: 28px;
     height: 28px;
@@ -287,7 +324,6 @@ const accent = char.data.color || '#34d399';
   .bio-content :global(li)::marker { color: var(--accent); }
   .bio-content :global(strong) { color: var(--accent); font-weight: 600; }
   .bio-content :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-  /* 新增对引用块（语录）的优化 */
   .bio-content :global(blockquote) { 
     margin: 0 0 12px; 
     padding: 8px 16px; 

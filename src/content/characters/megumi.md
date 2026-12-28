@@ -1,5 +1,5 @@
 ---
-name: 藤岛 慈
+name: 藤岛慈
 en_name: Fujishima Megumi
 nickname: めぐ / megu
 color: "#CBC2C6"

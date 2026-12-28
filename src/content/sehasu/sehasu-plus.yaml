@@ -1,11 +1,13 @@
-program_name: "せーので！はすのそら！Plus"
+program_name: "准备好！莲之空！Plus"
 short_name: "准备莲 (plus)"
 start_date: "2026-07-17"
 end_date: "2026-10-07"
 status: "已完结"
 image: "/medias/sehasu-plus.webp"
 description: |
-  为迎接11月28、29日举办的Link Live Dream 石川大観光Ⅱ ，
+  2026年7月起，将焕新升级为「准备好！莲之空！Plus」！
+  为迎接2026年11月举办的Live「Link Live Dream」，
+  我们将为大家呈现成员们全新的「Plus」魅力，
   向着进一步的 STEP UP！
   以不同于平日小队的搭档组合，发现未曾见过的新一面。
 episodes:
@@ -74,4 +76,10 @@ episodes:
       - 榆井希实
       - 野中心菜
       - 菅叶和
-
+  - title: "#22 莲之三连华 毕业旅行"
+    date: "2026-12-18"
+    link: "https://www.bilibili.com/video/BV1YRUYzsEL4/"
+    members:    
+      - 榆井希实
+      - 野中心菜
+      - 菅叶和

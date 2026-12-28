@@ -16,8 +16,19 @@ allCards.sort((a, b) => {
   return 0;
 });
 
-// ★ 自动提取所有出现过的角色名（去重并排除空值）
-const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boolean))];
+// ★ 自动提取所有出现过的角色名（去重并排除空值，且去掉含 & 的组合项）
+const allCharacters = [...new Set(
+  allCards
+    .map(c => c.data.character)
+    .filter(Boolean)
+    .filter(char => !char.includes('&'))
+)];
+
+// ★ 只拼 name 和 card_keywords，不做任何归一化
+function buildSearchText(data) {
+  const keywords = Array.isArray(data.card_keywords) ? data.card_keywords.join(' ') : '';
+  return [data.name, keywords].filter(Boolean).join(' ').toLowerCase();
+}
 ---
 
 <Layout title="卡池图鉴 - 莲之百宝箱">
@@ -45,23 +56,27 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
 
         <div class="cards-grid" id="cards-grid">
           {allCards.map(card => (
-            <a href={`/cards/${card.id}`} class="card-item" data-character={card.data.character || ''}>
+            <a
+              href={`/cards/${card.id}`}
+              class="card-item"
+              data-character={card.data.character || ''}
+              data-search={buildSearchText(card.data)}
+            >
               <div class="card-image-wrap">
-                {/* ★ 核心修改：自动把路径里的 /cards/ 替换成 /cards_thumb/ */}
-                    <img 
-  class="img-before" 
-  src={card.data.image_before.replace('/cards/', '/cards_thumb/')} 
-  alt={card.data.name} 
-  loading="lazy" 
-/>
-                        {card.data.image_after && (
-                    <img 
-    class="img-after" 
-    src={card.data.image_after.replace('/cards/', '/cards_thumb/')} 
-    alt={card.data.name} 
-    loading="lazy" 
-  />
-)}
+                <img 
+                  class="img-before" 
+                  src={card.data.image_before.replace('/cards/', '/cards_thumb/')} 
+                  alt={card.data.name} 
+                  loading="lazy" 
+                />
+                {card.data.image_after && (
+                  <img 
+                    class="img-after" 
+                    src={card.data.image_after.replace('/cards/', '/cards_thumb/')} 
+                    alt={card.data.name} 
+                    loading="lazy" 
+                  />
+                )}
               </div>
               <div class="card-info">
                 <h3 class="card-name">{card.data.name}</h3>
@@ -169,20 +184,40 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
       const noResults = document.getElementById('no-results');
       const countDisplay = document.getElementById('card-count');
 
-      // 核心过滤函数
+      // 从 URL 参数取角色名（初始锁定用，手动操作后清空）
+      let urlCharParam = new URLSearchParams(window.location.search).get('character') || '';
+
+      // 角色匹配：精确匹配，或组合按 & 拆分后包含目标
+      function charMatches(cardChar, target) {
+        if (!target || target === 'all') return true;
+        if (cardChar === target) return true;
+        if (cardChar.includes('&')) {
+          return cardChar.split('&').map(s => s.trim()).includes(target);
+        }
+        return false;
+      }
+
+      // ★ 搜索：拆成单字符，要求每个字都出现在 data-search 里（顺序无关），不做归一化
+      function searchMatches(cardText, keyword) {
+        if (!keyword) return true;
+        const chars = keyword.toLowerCase().trim().split('').filter(ch => ch.trim());
+        return chars.every(ch => cardText.includes(ch));
+      }
+
       function filterCards() {
         const selectedChar = select.value;
         const keyword = searchInput.value.toLowerCase().trim();
         let visibleCount = 0;
 
         cards.forEach(card => {
-          const cardChar = card.dataset.character;
-          const cardText = card.textContent.toLowerCase(); 
+          const cardChar = card.dataset.character || '';
+          const cardSearch = card.dataset.search || '';
 
-          const matchCharacter = (selectedChar === 'all' || cardChar === selectedChar);
-          const matchText = cardText.includes(keyword);
+          const matchCharacter = selectedChar === 'all' || charMatches(cardChar, selectedChar);
+          const matchUrlChar = !urlCharParam || charMatches(cardChar, urlCharParam);
+          const matchText = searchMatches(cardSearch, keyword);
 
-          if (matchCharacter && matchText) {
+          if (matchCharacter && matchUrlChar && matchText) {
             card.style.display = '';
             visibleCount++;
           } else {
@@ -194,23 +229,35 @@ const allCharacters = [...new Set(allCards.map(c => c.data.character).filter(Boo
         noResults.style.display = visibleCount === 0 ? 'block' : 'none';
       }
 
-      select.addEventListener('change', filterCards);
-      searchInput.addEventListener('input', filterCards);
-
-      // ★ 新增：读取 URL 参数 ?character=xxx
-      const urlParams = new URLSearchParams(window.location.search);
-      const charParam = urlParams.get('character');
-      
-      if (charParam) {
-        // 如果下拉框里有这个角色，就自动选中它
-        const options = Array.from(select.options);
-        const matchedOption = options.find(opt => opt.value === charParam);
-        
+      // 初始：若 URL 的角色在下拉框里有精确项，就选中；否则靠 urlCharParam 过滤
+      if (urlCharParam) {
+        const matchedOption = Array.from(select.options).find(opt => opt.value === urlCharParam);
         if (matchedOption) {
-          select.value = charParam;
-          filterCards(); // 执行筛选
+          select.value = urlCharParam;
         }
       }
+
+      select.addEventListener('change', () => {
+        // 手动切换后解除 URL 角色锁定，并清掉 URL 参数
+        urlCharParam = '';
+        const newUrl = new URL(window.location);
+        newUrl.searchParams.delete('character');
+        window.history.replaceState({}, '', newUrl);
+        filterCards();
+      });
+
+      searchInput.addEventListener('input', () => {
+        // 搜索时也解除 URL 角色锁定（不一定要清 URL，但清掉更一致）
+        if (urlCharParam) {
+          urlCharParam = '';
+          const newUrl = new URL(window.location);
+          newUrl.searchParams.delete('character');
+          window.history.replaceState({}, '', newUrl);
+        }
+        filterCards();
+      });
+
+      filterCards();
     });
   </script>
 </Layout>

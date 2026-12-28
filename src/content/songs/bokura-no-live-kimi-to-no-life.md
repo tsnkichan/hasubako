@@ -4,5 +4,7 @@ name_zh: ""
 album: cover
 category: "团曲"
 center: 慈
-lyrics_video: https://www.bilibili.com/video/BV1Vc411N7sg
+video: https://www.bilibili.com/video/BV1Vc411N7sg
+comment: |
+  > 缪斯一单
 ---
